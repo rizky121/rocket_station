@@ -1,0 +1,79 @@
+<!--begin::Form-->
+<%= form_for(resource, as: resource_name, url: password_path(resource_name),
+    html: { id: "kt_new_password_form", class: 'form w-100', 'data-turbo' => false, method: :put }) do |f| %>
+  <!--begin::Heading-->
+  <div class="text-center mb-10">
+    <!--begin::Title-->
+    <h1 class="text-dark mb-3">Setup New Password</h1>
+    <!--end::Title-->
+    <!--begin::Link-->
+    <div class="text-gray-400 fw-bold fs-4">
+      Already have reset your password ?
+      <%= link_to 'Sign in here', new_user_session_path, class: 'link-primary fw-bolder' %>
+    </div>
+    <!--end::Link-->
+  </div>
+  <!--begin::Heading-->
+  <!--begin::Input group-->
+  <div class="mb-10 fv-row" data-kt-password-meter="true">
+    <!--begin::Wrapper-->
+    <div class="mb-1">
+      <%= f.label :password, class: 'form-label fs-6 fw-bolder text-dark' %>
+      <!--begin::Input wrapper-->
+      <div class="position-relative mb-3">
+        <%= f.password_field :password, class: 'form-control form-control-lg', autofocus: true %>
+        <span class="btn btn-sm btn-icon position-absolute translate-middle top-50 end-0 me-n2" data-kt-password-meter-control="visibility">
+          <i class="bi bi-eye-slash fs-2"></i>
+          <i class="bi bi-eye fs-2 d-none"></i>
+        </span>
+      </div>
+      <!--end::Input wrapper-->
+      <!--begin::Meter-->
+      <div class="d-flex align-items-center mb-3" data-kt-password-meter-control="highlight">
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px me-2"></div>
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px me-2"></div>
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px me-2"></div>
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px"></div>
+      </div>
+      <!--end::Meter-->
+    </div>
+    <!--end::Wrapper-->
+    <% if @minimum_password_length %>
+      <!--begin::Hint-->
+      <div class="text-muted">
+        <%= "Use #{@minimum_password_length} or more characters with a mix of letters, numbers &amp; symbols." %>
+      </div>
+      <!--end::Hint-->
+    <% end %>
+  </div>
+  <!--end::Input group=-->
+  <!--begin::Input group=-->
+  <div class="fv-row mb-10">
+    <%= f.label :password_confirmation, class: 'form-label fs-6 fw-bolder text-dark' %>
+    <%= f.password_field :password_confirmation, class: 'form-control form-control-lg' %>
+  </div>
+  <!--end::Input group=-->
+  <!--begin::Input group=-->
+  <!--
+  <div class="fv-row mb-10">
+    <div class="form-check form-check-custom form-check-solid form-check-inline">
+      <input class="form-check-input" type="checkbox" name="toc" value="1" />
+      <label class="form-check-label fw-bold text-gray-700 fs-6">I Agree &amp;
+      <a href="#" class="ms-1 link-primary">Terms and conditions</a>.</label>
+    </div>
+  </div>
+  -->
+  <!--end::Input group=-->
+  <!--begin::Action-->
+  <div class="text-center">
+    <%= f.hidden_field :reset_password_token %>
+    <%= f.button class: 'btn btn-primary' do %>
+      <span class="indicator-label">Submit</span>
+      <span class="indicator-progress">
+        Please wait...
+        <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+      </span>
+    <% end %>
+  </div>
+  <!--end::Action-->
+<% end %>

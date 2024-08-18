@@ -1,0 +1,54 @@
+.image-wrapper {
+  object-fit: fill;
+  max-width: 160px;
+
+  img {
+    height: 100%; 
+    width: 100%;
+  }
+}
+
+.document-img {
+  height: 100%; 
+  width: 100%;
+}
+
+.remove-file {
+  margin-left: 15px;
+}
+
+.payment-gateway-logo {
+  width: 100px;
+}  
+
+.background-image-center {
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.thumbnail-image-center {
+  object-fit: cover;
+  object-position: center;
+}
+#cart-form input::-webkit-outer-spin-button,
+#cart-form input::-webkit-inner-spin-button {
+    /* display: none; <- Crashes Chrome on hover */
+    -webkit-appearance: none;
+    margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
+}
+
+#cart-form input[type=number] {
+    -moz-appearance:textfield; /* Firefox */
+}
+
+.h-max-content {
+  height: max-content;
+}
+
+.dropdown-icon {
+  transition: .5s;
+
+  &.active {
+    transform: rotate(-180deg);
+  }
+}

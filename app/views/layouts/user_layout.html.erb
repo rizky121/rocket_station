@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= seo_meta_tag_title %></title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <%= display_meta_tags(build_meta_tags) %>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <%#= render partial: 'shared/global/components/style_config_css' %>
+    <%= yield(:extra_css) %>
+  </head>
+
+  <body id="kt_app_body"
+        data-kt-app-header-fixed-mobile="true"
+        data-kt-app-sidebar-enabled="true"
+        data-kt-app-sidebar-fixed="false"
+        class="app-default">
+    <%#= render partial: 'shared/users/layouts/components/header' %>
+    <%#= render partial: 'shared/users/layouts/components/aside_left' %>
+    <%= render partial: 'shared/users/layouts/components/main_content' %>
+    <%#= render partial: 'shared/users/layouts/components/aside_right' %>
+
+    <!--begin::Drawers-->
+    <%#= render partial: 'shared/users/layouts/components/widget/notifications' %>
+    <!--end::Drawers-->
+
+    <!--begin::Scrolltop-->
+    <%#= render partial: "shared/global/components/scroll_top" %>
+    <!--end::Scrolltop-->
+
+    <!--begin::Modals-->
+    <div id="modals">
+      <%= yield(:modals) %>
+    </div>
+    <!--end::Modals-->
+
+    <!--begin::Javascript-->
+    <%= yield(:extra_javascript) %>
+    <%= render partial: "shared/global/components/theme_mode_js" %>
+    <!--end::Javascript-->
+  </body>
+</html>

@@ -1,0 +1,180 @@
+@font-face {
+  font-family: "Font Awesome 6 Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-brands-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-brands-400.ttf) format("truetype")
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-regular-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-regular-400.ttf) format("truetype")
+}
+
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-solid-900.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-solid-900.ttf) format("truetype")
+}
+
+
+@font-face {
+  font-family: "Font Awesome 5 Brands";
+  font-display: block;
+  font-weight: 400;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-brands-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-brands-400.ttf) format("truetype")
+}
+
+@font-face {
+  font-family: "Font Awesome 5 Free";
+  font-display: block;
+  font-weight: 900;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-solid-900.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-solid-900.ttf) format("truetype")
+}
+
+@font-face {
+  font-family: "Font Awesome 5 Free";
+  font-display: block;
+  font-weight: 400;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-regular-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-regular-400.ttf) format("truetype")
+}
+
+@font-face {
+  font-family: FontAwesome;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-solid-900.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-solid-900.ttf) format("truetype")
+}
+
+@font-face {
+  font-family: FontAwesome;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-brands-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-brands-400.ttf) format("truetype")
+}
+
+@font-face {
+  font-family: FontAwesome;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-regular-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-regular-400.ttf) format("truetype");
+  unicode-range: u+f003, u+f006, u+f014, u+f016-f017, u+f01a-f01b, u+f01d, u+f022, u+f03e, u+f044, u+f046, u+f05c-f05d, u+f06e, u+f070, u+f087-f088, u+f08a, u+f094, u+f096-f097, u+f09d, u+f0a0, u+f0a2, u+f0a4-f0a7, u+f0c5, u+f0c7, u+f0e5-f0e6, u+f0eb, u+f0f6-f0f8, u+f10c, u+f114-f115, u+f118-f11a, u+f11c-f11d, u+f133, u+f147, u+f14e, u+f150-f152, u+f185-f186, u+f18e, u+f190-f192, u+f196, u+f1c1-f1c9, u+f1d9, u+f1db, u+f1e3, u+f1ea, u+f1f7, u+f1f9, u+f20a, u+f247-f248, u+f24a, u+f24d, u+f255-f25b, u+f25d, u+f271-f274, u+f278, u+f27b, u+f28c, u+f28e, u+f29c, u+f2b5, u+f2b7, u+f2ba, u+f2bc, u+f2be, u+f2c0-f2c1, u+f2c3, u+f2d0, u+f2d2, u+f2d4, u+f2dc
+}
+
+@font-face {
+  font-family: FontAwesome;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/@fortawesome/fa-v4compatibility.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/@fortawesome/fa-v4compatibility.ttf) format("truetype");
+  unicode-range: u+f041, u+f047, u+f065-f066, u+f07d-f07e, u+f080, u+f08b, u+f08e, u+f090, u+f09a, u+f0ac, u+f0ae, u+f0b2, u+f0d0, u+f0d6, u+f0e4, u+f0ec, u+f10a-f10b, u+f123, u+f13e, u+f148-f149, u+f14c, u+f156, u+f15e, u+f160-f161, u+f163, u+f175-f178, u+f195, u+f1f8, u+f219, u+f27a
+}
+
+@font-face {
+  font-family: fonticon;
+  src: url(custom/vendor/plugins/global/fonts/fonticon/fonticon.ttf?44df81452722ee16b4871221b3a52b25) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.woff?44df81452722ee16b4871221b3a52b25) format("woff"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.woff2?44df81452722ee16b4871221b3a52b25) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.eot?44df81452722ee16b4871221b3a52b25#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.svg?44df81452722ee16b4871221b3a52b25#fonticon) format("svg")
+}
+
+@font-face {
+  font-family: "Line Awesome Brands";
+  font-style: normal;
+  font-weight: 400;
+  font-display: auto;
+  src: url(custom/vendor/plugins/global/fonts/line-awesome/la-brands-400.eot);
+  src: url(custom/vendor/plugins/global/fonts/line-awesome/la-brands-400.eot?#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-brands-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-brands-400.woff) format("woff"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-brands-400.ttf) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-brands-400.svg#lineawesome) format("svg")
+}
+
+@font-face {
+  font-family: "Line Awesome Free";
+  font-style: normal;
+  font-weight: 400;
+  font-display: auto;
+  src: url(custom/vendor/plugins/global/fonts/line-awesome/la-regular-400.eot);
+  src: url(custom/vendor/plugins/global/fonts/line-awesome/la-regular-400.eot?#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-regular-400.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-regular-400.woff) format("woff"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-regular-400.ttf) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-regular-400.svg#lineawesome) format("svg")
+}
+
+@font-face {
+  font-family: "Line Awesome Free";
+  font-style: normal;
+  font-weight: 900;
+  font-display: auto;
+  src: url(custom/vendor/plugins/global/fonts/line-awesome/la-solid-900.eot);
+  src: url(custom/vendor/plugins/global/fonts/line-awesome/la-solid-900.eot?#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-solid-900.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-solid-900.woff) format("woff"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-solid-900.ttf) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/line-awesome/la-solid-900.svg#lineawesome) format("svg")
+}
+
+@font-face {
+  font-family: bootstrap-icons;
+  src: url(custom/vendor/plugins/global/fonts/bootstrap-icons/bootstrap-icons.woff2) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/bootstrap-icons/bootstrap-icons.woff) format("woff")
+}
+
+@font-face {
+  font-family: "keenicons-duotone";
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/duotones/keenicons-duotone.eot?eut7fk);
+  src: url(custom/vendor/plugins/global/fonts/duotones/keenicons-duotone.eot?eut7fk#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/duotones/keenicons-duotone.ttf?eut7fk) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/duotones/keenicons-duotone.woff?eut7fk) format("woff"),
+       url(custom/vendor/plugins/global/fonts/duotones/keenicons-duotone.svg?eut7fk#keenicons-duotone) format("svg");
+}
+
+@font-face {
+  font-family: "keenicons-outline";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/outline/keenicons-outline.eot?fzo4bm);
+  src: url(custom/vendor/plugins/global/fonts/outline/keenicons-outline.eot?fzo4bm#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/outline/keenicons-outline.ttf?fzo4bm) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/outline/keenicons-outline.woff?fzo4bm) format("woff"),
+       url(custom/vendor/plugins/global/fonts/outline/keenicons-outline.svg?fzo4bm#keenicons-outline) format("svg");
+}
+
+@font-face {
+  font-family: "keenicons-solid";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(custom/vendor/plugins/global/fonts/solid/keenicons-solid.eot?812fv7);
+  src: url(custom/vendor/plugins/global/fonts/solid/keenicons-solid.eot?812fv7#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/solid/keenicons-solid.ttf?812fv7) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/solid/keenicons-solid.woff?812fv7) format("woff"),
+       url(custom/vendor/plugins/global/fonts/solid/keenicons-solid.svg?812fv7#keenicons-solid) format("svg");
+}
+
+@font-face {
+  font-family: "fonticon";
+  src: url(custom/vendor/plugins/global/fonts/fonticon/fonticon.ttf?44df81452722ee16b4871221b3a52b25) format("truetype"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.woff?44df81452722ee16b4871221b3a52b25) format("woff"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.woff2?44df81452722ee16b4871221b3a52b25) format("woff2"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.eot?44df81452722ee16b4871221b3a52b25#iefix) format("embedded-opentype"),
+       url(custom/vendor/plugins/global/fonts/fonticon/fonticon.svg?44df81452722ee16b4871221b3a52b25#fonticon) format("svg");
+}

@@ -1,0 +1,157 @@
+<!--begin::Form-->
+<%= form_for(resource, as: resource_name, url: user_registration_path,
+    html: { id: "kt_sign_up_form", class: 'form w-100', 'data-turbo' => false, method: :post }) do |f| %>
+  <!--begin::Heading-->
+  <div class="mb-10 text-center">
+    <!--begin::Title-->
+    <h1 class="text-dark mb-3">Create an Account</h1>
+    <!--end::Title-->
+    <!--begin::Link-->
+    <div class="text-gray-400 fw-bold fs-4">
+      Already have an account?
+      <%= link_to 'Sign in here', new_user_session_path, class: 'link-primary fw-bolder' %>
+    </div>
+    <!--end::Link-->
+  </div>
+  <!--end::Heading-->
+  <!--begin::Input group-->
+  <div class="row fv-row mb-7">
+    <!--begin::Col-->
+    <div class="col-xl-6">
+      <%= f.label :first_name, class: 'form-label fs-6 fw-bolder text-dark' %>
+      <%= f.text_field :first_name, class: 'form-control form-control-lg' %>
+    </div>
+    <!--end::Col-->
+    <!--begin::Col-->
+    <div class="col-xl-6">
+      <%= f.label :last_name, class: 'form-label fs-6 fw-bolder text-dark' %>
+      <%= f.text_field :last_name, class: 'form-control form-control-lg' %>
+    </div>
+    <!--end::Col-->
+  </div>
+  <div class="row fv-row mb-7">
+    <%= f.label :country_id, t('global.country'), class: "required fw-bold fs-6 mb-2" %>
+    <div class="w-100">
+      <div class="form-floating border rounded">
+        <%= f.select :country_id, options_for_select(@countries, @selected_country.id),
+            { include_blank: t('input.select', input_name: t('global.country')) },
+            {
+              class: "form-select fw-bolder",
+              id: "select-country",
+              'data-url': set_state_collection_path
+            } %>
+      </div>
+    </div>
+  </div>
+  <div class="row fv-row mb-7">
+    <%= f.label :state_id, t('global.state'), class: "required fw-bold fs-6 mb-2" %>
+    <div class="w-100">
+      <div class="form-floating border rounded">
+        <%= f.select :state_id, options_for_select(@states, resource.state_id),
+            { include_blank: t('input.select', input_name: t('global.state')) },
+            {
+              class: "form-select fw-bolder",
+              id: "select-state",
+              'data-url': set_city_collection_path
+            } %>
+      </div>
+    </div>
+  </div>
+  <div class="row fv-row mb-7">
+    <%= f.label :city_id, t('global.city'), class: "required fw-bold fs-6 mb-2" %>
+    <div class="w-100">
+      <div class="form-floating border rounded">
+        <%= f.select :city_id, options_for_select(@cities, resource.city_id),
+            { include_blank: t('input.select', input_name: t('global.city')) },
+            {
+              class: "form-select fw-bolder",
+              id: "select-city"
+            } %>
+      </div>
+    </div>
+  </div>
+  <div class="row fv-row mb-7">
+    <%= f.label :address, class: "form-label fw-bolder text-dark fs-6" do %>
+      <span class="required">
+        <%= t('activerecord.attributes.user.address') %>
+      </span>
+    <% end %>
+    <div class="w-100">
+      <%= f.text_area :address, class: "form-control form-control-lg", required: true %>
+    </div>
+  </div>
+  <div class="row fv-row mb-7">
+    <%= f.label :postcode, class: "form-label fw-bolder text-dark fs-6" do %>
+      <span class="required">
+        <%= t('activerecord.attributes.user.postcode') %>
+      </span>
+    <% end %>
+    <div class="w-100">
+      <%= f.text_field :postcode, class: "form-control form-control-lg", required: true %>
+    </div>
+  </div>
+  <div class="fv-row mb-7">
+    <%= f.label :email, class: 'form-label fs-6 fw-bolder text-dark' %>
+    <%= f.email_field :email, class: 'form-control form-control-lg' %>
+  </div>
+  <div class="mb-10 fv-row" data-kt-password-meter="true">
+    <!--begin::Wrapper-->
+    <div class="mb-1">
+      <%= f.label :password, class: 'form-label fs-6 fw-bolder text-dark' %>
+      <!--begin::Input wrapper-->
+      <div class="position-relative mb-3">
+        <%= f.password_field :password, class: 'form-control form-control-lg' %>
+        <span class="btn btn-sm btn-icon position-absolute translate-middle top-50 end-0 me-n2" data-kt-password-meter-control="visibility">
+          <i class="bi bi-eye-slash fs-2"></i>
+          <i class="bi bi-eye fs-2 d-none"></i>
+        </span>
+      </div>
+      <!--end::Input wrapper-->
+      <!--begin::Meter-->
+      <div class="d-flex align-items-center mb-3" data-kt-password-meter-control="highlight">
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px me-2"></div>
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px me-2"></div>
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px me-2"></div>
+        <div class="flex-grow-1 bg-secondary bg-active-success rounded h-5px"></div>
+      </div>
+      <!--end::Meter-->
+    </div>
+    <!--end::Wrapper-->
+    <% if @minimum_password_length %>
+      <!--begin::Hint-->
+      <div class="text-muted">
+        <%= "Use #{@minimum_password_length} or more characters with a mix of letters, numbers &amp; symbols." %>
+      </div>
+      <!--end::Hint-->
+    <% end %>
+  </div>
+  <!--end::Input group=-->
+  <div class="fv-row mb-5">
+    <%= f.label :password_confirmation, class: 'form-label fs-6 fw-bolder text-dark' %>
+    <%= f.password_field :password_confirmation, class: 'form-control form-control-lg' %>
+  </div>
+  <!--begin::Input group-->
+  <!--
+  <div class="fv-row mb-10">
+    <label class="form-check form-check-custom form-check-solid form-check-inline">
+      <input class="form-check-input" type="checkbox" name="toc" value="1" />
+      <span class="form-check-label fw-bold text-gray-700 fs-6">I Agree
+      <a href="#" class="ms-1 link-primary">Terms and conditions</a>.</span>
+    </label>
+  </div>
+  -->
+  <!--end::Input group-->
+  <!--begin::Actions-->
+  <div class="text-center">
+    <%= f.hidden_field :user_type, value: 'user' %>
+    <%= f.button class: 'btn btn-primary' do %>
+      <span class="indicator-label">Submit</span>
+      <span class="indicator-progress">
+        Please wait...
+        <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+      </span>
+    <% end %>
+  </div>
+  <!--end::Actions-->
+<% end %>
+<!--end::Form-->
