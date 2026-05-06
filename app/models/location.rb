@@ -7,6 +7,10 @@ class Location < ApplicationRecord
   acts_as_paranoid
 
   validates :name, :code, presence: true
+
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[id name code]
+  end
 end
 
 # == Schema Information

@@ -3,7 +3,7 @@
 DataMigrate.configure do |config|
   db_config = Rails.application.config.database_configuration[Rails.env]
 
-  config.data_migrations_path = ['db/migrate/data_adjustment/']
+  config.data_migrations_path = ['db/data_adjustment/']
   config.db_configuration = {
     host: '127.0.0.1',
     database: db_config['database'],

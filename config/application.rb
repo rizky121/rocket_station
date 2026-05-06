@@ -29,26 +29,26 @@ module RocketStation
     config.factory_bot.definition_file_paths = %W[#{config.root}/spec/factories]
     config.time_zone = 'Jakarta'
     config.active_job.queue_adapter = :sidekiq
-    # config.active_record.yaml_column_permitted_classes = [
-    #   ActiveSupport::HashWithIndifferentAccess,
-    #   ActiveSupport::TimeWithZone,
-    #   ActiveSupport::TimeZone,
-    #   Net::HTTPTooManyRequests,
-    #   Net::HTTPUnauthorized,
-    #   Net::HTTPBadRequest,
-    #   Net::HTTPNotFound,
-    #   Net::HTTPCreated,
-    #   BigDecimal,
-    #   Symbol,
-    #   Time
-    # ]
+    config.active_record.yaml_column_permitted_classes = [
+      ActiveSupport::HashWithIndifferentAccess,
+      ActiveSupport::TimeWithZone,
+      ActiveSupport::TimeZone,
+      Net::HTTPTooManyRequests,
+      Net::HTTPUnauthorized,
+      Net::HTTPBadRequest,
+      Net::HTTPNotFound,
+      Net::HTTPCreated,
+      BigDecimal,
+      Symbol,
+      Time
+    ]
 
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    config.time_zone = "Jakarta"
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

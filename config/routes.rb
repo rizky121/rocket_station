@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   # End User routes
 
   # Start API routes
+  mount RboxAPI::GenericAPI => '/'
   # mount Api::Base => '/'
   # End API routes
 

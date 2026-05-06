@@ -7,12 +7,7 @@ Rails.application.config.hosts = [
   'localhost'              # The localhost reserved domain.
 ]
 
-Rails.application.config.hosts << Rails.application.secrets.default_mailer_url&.gsub('https://', '')
-Rails.application.config.hosts << Rails.application.secrets.default_mailer_url&.gsub('http://', '')
-Rails.application.config.hosts << nil
 Rails.application.config.hosts.clear
-
-# origins "#{Rails.application.secrets.default_mailer_url}"
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do

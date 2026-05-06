@@ -5,7 +5,12 @@ source 'https://rubygems.org'
 ruby '3.2.2'
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem 'rails', '~> 7.1.2'
+gem 'rails', '~> 8.1.0'
+
+# Solid adapters
+gem 'solid_queue'
+gem 'solid_cache'
+gem 'solid_cable'
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem 'sprockets-rails'
@@ -58,7 +63,7 @@ gem 'aasm'
 # List & positions
 gem 'acts_as_list'
 # Taggable
-gem 'acts-as-taggable-on', '~> 10.0.0'
+gem 'acts-as-taggable-on'
 # API gems
 gem 'active_model_serializers'
 gem 'grape'
@@ -70,7 +75,7 @@ gem 'grape-swagger'
 gem 'grape-swagger-entity'
 gem 'rack-cors'
 # Analytic
-gem 'ahoy_matey', '~> 4.2'
+gem 'ahoy_matey'
 # Get state from city or country
 gem 'city-state'
 gem 'countries'
@@ -83,23 +88,23 @@ gem 'closure_tree'
 # Authentication
 gem 'devise'
 # Routes URL Formater
-gem 'friendly_id', '~> 5.4.0'
+gem 'friendly_id'
 # Pagination
 gem 'kaminari'
 # SEO
-gem 'meta-tags', '~> 2.19.0'
+gem 'meta-tags'
 # Nested form
-gem 'nested_form', '~> 0.3.2'
+gem 'nested_form'
 # Audit Trail
 gem 'paper_trail'
 # Softdelete
-gem 'paranoia', '~> 2.2'
+gem 'paranoia'
 # activity trail
 gem 'public_activity'
 # Authorization
-gem 'pundit', '~> 2.2.0'
+gem 'pundit'
 # Ransack filters
-gem 'ransack', '~> 3.1.0'
+gem 'ransack'
 # Markdown
 gem 'redcarpet'
 # Uploader
@@ -107,19 +112,30 @@ gem 'image_processing'
 gem 'mini_magick'
 gem 'shrine'
 # background job
-gem 'sidekiq', '~> 6.2', '>= 6.2.1'
+gem 'sidekiq'
+gem 'sidekiq-scheduler'
 gem 'whenever', require: false
 # Currency
-gem 'money-rails', '~> 1.7'
+gem 'money-rails'
 # generate pdf
 gem 'wicked_pdf', '~> 2.6.3'
 gem 'wkhtmltopdf-binary', '~> 0.12.6.5', group: :development
 # System Setting
 gem 'rails-settings-cached'
+# # Ihsan's E-wallet Engine
+# gem 'ewallet', path: 'lib/engines/rails-ewallet-engine' # Development
+# Ihsan's Plugin Engine
+# gem 'plugins', git: 'git@github.com:ihsaneddin/rails-engine-plugins', branch: 'develop'
+
+# R-Boxes Engines
+gem 'rbox_api', path: '../r-boxes/RBOX-API' # Development
+gem 'rbox_trx', path: '../r-boxes/RBOX-TRX' # Development
+gem 'plugins', path: '../r-boxes/rails-engine-plugins' # Development
+gem 'activeentity', path: '../r-boxes/activeentity' # Patched local: Rails 8 support
 
 group :development, :test do
   # Models schema comment
-  gem 'annotate', '3.2.0'
+  gem 'annotate'
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   # Debug
   gem 'binding_of_caller'
@@ -168,5 +184,5 @@ group :test do
 end
 
 group :production do
-  gem 'exception_notification', '4.5.0'
+  gem 'exception_notification'
 end

@@ -37,8 +37,8 @@ class User < ApplicationRecord
 
   # has_and_belongs_to_many :billings
 
-  enum user_type: %i[owner user], _default: 'user'
-  enum visibility: %i[online idle do_not_disturb invisible offline], _default: 'online'
+  enum :user_type, { user: 0, owner: 1 }
+  enum :visibility, { online: 0, idle: 1, do_not_disturb: 2, invisible: 3, offline: 4 }
 
   scope :online_state,  -> { where(visibility: %w[online idle do_not_disturb]) }
   scope :offline_state, -> { where(visibility: %w[invisible offline]) }
@@ -74,6 +74,13 @@ class User < ApplicationRecord
     return nil unless self.class.visibilities.include?(state_visibility)
 
     send("#{state_visibility}!")
+  end
+
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[
+      id first_name last_name username email gender address postcode contact_no
+      date_of_birth status about preferences country_id state_id city_id visibility
+    ]
   end
 end
 

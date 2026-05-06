@@ -1,0 +1,222 @@
+id:
+  actions:
+  activerecord:
+    attributes:
+    validations:
+  controllers:
+  date:
+    abbr_day_names:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+    abbr_month_names:
+    - ''
+    - January
+    - February
+    - March
+    - April
+    - May
+    - June
+    - July
+    - August
+    - September
+    - October
+    - November
+    - December
+    day_names:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+    formats:
+      custom: "%d %B %Y"
+      default: "%Y-%m-%d"
+      full: "%d %b %y %h:%M"
+      long: "%B %d, %Y"
+      short: "%b %d"
+    month_names:
+    - ''
+    - January
+    - February
+    - March
+    - April
+    - May
+    - June
+    - July
+    - August
+    - September
+    - October
+    - November
+    - December
+    months_daterange:
+    - January
+    - February
+    - March
+    - April
+    - May
+    - June
+    - July
+    - August
+    - September
+    - October
+    - November
+    - December
+    order: year month day
+    times:
+    - Morning
+    - Afternoon
+    - Evening
+  devise:
+    confirmations:
+      confirmed: Your email address has been successfully confirmed.
+      instruction_sent: Registration confirmation instructions sent.
+      registration_approved: User Registration Approved
+      reset_password_instruction_sent: Reset Password instructions sent.
+      send_instructions: You will receive an email with instructions for how to confirm
+        your email address in a few minutes.
+      send_paranoid_instructions: If your email address exists in our database, you
+        will receive an email with instructions for how to confirm your email address
+        in a few minutes.
+    failure:
+      already_authenticated: You are already signed in.
+      already_confirmed: Your email is already confirmed, please try signing in
+      inactive: Your account is not activated yet.
+      invalid: Invalid User ID or Password.
+      last_attempt: You have one more attempt before your account is locked.
+      locked: Your account is locked.
+      not_found_in_database: Invalid User ID or Password.
+      timeout: Your session expired. Please sign in again to continue.
+      unauthenticated: You need to sign in or sign up before continuing.
+      unconfirmed: You have to confirm your email address before continuing.
+      unapproved: Waiting for admin approval. Your account is pending approval from
+        the admin. You will receive an email notification once your account has been
+        approved.
+      unmatch_password: Password confirmation not match.
+    mailer:
+      confirmation_instructions:
+        subject: Confirmation instructions
+      email_changed:
+        subject: Email Changed
+      password_change:
+        subject: Password Changed
+      reset_password_instructions:
+        subject: Reset password instructions
+      unlock_instructions:
+        subject: Unlock instructions
+    omniauth_callbacks:
+      failure: Could not authenticate you from %{kind} because '%{reason}'.
+      success: Successfully authenticated from %{kind} account.
+    passwords:
+      no_token: You can't access this page without coming from a password reset email.
+        If you do come from a password reset email, please make sure you used the
+        full URL provided.
+      send_instructions: You will receive an email with instructions on how to reset
+        your password in a few minutes.
+      send_paranoid_instructions: If your email address exists in our database, you
+        will receive a password recovery link at your email address in a few minutes.
+      updated: Your password has been changed successfully. You are now signed in.
+      updated_not_active: Your password has been changed successfully.
+    registrations:
+      confirm: Confirm Registration
+      destroyed: Bye! Your account has been successfully cancelled. We hope to see
+        you again soon.
+      resend_confirmation: "Did not receive email? Click <a href='%{resend_confirmation_link}' class='text-white text-underline-hover'>here</a> to resend verification email."
+      signed_up: Welcome! You have signed up successfully.
+      signed_up_but_inactive: You have signed up successfully. However, we could not
+        sign you in because your account is not yet activated.
+      signed_up_but_locked: You have signed up successfully. However, we could not
+        sign you in because your account is locked.
+      signed_up_but_unapproved: Waiting for admin approval. Your account is pending approval from
+        the admin. You will receive an email notification once your account has been approved.
+      signed_up_but_unconfirmed: A message with a confirmation link has been sent
+        to your email address. Please follow the link to activate your account.
+      update_needs_confirmation: You updated your account successfully, but we need
+        to verify your new email address. Please check your email and follow the confirmation
+        link to confirm your new email address.
+      updated: Your account has been updated successfully.
+      updated_but_not_signed_in: Your account has been updated successfully, but since
+        your password was changed, you need to sign in again.
+      welcome_title: Welcome!
+      welcome_message: Thank you for your registration. An email has been sent to you. Please click on the link in the email for verification.
+    sessions:
+      already_signed_out: Signed out successfully.
+      signed_in: Signed in successfully.
+      signed_out: Signed out successfully.
+    unlocks:
+      send_instructions: You will receive an email with instructions for how to unlock
+        your account in a few minutes.
+      send_paranoid_instructions: If your account exists, you will receive an email
+        with instructions for how to unlock it in a few minutes.
+      unlocked: Your account has been unlocked successfully. Please sign in to continue.
+  flashes:
+    alerts:
+      access_denied: Access Denied
+      create: Failed to create %{model_name}.
+      destroy: "%{model_name} Failed to destroy."
+      not_allowed_access_page: You're not allowed to access this page
+      not_found_breadcrumb_path: 404 breadcrumb target path not found
+      not_found_page: 404 Page not found
+      not_found_record: Record not found
+      not_found_redirect_path: 404 redirect target path not found
+      something_went_wrong: Something went wrong please try again.
+      update: Failed to update.
+    notices:
+      activated: "%{model_name} successfully activated."
+      approved: "%{model_name} successfully approved"
+      canceled: "%{model_name} successfully canceled."
+      created: "%{model_name} successfully created."
+      deactivated: "%{model_name} successfully deactivated."
+      destroyed: "%{model_name} successfully destroyed."
+      duplicated: "%{model_name} successfully duplicated."
+      exported: "%{model_name} successfully exported."
+      imported: "%{model_name} successfully imported."
+      permanent_destroyed: "%{model_name} successfully permanent destroyed."
+      restored: "%{model_name} successfully restored."
+      removed: "%{model_name} successfully removed"
+      updated: "%{model_name} successfully updated."
+      uploaded: "%{model_name} successfully uploaded."
+  global:
+    inputs:
+      eg: 'E.g: %{input}'
+      required: "%{input_name} (required)"
+      select: Select %{input_name}
+      selectpicker:
+        deselect_all: Deselect All
+        none_results_text: No results matched
+        none_selected_text: Nothing selected
+        select_all: Select All
+      text: Enter %{input_name}
+      text_validation: Please fill in this field
+  helpers:
+  layouts:
+    aside:
+      menu:
+      section:
+      submenu:
+    footer:
+    header:
+      breadcrumbs:
+      navbar:
+        menu:
+        submenu:
+  mailers:
+    global:
+      cta_link: Click <a href='%{url}' target='_blank'>here</a> for see %{object_name}
+        details.
+      greeting1: Hello <strong>%{user_name}</strong>
+      greeting2: Hi <strong>%{user_name}</strong>
+  notifications:
+  pages:
+  time:
+    am: AM
+    formats:
+      custom: "%d %B %Y"
+      full: "%d %b %y %h:%M"
+    pm: PM

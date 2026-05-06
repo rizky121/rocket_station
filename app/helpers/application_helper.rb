@@ -253,7 +253,7 @@ module ApplicationHelper
   end
 
   def default_web_url
-    Rails.application.secrets.default_web_url
+    ENV.fetch('DEFAULT_WEB_URL', 'http://localhost:3000')
   end
 
   def money_format(amount = 0, currency = 'MYR', currency_only = false)

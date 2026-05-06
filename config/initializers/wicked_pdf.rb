@@ -13,12 +13,12 @@
 WickedPdf.config = {
   # Path to the wkhtmltopdf executable: This usually isn't needed if using
   # one of the wkhtmltopdf-binary family of gems.
-  exe_path: Rails.application.secrets.wkhtmltopdf_path || ENV.fetch('WICKEDPDF_EXE_PATH', ''),
+  exe_path: ENV.fetch('WICKEDPDF_EXE_PATH', ''),
   #   or
   # exe_path: Gem.bin_path('wkhtmltopdf-binary', 'wkhtmltopdf')
 
   # Needed for wkhtmltopdf 0.12.6+ to use many wicked_pdf asset helpers
-  enable_local_file_access: Rails.application.secrets.wkhtmltopdf_local_access,
+  enable_local_file_access: ENV.fetch('WICKEDPDF_LOCAL_ACCESS', 'true') == 'true',
 
   # Layout file to be used for all PDFs
   # (but can be overridden in `render :pdf` calls)

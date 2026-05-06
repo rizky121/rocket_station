@@ -8,7 +8,7 @@ module Modules
     included do
       class << self
         def cryptor
-          secret_key_base = Rails.application.secrets.secret_key_base
+          secret_key_base = Rails.application.secret_key_base || ENV.fetch('SECRET_KEY_BASE', 'dummy')
           crypt           = ActiveSupport::MessageEncryptor.new(secret_key_base[0..31], secret_key_base)
           begin
             yield(crypt) if block_given?
