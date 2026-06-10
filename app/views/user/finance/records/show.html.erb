@@ -1,0 +1,144 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<!--begin::Card-->
+<div class="card border-0 shadow-sm mb-5 mb-xl-10">
+  <!--begin::Card header-->
+  <div class="card-header pt-7">
+    <div class="card-title d-flex flex-column">
+      <h2 class="mb-1">Record Details</h2>
+      <span class="text-gray-500 fw-semibold fs-6"><%= @record.recorded_at.strftime('%A, %d %B %Y at %H:%M') %></span>
+    </div>
+    <div class="card-toolbar gap-3">
+      <%= link_to edit_user_finance_record_path(@record), class: 'btn btn-sm btn-light-primary' do %>
+        <i class="ki-outline ki-pencil fs-3"></i> Edit
+      <% end %>
+      <%= link_to user_finance_record_path(@record), data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this record?' }, class: 'btn btn-sm btn-light-danger' do %>
+        <i class="ki-outline ki-trash fs-3"></i> Delete
+      <% end %>
+      <%= link_to user_finance_records_path, class: 'btn btn-sm btn-secondary' do %>
+        Back
+      <% end %>
+    </div>
+  </div>
+  <!--end::Card header-->
+
+  <!--begin::Card body-->
+  <div class="card-body pt-5">
+    <div class="row mb-7">
+      <div class="col-md-6 mb-7 mb-md-0">
+        <h4 class="text-gray-800 mb-4">Transaction Info</h4>
+        
+        <!--begin::Item-->
+        <div class="d-flex flex-stack mb-5">
+          <span class="text-gray-500 fw-bold fs-6">Type</span>
+          <% if @record.income? %>
+            <span class="badge badge-light-success px-3 py-2 fs-7">Income</span>
+          <% elsif @record.expense? %>
+            <span class="badge badge-light-danger px-3 py-2 fs-7">Expense</span>
+          <% else %>
+            <span class="badge badge-light-primary px-3 py-2 fs-7">Transfer</span>
+          <% end %>
+        </div>
+        <!--end::Item-->
+
+        <!--begin::Item-->
+        <div class="d-flex flex-stack mb-5">
+          <span class="text-gray-500 fw-bold fs-6">Category</span>
+          <span class="text-gray-900 fw-bold fs-6">
+            <% if @record.income? %>
+              <%= @record.income_category&.titleize || 'Income' %>
+            <% elsif @record.expense? %>
+              <%= @record.expense_category&.titleize || 'Expense' %>
+            <% else %>
+              Transfer
+            <% end %>
+          </span>
+        </div>
+        <!--end::Item-->
+
+        <!--begin::Item-->
+        <div class="d-flex flex-stack mb-5">
+          <span class="text-gray-500 fw-bold fs-6">Amount</span>
+          <span class="fs-4 fw-bold <%= @record.income? ? 'text-success' : (@record.expense? ? 'text-danger' : 'text-gray-900') %>">
+            <%= @record.income? ? '+' : (@record.expense? ? '-' : '') %>
+            <%= humanized_money_with_symbol @record.amount %>
+          </span>
+        </div>
+        <!--end::Item-->
+
+        <!--begin::Item-->
+        <div class="d-flex flex-stack mb-5">
+          <span class="text-gray-500 fw-bold fs-6">Reference No</span>
+          <span class="text-gray-900 fw-bold fs-6"><%= @record.reference_no.presence || '-' %></span>
+        </div>
+        <!--end::Item-->
+      </div>
+
+      <div class="col-md-6">
+        <h4 class="text-gray-800 mb-4">Account Details</h4>
+        
+        <!--begin::Item-->
+        <div class="d-flex flex-column mb-5">
+          <span class="text-gray-500 fw-bold fs-6 mb-2">
+            <%= @record.transfer? ? 'From Account' : 'Account' %>
+          </span>
+          <div class="d-flex align-items-center">
+            <div class="symbol symbol-30px me-3">
+              <span class="symbol-label bg-light-primary">
+                <i class="ki-outline ki-bank fs-4 text-primary"></i>
+              </span>
+            </div>
+            <%= link_to @record.account.name, user_finance_account_path(@record.account), class: "text-gray-900 text-hover-primary fw-bold fs-6" %>
+          </div>
+        </div>
+        <!--end::Item-->
+
+        <% if @record.transfer? && @record.transfer_to_account %>
+          <!--begin::Item-->
+          <div class="d-flex flex-column mb-5 mt-5">
+            <span class="text-gray-500 fw-bold fs-6 mb-2">To Account</span>
+            <div class="d-flex align-items-center">
+              <div class="symbol symbol-30px me-3">
+                <span class="symbol-label bg-light-success">
+                  <i class="ki-outline ki-bank fs-4 text-success"></i>
+                </span>
+              </div>
+              <%= link_to @record.transfer_to_account.name, user_finance_account_path(@record.transfer_to_account), class: "text-gray-900 text-hover-primary fw-bold fs-6" %>
+            </div>
+          </div>
+          <!--end::Item-->
+        <% end %>
+      </div>
+    </div>
+
+    <div class="separator separator-dashed my-7"></div>
+
+    <div class="row">
+      <div class="col-12 mb-7">
+        <h4 class="text-gray-800 mb-4">Description</h4>
+        <div class="bg-light rounded p-5 text-gray-700 fs-6">
+          <%= @record.description.presence || 'No description provided.' %>
+        </div>
+      </div>
+    </div>
+
+    <% if @record.attachments.present? %>
+      <div class="row">
+        <div class="col-12">
+          <h4 class="text-gray-800 mb-4">Attachments</h4>
+          <div class="d-flex flex-wrap gap-4">
+            <div class="border rounded p-3 d-flex align-items-center">
+              <i class="ki-outline ki-file fs-2x text-primary me-3"></i>
+              <div class="d-flex flex-column me-5">
+                <a href="<%= @record.attachments_url %>" target="_blank" class="text-gray-800 text-hover-primary fw-bold fs-6">View Attached Document</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+  </div>
+  <!--end::Card body-->
+</div>
+<!--end::Card-->

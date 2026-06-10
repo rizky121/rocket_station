@@ -1,0 +1,98 @@
+<%= form_for tax, url: url, method: method, html: { class: "form d-flex flex-column flex-lg-row" } do |f| %>
+  <!--begin::Aside column-->
+  <div class="d-flex flex-column gap-7 gap-lg-10 w-100 w-lg-300px mb-7 me-lg-10">
+    <!--begin::Status-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Status</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <%= f.select :status, Finance::Tax.statuses.keys.map { |k| [k.humanize, k] }, {}, { class: "form-select form-select-solid mb-2", data: { control: "select2", hide_search: "true" } } %>
+        <div class="text-muted fs-7">Set the tax filing status.</div>
+      </div>
+    </div>
+    <!--end::Status-->
+
+    <!--begin::Tax Type-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Tax Type</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <%= f.select :tax_type, Finance::Tax.tax_types.keys.map { |k| [k.humanize, k] }, {}, { class: "form-select form-select-solid mb-2", data: { control: "select2", hide_search: "true" } } %>
+      </div>
+    </div>
+    <!--end::Tax Type-->
+
+    <!--begin::Year-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Year</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <%= f.number_field :tax_year, class: "form-control form-control-solid mb-2", placeholder: "e.g. 2024" %>
+      </div>
+    </div>
+    <!--end::Year-->
+  </div>
+  <!--end::Aside column-->
+
+  <!--begin::Main column-->
+  <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
+    <!--begin::Financial Details-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Income & Deductions</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="row g-9 mb-10">
+          <div class="col-md-6 fv-row">
+            <%= f.label :gross_income, "Gross Income (IDR)", class: "required form-label" %>
+            <%= f.number_field :gross_income, step: :any, class: "form-control form-control-solid mb-2", placeholder: "0.00" %>
+          </div>
+          <div class="col-md-6 fv-row">
+            <%= f.label :deductions, "Total Deductions (IDR)", class: "form-label" %>
+            <%= f.number_field :deductions, step: :any, class: "form-control form-control-solid mb-2", placeholder: "0.00" %>
+          </div>
+        </div>
+
+        <div class="separator separator-dashed my-10"></div>
+
+        <div class="row g-9 mb-10">
+          <div class="col-md-4 fv-row">
+            <%= f.label :tax_amount, "Estimated Tax", class: "form-label" %>
+            <%= f.number_field :tax_amount, step: :any, class: "form-control form-control-solid mb-2", placeholder: "0.00" %>
+          </div>
+          <div class="col-md-4 fv-row">
+            <%= f.label :tax_paid, "Tax Paid", class: "form-label" %>
+            <%= f.number_field :tax_paid, step: :any, class: "form-control form-control-solid mb-2", placeholder: "0.00" %>
+          </div>
+          <div class="col-md-4 fv-row">
+            <%= f.label :refund_amount, "Refund Amount", class: "form-label" %>
+            <%= f.number_field :refund_amount, step: :any, class: "form-control form-control-solid mb-2", placeholder: "0.00" %>
+          </div>
+        </div>
+
+        <div class="fv-row">
+          <%= f.label :notes, class: "form-label" %>
+          <%= f.text_area :notes, class: "form-control form-control-solid mb-2", rows: 4, placeholder: "Tax notes, references, or details..." %>
+        </div>
+      </div>
+    </div>
+    <!--end::Financial Details-->
+
+    <div class="d-flex justify-content-end">
+      <%= link_to "Cancel", user_finance_taxes_path, class: "btn btn-light me-5" %>
+      <%= f.submit "Save Tax Record", class: "btn btn-primary" %>
+    </div>
+  </div>
+  <!--end::Main column-->
+<% end %>

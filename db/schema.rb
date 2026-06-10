@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_06_134113) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_09_154811) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -75,99 +75,254 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_134113) do
     t.index ["visit_token"], name: "index_ahoy_visits_on_visit_token", unique: true
   end
 
-  create_table "ewallet_accounts", force: :cascade do |t|
-    t.datetime "active_at", precision: nil
-    t.boolean "contra", default: false
+  create_table "finance_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "account_type"
+    t.string "color"
     t.datetime "created_at", null: false
-    t.bigint "currency_id"
-    t.string "currency_name"
-    t.datetime "deleted_at", precision: nil
+    t.string "currency", default: "IDR"
+    t.datetime "deleted_at"
+    t.string "icon"
+    t.decimal "initial_balance_cents", precision: 15, scale: 2
+    t.boolean "is_default", default: false
+    t.string "name"
+    t.text "notes"
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["deleted_at"], name: "index_finance_accounts_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_accounts_on_user_id"
+  end
+
+  create_table "finance_insurances", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "beneficiary"
+    t.decimal "coverage_amount_cents", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.datetime "deleted_at"
+    t.text "documents_data"
+    t.date "ends_at"
+    t.integer "insurance_type"
+    t.string "name"
+    t.date "next_payment_at"
+    t.text "notes"
+    t.string "policy_number"
+    t.decimal "premium_amount_cents", precision: 15, scale: 2
+    t.integer "premium_period"
+    t.string "provider"
+    t.date "starts_at"
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["deleted_at"], name: "index_finance_insurances_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_insurances_on_user_id"
+  end
+
+  create_table "finance_investment_transactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "amount_cents", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.uuid "investment_id", null: false
+    t.text "notes"
+    t.decimal "price_per_unit_cents", precision: 15, scale: 6
+    t.decimal "quantity", precision: 20, scale: 6
+    t.date "transacted_at"
+    t.integer "transaction_type"
+    t.datetime "updated_at", null: false
+    t.index ["investment_id"], name: "index_finance_investment_transactions_on_investment_id"
+  end
+
+  create_table "finance_investments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "average_price_cents", precision: 15, scale: 6
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.decimal "current_value_cents", precision: 15, scale: 2
+    t.datetime "deleted_at"
+    t.decimal "initial_amount_cents", precision: 15, scale: 2
+    t.integer "investment_type"
+    t.jsonb "metadata"
+    t.string "name"
+    t.text "notes"
+    t.string "platform"
+    t.decimal "quantity", precision: 20, scale: 6
+    t.date "started_at"
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["deleted_at"], name: "index_finance_investments_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_investments_on_user_id"
+  end
+
+  create_table "finance_loan_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "amount_cents", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.uuid "loan_id", null: false
+    t.text "notes"
+    t.date "paid_at"
+    t.integer "payment_type"
+    t.datetime "updated_at", null: false
+    t.index ["loan_id"], name: "index_finance_loan_payments_on_loan_id"
+  end
+
+  create_table "finance_loans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "counterparty_name"
+    t.bigint "counterparty_user_id"
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.datetime "deleted_at"
+    t.date "disbursed_at"
+    t.text "documents_data"
+    t.date "due_at"
+    t.decimal "interest_rate", precision: 8, scale: 4
+    t.integer "interest_type"
+    t.integer "loan_direction"
+    t.text "notes"
+    t.decimal "principal_amount_cents", precision: 15, scale: 2
+    t.integer "status", default: 0
+    t.decimal "total_paid_cents", precision: 15, scale: 2, default: "0.0"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["counterparty_user_id"], name: "index_finance_loans_on_counterparty_user_id"
+    t.index ["deleted_at"], name: "index_finance_loans_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_loans_on_user_id"
+  end
+
+  create_table "finance_plannings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "deleted_at"
+    t.date "ends_at"
+    t.integer "expense_category"
+    t.integer "income_category"
+    t.string "name"
+    t.text "notes"
+    t.integer "period_type"
+    t.decimal "planned_amount_cents", precision: 15, scale: 2
+    t.integer "record_type"
+    t.date "starts_at"
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["deleted_at"], name: "index_finance_plannings_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_plannings_on_user_id"
+  end
+
+  create_table "finance_record_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_id"
+    t.decimal "amount_cents", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.datetime "deleted_at"
     t.text "description"
-    t.integer "entries_count"
-    t.datetime "expired_at", precision: nil
-    t.integer "flags", default: [], null: false, array: true
-    t.datetime "frozen_at", precision: nil
-    t.datetime "inactive_at", precision: nil
-    t.datetime "last_amount_changed_at", precision: nil
-    t.boolean "limited_time"
+    t.integer "expense_category"
+    t.integer "income_category"
+    t.datetime "last_generated_at"
+    t.jsonb "metadata"
     t.string "name"
-    t.datetime "should_expire_at", precision: nil
-    t.string "state"
-    t.string "type"
+    t.integer "record_type"
+    t.integer "recurrence_day"
+    t.date "recurrence_ends_at"
+    t.integer "recurrence_month"
+    t.date "recurrence_starts_at"
+    t.integer "recurrence_type"
+    t.boolean "recurring", default: false
     t.datetime "updated_at", null: false
-    t.bigint "wallet_id"
-    t.index ["currency_id"], name: "index_ewallet_accounts_on_currency_id"
-    t.index ["currency_name"], name: "index_ewallet_accounts_on_currency_name"
-    t.index ["wallet_id"], name: "index_ewallet_accounts_on_wallet_id"
+    t.bigint "user_id", null: false
+    t.index ["account_id"], name: "index_finance_record_templates_on_account_id"
+    t.index ["deleted_at"], name: "index_finance_record_templates_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_record_templates_on_user_id"
   end
 
-  create_table "ewallet_amounts", force: :cascade do |t|
-    t.bigint "account_id"
-    t.decimal "amount", precision: 15, scale: 2
+  create_table "finance_records", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_id", null: false
+    t.decimal "amount_cents", precision: 15, scale: 2
+    t.text "attachments_data"
     t.datetime "created_at", null: false
-    t.datetime "deleted_at", precision: nil
-    t.bigint "entry_id"
-    t.string "type"
+    t.string "currency", default: "IDR"
+    t.datetime "deleted_at"
+    t.text "description"
+    t.integer "expense_category"
+    t.integer "income_category"
+    t.jsonb "metadata"
+    t.uuid "record_template_id"
+    t.integer "record_type"
+    t.datetime "recorded_at"
+    t.string "reference_no"
+    t.uuid "transfer_to_account_id"
     t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_ewallet_amounts_on_account_id"
-    t.index ["entry_id"], name: "index_ewallet_amounts_on_entry_id"
+    t.bigint "user_id", null: false
+    t.index ["account_id"], name: "index_finance_records_on_account_id"
+    t.index ["deleted_at"], name: "index_finance_records_on_deleted_at"
+    t.index ["record_template_id"], name: "index_finance_records_on_record_template_id"
+    t.index ["transfer_to_account_id"], name: "index_finance_records_on_transfer_to_account_id"
+    t.index ["user_id"], name: "index_finance_records_on_user_id"
   end
 
-  create_table "ewallet_currencies", force: :cascade do |t|
+  create_table "finance_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.datetime "deleted_at", precision: nil
-    t.bigint "issuer_id"
-    t.string "issuer_type"
+    t.text "file_data"
+    t.datetime "generated_at"
+    t.jsonb "payload"
+    t.date "period_end"
+    t.date "period_start"
+    t.integer "report_type"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id"], name: "index_finance_reports_on_user_id"
+  end
+
+  create_table "finance_saving_contributions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "amount_cents", precision: 15, scale: 2
+    t.date "contributed_at"
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.text "notes"
+    t.uuid "saving_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["saving_id"], name: "index_finance_saving_contributions_on_saving_id"
+  end
+
+  create_table "finance_savings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_id", null: false
+    t.string "color"
+    t.datetime "created_at", null: false
+    t.string "currency", default: "IDR"
+    t.decimal "current_amount_cents", precision: 15, scale: 2, default: "0.0"
+    t.datetime "deleted_at"
+    t.string "icon"
     t.string "name"
-    t.string "symbol"
+    t.text "notes"
+    t.integer "status", default: 0
+    t.decimal "target_amount_cents", precision: 15, scale: 2
+    t.date "target_date"
     t.datetime "updated_at", null: false
-    t.index ["issuer_type", "issuer_id"], name: "index_ewallet_currencies_on_issuer_type_and_issuer_id"
+    t.bigint "user_id", null: false
+    t.index ["account_id"], name: "index_finance_savings_on_account_id"
+    t.index ["deleted_at"], name: "index_finance_savings_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_savings_on_user_id"
   end
 
-  create_table "ewallet_currency_rates", force: :cascade do |t|
+  create_table "finance_taxes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.string "name"
-    t.decimal "rate"
+    t.string "currency", default: "IDR"
+    t.decimal "deductions_cents", precision: 15, scale: 2
+    t.datetime "deleted_at"
+    t.text "documents_data"
+    t.date "due_at"
+    t.date "filed_at"
+    t.decimal "gross_income_cents", precision: 15, scale: 2
+    t.text "notes"
+    t.decimal "refund_amount_cents", precision: 15, scale: 2
+    t.integer "status", default: 0
+    t.decimal "tax_amount_cents", precision: 15, scale: 2
+    t.decimal "tax_paid_cents", precision: 15, scale: 2
+    t.decimal "tax_rate", precision: 8, scale: 4
+    t.integer "tax_type"
+    t.integer "tax_year"
+    t.decimal "taxable_income_cents", precision: 15, scale: 2
     t.datetime "updated_at", null: false
-  end
-
-  create_table "ewallet_entries", force: :cascade do |t|
-    t.integer "amounts_count"
-    t.datetime "created_at", null: false
-    t.bigint "currency_id"
-    t.string "currency_name"
-    t.date "date"
-    t.datetime "deleted_at", precision: nil
-    t.string "description"
-    t.string "hash_number"
-    t.bigint "reference_id"
-    t.string "reference_type"
-    t.string "state"
-    t.string "type"
-    t.datetime "updated_at", null: false
-    t.index ["currency_id"], name: "index_ewallet_entries_on_currency_id"
-    t.index ["reference_type", "reference_id"], name: "index_ewallet_entries_on_reference_type_and_reference_id"
-  end
-
-  create_table "ewallet_issuers", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.datetime "deleted_at", precision: nil
-    t.string "name"
-    t.datetime "updated_at", null: false
-  end
-
-  create_table "ewallet_wallets", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.datetime "deleted_at", precision: nil
-    t.bigint "holder_id"
-    t.string "holder_type"
-    t.bigint "issuer_id"
-    t.string "issuer_type"
-    t.string "number"
-    t.string "type"
-    t.datetime "updated_at", null: false
-    t.index ["holder_type", "holder_id"], name: "index_ewallet_wallets_on_holder_type_and_holder_id"
-    t.index ["issuer_type", "issuer_id"], name: "index_ewallet_wallets_on_issuer_type_and_issuer_id"
+    t.bigint "user_id", null: false
+    t.index ["deleted_at"], name: "index_finance_taxes_on_deleted_at"
+    t.index ["user_id"], name: "index_finance_taxes_on_user_id"
   end
 
   create_table "kanban_checklist_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -414,5 +569,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_134113) do
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
+  add_foreign_key "finance_accounts", "users"
+  add_foreign_key "finance_insurances", "users"
+  add_foreign_key "finance_investment_transactions", "finance_investments", column: "investment_id"
+  add_foreign_key "finance_investments", "users"
+  add_foreign_key "finance_loan_payments", "finance_loans", column: "loan_id"
+  add_foreign_key "finance_loans", "users"
+  add_foreign_key "finance_loans", "users", column: "counterparty_user_id"
+  add_foreign_key "finance_plannings", "users"
+  add_foreign_key "finance_record_templates", "finance_accounts", column: "account_id"
+  add_foreign_key "finance_record_templates", "users"
+  add_foreign_key "finance_records", "finance_accounts", column: "account_id"
+  add_foreign_key "finance_records", "finance_record_templates", column: "record_template_id"
+  add_foreign_key "finance_records", "users"
+  add_foreign_key "finance_reports", "users"
+  add_foreign_key "finance_saving_contributions", "finance_savings", column: "saving_id"
+  add_foreign_key "finance_savings", "finance_accounts", column: "account_id"
+  add_foreign_key "finance_savings", "users"
+  add_foreign_key "finance_taxes", "users"
   add_foreign_key "taggings", "tags"
 end

@@ -1,0 +1,169 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<%# Period navigation helpers %>
+<% prev_month = @selected_month - 1.month %>
+<% next_month = @selected_month + 1.month %>
+<% is_current_month = @selected_month == Date.current.beginning_of_month %>
+
+<!--begin::Period Navigator-->
+<div class="d-flex align-items-center justify-content-between mb-6">
+  <div class="d-flex align-items-center gap-3">
+    <%= link_to user_finance_records_path(month: prev_month.strftime('%Y-%m'), q: params[:q]&.to_unsafe_h),
+        class: 'btn btn-sm btn-icon btn-light btn-active-light-primary' do %>
+      <i class="ki-outline ki-arrow-left fs-4"></i>
+    <% end %>
+    <span class="fw-bold fs-5 text-gray-800 min-w-100px text-center">
+      <%= @selected_month.strftime('%B %Y') %>
+    </span>
+    <%= link_to user_finance_records_path(month: next_month.strftime('%Y-%m'), q: params[:q]&.to_unsafe_h),
+        class: "btn btn-sm btn-icon btn-light btn-active-light-primary #{is_current_month ? 'disabled' : ''}" do %>
+      <i class="ki-outline ki-arrow-right fs-4"></i>
+    <% end %>
+  </div>
+</div>
+<!--end::Period Navigator-->
+
+<!--begin::Card-->
+<div class="card card-flush border-0 shadow-sm">
+  <!--begin::Card header-->
+  <div class="card-header align-items-center py-5 gap-2 gap-md-5">
+    <!--begin::Card title-->
+    <div class="card-title">
+      <!--begin::Search-->
+      <%= search_form_for @q, url: user_finance_records_path, method: :get, class: "d-flex align-items-center position-relative my-1" do |f| %>
+        <%= hidden_field_tag :month, params[:month] %>
+        <i class="ki-outline ki-magnifier fs-3 position-absolute ms-4"></i>
+        <%= f.search_field :description_cont, class: "form-control form-control-solid w-250px ps-12", placeholder: "Search Records" %>
+      <% end %>
+      <!--end::Search-->
+    </div>
+    <!--end::Card title-->
+    
+    <!--begin::Card toolbar-->
+    <div class="card-toolbar flex-row-fluid justify-content-end gap-3">
+      <!--begin::Filter (Type)-->
+      <%= search_form_for @q, url: user_finance_records_path, method: :get, id: "records_filter_form", class: "d-flex gap-3" do |f| %>
+        <%= hidden_field_tag :month, params[:month] %>
+        <% if params[:q] && params[:q][:description_cont].present? %>
+          <%= f.hidden_field :description_cont %>
+        <% end %>
+        
+        <%= f.select :record_type_eq, 
+            Finance::Record.record_types.map { |k, v| [k.titleize, v] }, 
+            { include_blank: "All Types" }, 
+            { class: "form-select form-select-solid w-150px", onchange: "document.getElementById('records_filter_form').submit();" } %>
+      <% end %>
+      <!--end::Filter-->
+      
+      <%= link_to new_user_finance_record_path, class: 'btn btn-primary' do %>
+        <i class="ki-outline ki-plus fs-2"></i> Add Record
+      <% end %>
+    </div>
+    <!--end::Card toolbar-->
+  </div>
+  <!--end::Card header-->
+
+  <!--begin::Card body-->
+  <div class="card-body pt-0">
+    <% if @records.any? %>
+      <!--begin::Table-->
+      <div class="table-responsive">
+        <table class="table align-middle table-row-dashed fs-6 gy-5">
+          <thead>
+            <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
+              <th class="min-w-100px">Date</th>
+              <th class="min-w-200px">Description</th>
+              <th class="min-w-150px">Category</th>
+              <th class="min-w-150px">Account</th>
+              <th class="text-end min-w-100px">Amount</th>
+              <th class="text-end min-w-70px">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="fw-semibold text-gray-600">
+            <% @records.each do |record| %>
+              <tr>
+                <td>
+                  <span class="text-gray-800 fw-bold"><%= record.recorded_at.strftime('%d %b %Y') %></span>
+                  <div class="text-muted fs-8"><%= record.recorded_at.strftime('%H:%M') %></div>
+                </td>
+                <td>
+                  <%= link_to user_finance_record_path(record), class: "text-gray-800 text-hover-primary fw-bold mb-1" do %>
+                    <%= record.description.presence || 'No Description' %>
+                  <% end %>
+                  <% if record.reference_no.present? %>
+                    <div class="text-muted fs-8">Ref: <%= record.reference_no %></div>
+                  <% end %>
+                </td>
+                <td>
+                  <% if record.income? %>
+                    <span class="badge badge-light-success"><%= record.income_category&.titleize || 'Income' %></span>
+                  <% elsif record.expense? %>
+                    <span class="badge badge-light-danger"><%= record.expense_category&.titleize || 'Expense' %></span>
+                  <% else %>
+                    <span class="badge badge-light-primary">Transfer</span>
+                  <% end %>
+                </td>
+                <td>
+                  <% if record.transfer? && record.transfer_to_account %>
+                    <span class="text-gray-800"><%= record.account.name %></span>
+                    <i class="ki-outline ki-arrow-right fs-5 text-gray-500 mx-1"></i>
+                    <span class="text-gray-800"><%= record.transfer_to_account.name %></span>
+                  <% else %>
+                    <span class="text-gray-800"><%= record.account.name %></span>
+                  <% end %>
+                </td>
+                <td class="text-end">
+                  <% if record.income? %>
+                    <span class="text-success fw-bold">+ <%= humanized_money_with_symbol record.amount %></span>
+                  <% elsif record.expense? %>
+                    <span class="text-danger fw-bold">- <%= humanized_money_with_symbol record.amount %></span>
+                  <% else %>
+                    <span class="text-gray-900 fw-bold"><%= humanized_money_with_symbol record.amount %></span>
+                  <% end %>
+                </td>
+                <td class="text-end">
+                  <a href="#" class="btn btn-sm btn-light btn-flex btn-center btn-active-light-primary"
+                     data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">
+                    Actions <i class="ki-outline ki-down fs-5 ms-1"></i>
+                  </a>
+                  <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600
+                              menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4" data-kt-menu="true">
+                    <div class="menu-item px-3">
+                      <%= link_to 'Edit', edit_user_finance_record_path(record), class: 'menu-link px-3' %>
+                    </div>
+                    <div class="menu-item px-3">
+                      <%= link_to 'Delete', user_finance_record_path(record),
+                          data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' },
+                          class: 'menu-link px-3 text-danger' %>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <!--end::Table-->
+      
+      <div class="d-flex justify-content-center mt-5">
+        <%= paginate @records %>
+      </div>
+      
+    <% else %>
+      <!--begin::Empty State-->
+      <div class="text-center py-20">
+        <i class="ki-outline ki-document fs-5x text-gray-300 mb-5 d-block"></i>
+        <div class="fw-bold text-gray-700 fs-4 mb-2">No Records Found</div>
+        <div class="text-gray-500 fs-6 mb-5">
+          You have no transactions for <%= @selected_month.strftime('%B %Y') %>.
+        </div>
+        <%= link_to new_user_finance_record_path, class: 'btn btn-primary' do %>
+          <i class="ki-outline ki-plus fs-2"></i> Add Your First Record
+        <% end %>
+      </div>
+      <!--end::Empty State-->
+    <% end %>
+  </div>
+  <!--end::Card body-->
+</div>
+<!--end::Card-->

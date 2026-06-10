@@ -37,6 +37,19 @@ class User < ApplicationRecord
 
   # has_and_belongs_to_many :billings
 
+  # Finance
+  has_many :finance_accounts,           class_name: 'Finance::Account',           dependent: :destroy
+  has_many :finance_records,            class_name: 'Finance::Record',            dependent: :destroy
+  has_many :finance_record_templates,   class_name: 'Finance::RecordTemplate',    dependent: :destroy
+  has_many :finance_plannings,          class_name: 'Finance::Planning',          dependent: :destroy
+  has_many :finance_savings,            class_name: 'Finance::Saving',            dependent: :destroy
+  has_many :finance_insurances,         class_name: 'Finance::Insurance',         dependent: :destroy
+  has_many :finance_investments,        class_name: 'Finance::Investment',        dependent: :destroy
+  has_many :finance_loans,              class_name: 'Finance::Loan',              dependent: :destroy
+  has_many :finance_counterparty_loans, class_name: 'Finance::Loan',              foreign_key: :counterparty_user_id
+  has_many :finance_taxes,              class_name: 'Finance::Tax',               dependent: :destroy
+  has_many :finance_reports,            class_name: 'Finance::Report',            dependent: :destroy
+
   enum :user_type, { user: 0, owner: 1 }
   enum :visibility, { online: 0, idle: 1, do_not_disturb: 2, invisible: 3, offline: 4 }
 

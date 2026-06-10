@@ -33,14 +33,14 @@ end
 #
 # Table name: locations
 #
-#  id         :bigint           not null, primary key
-#  code       :string
-#  deleted_at :datetime
+#  id         :integer          not null, primary key
 #  name       :string
+#  code       :string
 #  type       :string
+#  parent_id  :integer
+#  deleted_at :datetime
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
-#  parent_id  :bigint
 #
 # Indexes
 #

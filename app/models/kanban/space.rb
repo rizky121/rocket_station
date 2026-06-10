@@ -11,20 +11,20 @@ end
 # Table name: kanban_spaces
 #
 #  id               :uuid             not null, primary key
-#  config           :jsonb
-#  connectable_type :string
-#  deleted_at       :datetime
-#  description      :string
 #  name             :string
-#  ownerable_type   :string
-#  position         :integer
-#  slug             :string
-#  status           :integer
+#  description      :string
 #  type             :string
+#  slug             :string
+#  config           :jsonb
+#  position         :integer
+#  status           :integer
+#  connectable_type :string
+#  connectable_id   :integer
+#  ownerable_type   :string
+#  ownerable_id     :integer
+#  deleted_at       :datetime
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
-#  connectable_id   :bigint
-#  ownerable_id     :bigint
 #
 # Indexes
 #

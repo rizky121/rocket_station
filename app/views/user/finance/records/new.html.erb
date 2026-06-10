@@ -1,0 +1,14 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<!--begin::Card-->
+<div class="card border-0 shadow-sm">
+  <div class="card-header pt-7">
+    <div class="card-title">
+      <h2>Add New Record</h2>
+    </div>
+  </div>
+  <div class="card-body">
+    <%= render "form", record: @record %>
+  </div>
+</div>
+<!--end::Card-->

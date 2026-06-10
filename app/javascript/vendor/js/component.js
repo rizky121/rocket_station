@@ -43,11 +43,13 @@ window.KTDraggableMultiple = KTDraggableMultiple
 window.KTFormsDropzoneJS = KTFormsDropzoneJS
 window.KTTimelineWidget4 = KTTimelineWidget4
 
+window.KTMenu.initGlobalHandlers();
+
 document.addEventListener('turbo:load', () => {
   window.KTToggle.init();
 
   var elJKanban = document.getElementById("kt_docs_jkanban_rich");
   if (elJKanban == undefined) {
-    window.KTMenu.init();
+    window.KTMenu.createInstances();
   }
 });

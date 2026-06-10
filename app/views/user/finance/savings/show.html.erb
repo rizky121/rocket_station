@@ -1,0 +1,95 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<div class="d-flex flex-column flex-lg-row">
+  <div class="flex-column flex-lg-row-auto w-100 w-lg-300px mb-10">
+    <div class="card card-flush">
+      <div class="card-header pt-7">
+        <div class="card-title">
+          <h2>Summary</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="d-flex flex-center flex-column mb-5">
+          <div class="symbol symbol-100px symbol-circle mb-7">
+            <span class="symbol-label bg-light-<%= @saving.color.presence || 'primary' %>">
+              <i class="ki-outline <%= @saving.icon.presence || 'ki-abstract-26' %> fs-3x text-<%= @saving.color.presence || 'primary' %>"></i>
+            </span>
+          </div>
+          <a href="#" class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"><%= @saving.name %></a>
+          <div class="fs-5 fw-semibold text-muted mb-6"><%= @saving.status.titleize %></div>
+        </div>
+        <div class="d-flex flex-stack fs-4 py-3">
+          <div class="fw-bold rotate collapsible" data-bs-toggle="collapse" href="#kt_saving_view_details" role="button" aria-expanded="false" aria-controls="kt_saving_view_details">Details 
+          <span class="ms-2 rotate-180">
+            <i class="ki-outline ki-down fs-3"></i>
+          </span></div>
+        </div>
+        <div class="separator separator-dashed my-3"></div>
+        <div id="kt_saving_view_details" class="collapse show">
+          <div class="pb-5 fs-6">
+            <div class="fw-bold mt-5">Target Amount</div>
+            <div class="text-gray-600"><%= humanized_money_with_symbol @saving.target_amount %></div>
+            <div class="fw-bold mt-5">Current Balance</div>
+            <div class="text-gray-600"><%= humanized_money_with_symbol @saving.current_amount %></div>
+            <div class="fw-bold mt-5">Target Date</div>
+            <div class="text-gray-600"><%= @saving.target_date&.strftime('%d %b %Y') || 'No deadline' %></div>
+            <div class="fw-bold mt-5">Linked Account</div>
+            <div class="text-gray-600"><%= @saving.account.name %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-lg-row-fluid ms-lg-10">
+    <div class="card card-flush mb-6 mb-xl-9">
+      <div class="card-header pt-5">
+        <div class="card-title">
+          <h2>Contribution History</h2>
+        </div>
+        <div class="card-toolbar">
+          <a href="<%= new_user_finance_saving_saving_contribution_path(@saving) %>" class="btn btn-sm btn-light-primary">
+            <i class="ki-outline ki-plus fs-2"></i>Add Contribution
+          </a>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="table-responsive">
+          <table class="table align-middle table-row-dashed fs-6 gy-5">
+            <thead>
+              <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
+                <th class="min-w-100px">Date</th>
+                <th class="min-w-150px">Amount</th>
+                <th class="min-w-200px">Notes</th>
+                <th class="text-end min-w-70px">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="fw-semibold text-gray-600">
+              <% @contributions.each do |contribution| %>
+                <tr>
+                  <td><%= contribution.contributed_at.strftime('%d %b %Y') %></td>
+                  <td class="text-<%= contribution.amount >= 0 ? 'success' : 'danger' %>">
+                    <%= humanized_money_with_symbol contribution.amount %>
+                  </td>
+                  <td><%= contribution.notes %></td>
+                  <td class="text-end">
+                    <%= link_to user_finance_saving_saving_contribution_path(@saving, contribution),
+                        data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' },
+                        class: 'btn btn-sm btn-icon btn-bg-light btn-active-color-primary' do %>
+                      <i class="ki-outline ki-trash fs-5"></i>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+              <% if @contributions.empty? %>
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-10">No contributions yet.</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -13,9 +13,9 @@ FactoryBot.define do
     last_name  { Faker::Name.last_name }
     address    { Faker::Address.street_name }
     postcode   { Faker::Address.postcode }
-    country    { Country.all.sample }
-    state      { country.states.sample }
-    city       { state.cities.sample }
+    association :country
+    association :state, factory: :state
+    association :city, factory: :city
     status     { Faker::Lorem.sentence }
     about      { Faker::Lorem.paragraphs.to_sentence }
     visibility { User.visibilities.values.sample }

@@ -1,0 +1,46 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<div class="card card-flush shadow-sm">
+  <div class="card-header">
+    <h3 class="card-title">Record Transaction for <%= @investment.name %></h3>
+  </div>
+  <div class="card-body py-5">
+    <%= form_with(model: [:user, :finance, @investment, @transaction], local: true, class: "form") do |f| %>
+      <div class="row g-9 mb-7">
+        <div class="col-md-6 fv-row">
+          <%= f.label :transaction_type, "Transaction Type", class: "required fs-6 fw-semibold mb-2" %>
+          <%= f.select :transaction_type, Finance::InvestmentTransaction.transaction_types.keys.map { |k| [k.humanize, k] }, {}, { class: "form-select form-control-solid" } %>
+        </div>
+        <div class="col-md-6 fv-row">
+          <%= f.label :transacted_at, "Transaction Date", class: "required fs-6 fw-semibold mb-2" %>
+          <%= f.date_field :transacted_at, class: "form-control form-control-solid" %>
+        </div>
+      </div>
+
+      <div class="row g-9 mb-7">
+        <div class="col-md-4 fv-row">
+          <%= f.label :amount, "Total Amount", class: "required fs-6 fw-semibold mb-2" %>
+          <%= f.number_field :amount, step: :any, class: "form-control form-control-solid", placeholder: "0.00" %>
+        </div>
+        <div class="col-md-4 fv-row">
+          <%= f.label :quantity, "Quantity", class: "fs-6 fw-semibold mb-2" %>
+          <%= f.number_field :quantity, step: :any, class: "form-control form-control-solid", placeholder: "0.00" %>
+        </div>
+        <div class="col-md-4 fv-row">
+          <%= f.label :price_per_unit, "Price per Unit", class: "fs-6 fw-semibold mb-2" %>
+          <%= f.number_field :price_per_unit, step: :any, class: "form-control form-control-solid", placeholder: "0.00" %>
+        </div>
+      </div>
+
+      <div class="fv-row mb-7">
+        <%= f.label :notes, "Notes", class: "fs-6 fw-semibold mb-2" %>
+        <%= f.text_area :notes, class: "form-control form-control-solid", rows: 3 %>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <%= link_to "Cancel", user_finance_investment_path(@investment), class: "btn btn-light me-5" %>
+        <%= f.submit "Record Transaction", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

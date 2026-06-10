@@ -1,0 +1,87 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<div class="d-flex flex-column flex-lg-row">
+  <div class="flex-column flex-lg-row-auto w-100 w-lg-300px mb-10">
+    <div class="card card-flush">
+      <div class="card-header pt-7">
+        <div class="card-title">
+          <h2>Loan Overview</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="d-flex flex-center flex-column mb-5">
+          <div class="symbol symbol-100px symbol-circle mb-7">
+            <span class="symbol-label bg-light-<%= @loan.given? ? 'info' : 'warning' %>">
+              <i class="ki-outline <%= @loan.given? ? 'ki-arrow-up' : 'ki-arrow-down' %> fs-3x text-<%= @loan.given? ? 'info' : 'warning' %>"></i>
+            </span>
+          </div>
+          <a href="#" class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"><%= @loan.counterparty_name %></a>
+          <div class="fs-5 fw-semibold text-muted mb-6"><%= @loan.loan_direction.titleize %></div>
+        </div>
+        <div class="separator separator-dashed my-3"></div>
+        <div class="pb-5 fs-6">
+          <div class="fw-bold mt-5">Principal Amount</div>
+          <div class="text-gray-600"><%= humanized_money_with_symbol @loan.principal_amount %></div>
+          <div class="fw-bold mt-5">Interest Rate</div>
+          <div class="text-gray-600"><%= @loan.interest_rate %>% (<%= @loan.interest_type.titleize %>)</div>
+          <div class="fw-bold mt-5">Total Paid</div>
+          <div class="text-gray-600 text-success"><%= humanized_money_with_symbol @loan.total_paid %></div>
+          <div class="fw-bold mt-5">Outstanding</div>
+          <div class="text-gray-600 text-danger fw-bold"><%= humanized_money_with_symbol @loan.outstanding %></div>
+          <div class="fw-bold mt-5">Status</div>
+          <div class="text-gray-600"><%= @loan.status.titleize %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-lg-row-fluid ms-lg-10">
+    <div class="card card-flush mb-6 mb-xl-9">
+      <div class="card-header pt-5">
+        <div class="card-title">
+          <h2>Payment History</h2>
+        </div>
+        <div class="card-toolbar">
+          <a href="<%= new_user_finance_loan_loan_payment_path(@loan) %>" class="btn btn-sm btn-light-primary">
+            <i class="ki-outline ki-plus fs-2"></i>Add Payment
+          </a>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="table-responsive">
+          <table class="table align-middle table-row-dashed fs-6 gy-5">
+            <thead>
+              <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
+                <th class="min-w-100px">Date</th>
+                <th class="min-w-100px">Type</th>
+                <th class="min-w-150px">Amount</th>
+                <th class="min-w-200px">Notes</th>
+                <th class="text-end min-w-70px">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="fw-semibold text-gray-600">
+              <% @payments.each do |payment| %>
+                <tr>
+                  <td><%= payment.paid_at.strftime('%d %b %Y') %></td>
+                  <td><span class="badge badge-light"><%= payment.payment_type.titleize %></span></td>
+                  <td class="text-gray-900 fw-bold"><%= humanized_money_with_symbol payment.amount %></td>
+                  <td><%= payment.notes %></td>
+                  <td class="text-end">
+                    <%= link_to user_finance_loan_loan_payment_path(@loan, payment), data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' }, class: 'btn btn-sm btn-icon btn-bg-light btn-active-color-primary' do %>
+                      <i class="ki-outline ki-trash fs-5"></i>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+              <% if @payments.empty? %>
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-10">No payments recorded yet.</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

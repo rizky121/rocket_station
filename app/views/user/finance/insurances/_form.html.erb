@@ -1,0 +1,125 @@
+<%= form_for insurance, url: url, method: method,
+    html: { class: "form d-flex flex-column flex-lg-row" } do |f| %>
+  <!--begin::Aside column-->
+  <div class="d-flex flex-column gap-7 gap-lg-10 w-100 w-lg-300px mb-7 me-lg-10">
+    <!--begin::Status-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Status</h2>
+        </div>
+        <div class="card-toolbar">
+          <div class="rounded-circle bg-success w-15px h-15px" id="kt_status_indicator"></div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <%= f.select :status, Finance::Insurance.statuses.keys.map { |k| [k.humanize, k] }, {}, { class: "form-select form-select-solid mb-2", data: { control: "select2", hide_search: "true" } } %>
+        <div class="text-muted fs-7">Set the insurance policy status.</div>
+      </div>
+    </div>
+    <!--end::Status-->
+
+    <!--begin::Insurance Type-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Category</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <%= f.select :insurance_type, Finance::Insurance.insurance_types.keys.map { |k| [k.humanize, k] }, {}, { class: "form-select form-select-solid mb-2", data: { control: "select2", hide_search: "true" } } %>
+        <div class="text-muted fs-7">Select the type of insurance.</div>
+      </div>
+    </div>
+    <!--end::Insurance Type-->
+
+    <!--begin::Premium Info-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Premium</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="mb-5 fv-row">
+          <%= f.label :premium_amount, "Amount (IDR)", class: "form-label" %>
+          <%= f.number_field :premium_amount, step: :any, class: "form-control form-control-solid mb-2", placeholder: "0.00" %>
+        </div>
+        <div class="mb-5 fv-row">
+          <%= f.label :premium_period, "Frequency", class: "form-label" %>
+          <%= f.select :premium_period, Finance::Insurance.premium_periods.keys.map { |k| [k.humanize, k] }, {}, { class: "form-select form-select-solid mb-2" } %>
+        </div>
+        <div class="fv-row">
+          <%= f.label :next_payment_at, "Next Due", class: "form-label" %>
+          <%= f.date_field :next_payment_at, class: "form-control form-control-solid mb-2" %>
+        </div>
+      </div>
+    </div>
+    <!--end::Premium Info-->
+  </div>
+  <!--end::Aside column-->
+
+  <!--begin::Main column-->
+  <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
+    <!--begin::General options-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Policy Details</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="mb-10 fv-row">
+          <%= f.label :name, "Policy Name", class: "required form-label" %>
+          <%= f.text_field :name, class: "form-control form-control-solid mb-2", placeholder: "e.g. Allianz Life Care" %>
+          <div class="text-muted fs-7">A descriptive name for the policy.</div>
+        </div>
+
+        <div class="row g-9 mb-10">
+          <div class="col-md-6 fv-row">
+            <%= f.label :provider, "Provider", class: "required form-label" %>
+            <%= f.text_field :provider, class: "form-control form-control-solid mb-2", placeholder: "e.g. Allianz" %>
+          </div>
+          <div class="col-md-6 fv-row">
+            <%= f.label :policy_number, "Policy Number", class: "form-label" %>
+            <%= f.text_field :policy_number, class: "form-control form-control-solid mb-2", placeholder: "XXXX-XXXX-XXXX" %>
+          </div>
+        </div>
+
+        <div class="row g-9 mb-10">
+          <div class="col-md-6 fv-row">
+            <%= f.label :coverage_amount, "Coverage Amount", class: "form-label" %>
+            <%= f.number_field :coverage_amount, step: :any, class: "form-control form-control-solid mb-2", placeholder: "0.00" %>
+          </div>
+          <div class="col-md-6 fv-row">
+            <%= f.label :beneficiary, "Beneficiary", class: "form-label" %>
+            <%= f.text_field :beneficiary, class: "form-control form-control-solid mb-2", placeholder: "e.g. Spouse, Children" %>
+          </div>
+        </div>
+
+        <div class="row g-9 mb-10">
+          <div class="col-md-6 fv-row">
+            <%= f.label :starts_at, "Start Date", class: "form-label" %>
+            <%= f.date_field :starts_at, class: "form-control form-control-solid mb-2" %>
+          </div>
+          <div class="col-md-6 fv-row">
+            <%= f.label :ends_at, "End Date", class: "form-label" %>
+            <%= f.date_field :ends_at, class: "form-control form-control-solid mb-2" %>
+          </div>
+        </div>
+
+        <div class="fv-row">
+          <%= f.label :notes, class: "form-label" %>
+          <%= f.text_area :notes, class: "form-control form-control-solid mb-2", rows: 4, placeholder: "Any additional terms or details..." %>
+        </div>
+      </div>
+    </div>
+    <!--end::General options-->
+
+    <div class="d-flex justify-content-end">
+      <%= link_to "Cancel", user_finance_insurances_path, class: "btn btn-light me-5" %>
+      <%= f.submit "Save Insurance", class: "btn btn-primary" %>
+    </div>
+  </div>
+  <!--end::Main column-->
+<% end %>

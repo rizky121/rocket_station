@@ -1,0 +1,212 @@
+<%= form_with(model: record, 
+              url: record.persisted? ? user_finance_record_path(record) : user_finance_records_path,
+              class: "form d-flex flex-column flex-lg-row", html: { id: "record_form" }) do |f| %>
+  <!--begin::Aside column-->
+  <div class="d-flex flex-column gap-7 gap-lg-10 w-100 w-lg-300px mb-7 me-lg-10">
+
+    <!--begin::Record Type Card-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Record Type</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="d-flex flex-column gap-3">
+          <% Finance::Record.record_types.keys.each do |type| %>
+            <div class="form-check form-check-custom form-check-solid">
+              <%= f.radio_button :record_type, type, class: "form-check-input record-type-radio", data: { type: type } %>
+              <%= f.label "record_type_#{type}", type.titleize, class: "form-check-label fw-semibold" %>
+            </div>
+          <% end %>
+        </div>
+        <% if record.errors[:record_type].any? %>
+          <div class="invalid-feedback d-block mt-3"><%= record.errors[:record_type].join(', ') %></div>
+        <% end %>
+      </div>
+    </div>
+    <!--end::Record Type Card-->
+
+    <!--begin::Template Card-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Template</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <%= f.select :record_template_id, 
+            @templates.map { |t| [t.name, t.id] }, 
+            { include_blank: "None" }, 
+            class: "form-select mb-2", data: { control: "select2" } %>
+        <div class="text-muted fs-7">Load data from a template.</div>
+      </div>
+    </div>
+    <!--end::Template Card-->
+
+    <!--begin::Attachments Card-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Attachments</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="mb-3">
+          <%= f.file_field :documents, class: "form-control" %>
+        </div>
+        <div class="text-muted fs-7">Upload a receipt or related document.</div>
+      </div>
+    </div>
+    <!--end::Attachments Card-->
+
+  </div>
+  <!--end::Aside column-->
+
+  <!--begin::Main column-->
+  <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
+    <!--begin::General options-->
+    <div class="card card-flush py-4">
+      <div class="card-header">
+        <div class="card-title">
+          <h2>Record Details</h2>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+
+        <!--begin::Amount & Date-->
+        <div class="row g-9 mb-10">
+          <div class="col-md-6 fv-row">
+            <%= f.label :amount, "Amount (IDR)", class: "required form-label" %>
+            <div class="input-group">
+              <span class="input-group-text">Rp</span>
+              <%= f.number_field :amount, value: record.amount.to_d, class: "form-control", step: 0.01, min: 0 %>
+            </div>
+            <% if record.errors[:amount].any? %>
+              <div class="invalid-feedback d-block"><%= record.errors[:amount].join(', ') %></div>
+            <% end %>
+          </div>
+          <div class="col-md-6 fv-row">
+            <%= f.label :recorded_at, "Date & Time", class: "required form-label" %>
+            <%= f.datetime_field :recorded_at, class: "form-control" %>
+            <% if record.errors[:recorded_at].any? %>
+              <div class="invalid-feedback d-block"><%= record.errors[:recorded_at].join(', ') %></div>
+            <% end %>
+          </div>
+        </div>
+        <!--end::Amount & Date-->
+
+        <!--begin::Accounts & Categories-->
+        <div class="row g-9 mb-10">
+          <!-- Main Account -->
+          <div class="col-md-6 fv-row">
+            <%= f.label :account_id, "Account", class: "required form-label" %>
+            <%= f.select :account_id, 
+                @accounts.map { |a| [a.name, a.id] }, 
+                { include_blank: "Select Account" }, 
+                class: "form-select", data: { control: "select2" } %>
+            <% if record.errors[:account_id].any? %>
+              <div class="invalid-feedback d-block"><%= record.errors[:account_id].join(', ') %></div>
+            <% end %>
+          </div>
+
+          <!-- Transfer Account (Hidden by default) -->
+          <div class="col-md-6 fv-row" id="transfer_account_group" style="display: none;">
+            <%= f.label :transfer_to_account_id, "Transfer To", class: "required form-label" %>
+            <%= f.select :transfer_to_account_id, 
+                @accounts.map { |a| [a.name, a.id] }, 
+                { include_blank: "Select Destination Account" }, 
+                class: "form-select", data: { control: "select2" } %>
+            <% if record.errors[:transfer_to_account_id].any? %>
+              <div class="invalid-feedback d-block"><%= record.errors[:transfer_to_account_id].join(', ') %></div>
+            <% end %>
+          </div>
+
+          <!-- Income Category -->
+          <div class="col-md-6 fv-row" id="income_category_group" style="display: none;">
+            <%= f.label :income_category, "Income Category", class: "required form-label" %>
+            <%= f.select :income_category, 
+                Finance::Record.income_categories.keys.map { |k| [k.titleize, k] }, 
+                { include_blank: "Select Category" }, 
+                class: "form-select", data: { control: "select2" } %>
+            <% if record.errors[:income_category].any? %>
+              <div class="invalid-feedback d-block"><%= record.errors[:income_category].join(', ') %></div>
+            <% end %>
+          </div>
+
+          <!-- Expense Category -->
+          <div class="col-md-6 fv-row" id="expense_category_group" style="display: none;">
+            <%= f.label :expense_category, "Expense Category", class: "required form-label" %>
+            <%= f.select :expense_category, 
+                Finance::Record.expense_categories.keys.map { |k| [k.titleize, k] }, 
+                { include_blank: "Select Category" }, 
+                class: "form-select", data: { control: "select2" } %>
+            <% if record.errors[:expense_category].any? %>
+              <div class="invalid-feedback d-block"><%= record.errors[:expense_category].join(', ') %></div>
+            <% end %>
+          </div>
+        </div>
+        <!--end::Accounts & Categories-->
+
+        <!--begin::Description & Reference-->
+        <div class="mb-10 fv-row">
+          <%= f.label :description, class: "form-label" %>
+          <%= f.text_area :description, class: "form-control", rows: 3 %>
+        </div>
+
+        <div class="mb-10 fv-row">
+          <%= f.label :reference_no, "Reference Number", class: "form-label" %>
+          <%= f.text_field :reference_no, class: "form-control" %>
+        </div>
+        <!--end::Description & Reference-->
+
+      </div>
+    </div>
+    <!--end::General options-->
+
+    <div class="d-flex justify-content-end gap-3">
+      <%= link_to 'Cancel', user_finance_records_path, class: 'btn btn-light' %>
+      <%= f.submit record.persisted? ? 'Save Changes' : 'Save Record', class: 'btn btn-primary', data: { disable_with: 'Saving...' } %>
+    </div>
+  </div>
+  <!--end::Main column-->
+<% end %>
+
+<script>
+  (function() {
+    function toggleFields() {
+      const selectedType = document.querySelector('.record-type-radio:checked')?.value;
+      const transferGroup = document.getElementById('transfer_account_group');
+      const incomeGroup = document.getElementById('income_category_group');
+      const expenseGroup = document.getElementById('expense_category_group');
+
+      if (!transferGroup || !incomeGroup || !expenseGroup) return;
+
+      if (selectedType === 'income') {
+        incomeGroup.style.display = 'block';
+        expenseGroup.style.display = 'none';
+        transferGroup.style.display = 'none';
+      } else if (selectedType === 'expense') {
+        incomeGroup.style.display = 'none';
+        expenseGroup.style.display = 'block';
+        transferGroup.style.display = 'none';
+      } else if (selectedType === 'transfer') {
+        incomeGroup.style.display = 'none';
+        expenseGroup.style.display = 'none';
+        transferGroup.style.display = 'block';
+      } else {
+        incomeGroup.style.display = 'none';
+        expenseGroup.style.display = 'none';
+        transferGroup.style.display = 'none';
+      }
+    }
+
+    const radios = document.querySelectorAll('.record-type-radio');
+    radios.forEach(radio => {
+      radio.addEventListener('change', toggleFields);
+    });
+
+    // Run on init
+    toggleFields();
+  })();
+</script>

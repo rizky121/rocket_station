@@ -1,0 +1,75 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<div class="d-flex flex-wrap flex-stack mb-6">
+  <h3 class="fw-bold my-2">Investment Portfolios</h3>
+  <div class="d-flex my-2">
+    <%= link_to "Add Investment", new_user_finance_investment_path, class: "btn btn-primary btn-sm" %>
+  </div>
+</div>
+
+<div class="row g-6 g-xl-9">
+  <% @investments.each do |investment| %>
+    <div class="col-md-6 col-xl-4">
+      <div class="card border-hover-primary">
+        <div class="card-header border-0 pt-9">
+          <div class="card-title m-0">
+            <div class="symbol symbol-50px w-50px bg-light">
+              <span class="symbol-label">
+                <i class="ki-outline <%= 
+                  case investment.investment_type
+                  when 'stock' then 'ki-chart-line'
+                  when 'crypto' then 'ki-bitcoin'
+                  when 'gold' then 'ki-medal-star'
+                  when 'real_estate' then 'ki-home-2'
+                  else 'ki-briefcase'
+                  end
+                %> fs-2x text-primary"></i>
+              </span>
+            </div>
+          </div>
+          <div class="card-toolbar">
+            <span class="badge badge-light-<%= investment.active? ? 'success' : 'secondary' %> fw-bold me-auto px-4 py-3"><%= investment.status.titleize %></span>
+          </div>
+        </div>
+        <div class="card-body p-9">
+          <div class="fs-3 fw-bold text-gray-900"><%= investment.name %></div>
+          <p class="text-gray-500 fw-semibold fs-5 mt-1 mb-7"><%= investment.platform %> - <%= investment.investment_type.titleize %></p>
+          
+          <div class="d-flex flex-wrap mb-5">
+            <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 me-7 mb-3">
+              <div class="fs-6 text-gray-800 fw-bold"><%= humanized_money_with_symbol investment.initial_amount %></div>
+              <div class="fw-semibold text-gray-500">Capital</div>
+            </div>
+            <div class="border border-gray-300 border-dashed rounded min-w-125px py-3 px-4 mb-3">
+              <div class="fs-6 text-gray-800 fw-bold"><%= humanized_money_with_symbol investment.current_value %></div>
+              <div class="fw-semibold text-gray-500">Value</div>
+            </div>
+          </div>
+
+          <% 
+            gain_loss = investment.gain_loss
+            percentage = investment.gain_loss_percentage
+            is_profit = gain_loss >= 0
+          %>
+          <div class="d-flex flex-stack mb-5">
+            <div class="d-flex align-items-center">
+              <i class="ki-outline <%= is_profit ? 'ki-arrow-up text-success' : 'ki-arrow-down text-danger' %> fs-3 me-2"></i>
+              <span class="text-<%= is_profit ? 'success' : 'danger' %> fw-bold fs-6"><%= percentage %>%</span>
+              <span class="text-muted fw-bold fs-7 ms-2">(<%= humanized_money_with_symbol gain_loss %>)</span>
+            </div>
+          </div>
+
+          <div class="d-flex flex-stack">
+            <div class="fs-7 text-muted">Since <%= investment.started_at&.strftime('%d %b %Y') %></div>
+            <div class="d-flex">
+              <%= link_to "Details", user_finance_investment_path(investment), class: "btn btn-sm btn-light-primary me-2" %>
+              <%= link_to edit_user_finance_investment_path(investment), class: "btn btn-sm btn-icon btn-light" do %>
+                <i class="ki-outline ki-pencil fs-5"></i>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

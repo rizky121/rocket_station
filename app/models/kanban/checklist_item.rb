@@ -13,12 +13,12 @@ end
 # Table name: kanban_checklist_items
 #
 #  id           :uuid             not null, primary key
-#  is_done      :boolean          default(FALSE)
 #  name         :string           not null
+#  is_done      :boolean          default(FALSE)
 #  position     :integer
+#  checklist_id :integer          not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
-#  checklist_id :bigint           not null
 #
 # Indexes
 #

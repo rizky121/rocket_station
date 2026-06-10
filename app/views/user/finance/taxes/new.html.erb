@@ -1,0 +1,10 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<div class="d-flex flex-column gap-7 gap-lg-10">
+  <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
+    <h1 class="page-heading d-flex text-gray-900 fw-bold fs-3 flex-column justify-content-center my-0">Add Tax Record</h1>
+  </div>
+  
+  <%= render partial: "user/finance/taxes/form",
+    locals: { tax: @tax, url: user_finance_taxes_path, method: :post } %>
+</div>
