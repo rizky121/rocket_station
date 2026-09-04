@@ -1,106 +1,236 @@
-<%= render partial: 'user/finance/shared/navbar' %>
+<div class="d-flex flex-column gap-4">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <%= link_to user_finance_investments_path, class: "ft-pill ft-pill-neutral text-decoration-none px-3 py-1.5 d-inline-flex align-items-center gap-1 fs-8" do %>
+          <span class="material-symbols-outlined fs-6">arrow_back</span>
+          <span>Investments</span>
+        <% end %>
+        <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-secondary border">
+          <%= @investment.investment_type&.titleize %>
+        </span>
+        <% if @investment.platform.present? %>
+          <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-primary-light">
+            <%= @investment.platform %>
+          </span>
+        <% end %>
+      </div>
+      <h1 class="font-heading fs-2 fw-bolder mb-0 ft-text-primary"><%= @investment.name %></h1>
+    </div>
 
-<div class="d-flex flex-column flex-lg-row">
-  <div class="flex-column flex-lg-row-auto w-100 w-lg-300px mb-10">
-    <div class="card card-flush">
-      <div class="card-header pt-7">
-        <div class="card-title">
-          <h2>Investment Overview</h2>
+    <!-- Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <%= link_to edit_user_finance_investment_path(@investment), class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2 d-inline-flex align-items-center gap-2", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Asset Info" do %>
+        <span class="material-symbols-outlined fs-6">edit</span>
+        <span>Edit Asset</span>
+      <% end %>
+
+      <%= button_to user_finance_investment_path(@investment), method: :delete, data: { turbo_confirm: "Are you sure you want to delete #{@investment.name}?", bs_toggle: "tooltip", bs_placement: "top" }, title: "Delete Asset", class: "btn btn-danger px-3 py-2 d-inline-flex align-items-center gap-1 rounded-3 fs-8" do %>
+        <span class="material-symbols-outlined fs-6">delete</span>
+        <span>Delete</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Hero Performance Cards Grid -->
+  <div class="row g-3">
+    <!-- Card 1: Current Valuation -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Current Asset Value</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-primary">
+              <%= humanized_money_with_symbol @investment.current_value %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-primary">
+            <span class="material-symbols-outlined fs-3">account_balance_wallet</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Holding: <strong><%= @investment.quantity || 0 %> units</strong>
         </div>
       </div>
-      <div class="card-body pt-0">
-        <div class="d-flex flex-center flex-column mb-5">
-          <div class="symbol symbol-100px symbol-circle mb-7">
-            <span class="symbol-label bg-light-primary">
-              <i class="ki-outline ki-chart-line fs-3x text-primary"></i>
-            </span>
+    </div>
+
+    <!-- Card 2: Capital Invested -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Capital Invested</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-primary">
+              <%= humanized_money_with_symbol @investment.initial_amount %>
+            </div>
           </div>
-          <a href="#" class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"><%= @investment.name %></a>
-          <div class="fs-5 fw-semibold text-muted mb-6"><%= @investment.investment_type.titleize %></div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-neutral">
+            <span class="material-symbols-outlined fs-3">payments</span>
+          </div>
         </div>
-        <div class="separator separator-dashed my-3"></div>
-        <div class="pb-5 fs-6">
-          <div class="fw-bold mt-5">Platform</div>
-          <div class="text-gray-600"><%= @investment.platform %></div>
-          <div class="fw-bold mt-5">Initial Capital</div>
-          <div class="text-gray-600"><%= humanized_money_with_symbol @investment.initial_amount %></div>
-          <div class="fw-bold mt-5">Current Valuation</div>
-          <div class="text-gray-600 fw-bold"><%= humanized_money_with_symbol @investment.current_value %></div>
-          <div class="fw-bold mt-5">Total Return</div>
-          <% 
-            gain_loss = @investment.gain_loss
-            is_profit = gain_loss >= 0
-          %>
-          <div class="text-<%= is_profit ? 'success' : 'danger' %> fw-bold">
-            <%= humanized_money_with_symbol gain_loss %> (<%= @investment.gain_loss_percentage %>%)
+        <div class="fs-8 ft-text-muted">
+          Avg Price: <strong><%= humanized_money_with_symbol @investment.average_price %> / unit</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Unrealized Gain / Loss -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Unrealized Return</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums <%= @is_gain ? 'ft-text-growth' : 'ft-text-risk' %>">
+              <%= @is_gain ? "+#{humanized_money_with_symbol @gain}" : humanized_money_with_symbol(@gain) %>
+            </div>
           </div>
-          <div class="fw-bold mt-5">Quantity</div>
-          <div class="text-gray-600"><%= @investment.quantity %></div>
-          <div class="fw-bold mt-5">Status</div>
-          <div class="text-gray-600"><%= @investment.status.titleize %></div>
+          <div class="ft-icon-box ft-icon-box-lg <%= @is_gain ? 'ft-icon-box-growth' : 'ft-icon-box-risk' %>">
+            <span class="material-symbols-outlined fs-3"><%= @is_gain ? 'arrow_upward' : 'arrow_downward' %></span>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-pill px-2.5 py-1 fs-8 fw-bold <%= @is_gain ? 'ft-bg-growth-light' : 'ft-bg-risk-light' %>">
+            <%= @is_gain ? "+#{@gain_pct}%" : "#{@gain_pct}%" %>
+          </span>
+          <span class="fs-8 ft-text-muted">ROI on position</span>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="flex-lg-row-fluid ms-lg-10">
-    <div class="card card-flush mb-6 mb-xl-9">
-      <div class="card-header pt-5">
-        <div class="card-title">
-          <h2>Transaction History</h2>
-        </div>
-        <div class="card-toolbar">
-          <a href="<%= new_user_finance_investment_investment_transaction_path(@investment) %>" class="btn btn-sm btn-light-primary">
-            <i class="ki-outline ki-plus fs-2"></i>Add Transaction
-          </a>
+  <% if @investment.notes.present? %>
+    <!-- Notes Card -->
+    <div class="ft-card p-4">
+      <div class="ft-label-uppercase mb-2">Investment Thesis & Notes</div>
+      <div class="fs-7 ft-text-primary">
+        <%= raw @investment.notes %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Record Trade Form Card -->
+  <div class="ft-card p-4" id="record_trade">
+    <div class="fs-6 fw-bold mb-3 d-flex align-items-center gap-2 ft-text-primary">
+      <span class="material-symbols-outlined fs-5 ft-text-primary">swap_horiz</span>
+      <span>Record Trade / Transaction</span>
+    </div>
+
+    <%= form_with(model: [@investment, @new_transaction], url: user_finance_investment_investment_transactions_path(@investment), class: "row g-3 ft-form-inline-row") do |f| %>
+      <!-- Trade Type -->
+      <div class="col-12 col-md-2">
+        <label class="form-label ft-label-uppercase">Type</label>
+        <%= f.select :transaction_type,
+            ft_options_for_enum(Finance::InvestmentTransaction.transaction_types.keys),
+            {},
+            class: "form-select",
+            data: {
+              controller: "select2",
+              control: "select2"
+            } %>
+      </div>
+
+      <!-- Amount -->
+      <div class="col-12 col-md-3">
+        <label class="form-label ft-label-uppercase">Total Amount (IDR)</label>
+        <div class="input-group">
+          <span class="input-group-text font-heading fw-bold px-3 fs-6 ft-bg-surface-low ft-text-secondary ft-border">Rp</span>
+          <%= f.text_field :amount,
+              placeholder: "0",
+              class: "form-control font-heading fs-5 fw-bold tabular-nums",
+              data: { controller: "currency-input" } %>
         </div>
       </div>
-      <div class="card-body pt-0">
-        <div class="table-responsive">
-          <table class="table align-middle table-row-dashed fs-6 gy-5">
-            <thead>
-              <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
-                <th class="min-w-100px">Date</th>
-                <th class="min-w-100px">Type</th>
-                <th class="min-w-100px">Quantity</th>
-                <th class="min-w-125px">Price/Unit</th>
-                <th class="min-w-150px">Total Amount</th>
-                <th class="text-end min-w-70px">Actions</th>
+
+      <!-- Quantity -->
+      <div class="col-6 col-md-2">
+        <label class="form-label ft-label-uppercase">Quantity</label>
+        <%= f.number_field :quantity, step: 0.0001, placeholder: "0", class: "form-control fs-7" %>
+      </div>
+
+      <!-- Date -->
+      <div class="col-6 col-md-2">
+        <label class="form-label ft-label-uppercase">Trade Date</label>
+        <%= f.text_field :transacted_at,
+            value: Date.current.strftime('%Y-%m-%d'),
+            class: "form-control fs-7",
+            data: {
+              controller: "flatpickr",
+              flatpickr_enable_time_value: false,
+              flatpickr_date_format_value: "Y-m-d",
+              flatpickr_alt_format_value: "d M Y"
+            } %>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="col-12 col-md-3">
+        <label class="form-label d-none d-md-block opacity-0 user-select-none">&nbsp;</label>
+        <%= f.button type: :submit, class: "ft-btn-add w-100 shadow-sm border-0" do %>
+          <span class="material-symbols-outlined fs-5">save</span>
+          <span>Record Trade</span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Historical Transactions Ledger Card -->
+  <div class="ft-card p-0 overflow-hidden">
+    <div class="p-3 ft-border-bottom d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="font-heading fs-5 fw-bold ft-text-primary">Historical Trade Log</span>
+        <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-secondary border"><%= @transactions.count %></span>
+      </div>
+    </div>
+
+    <div class="table-responsive mb-0">
+      <table class="table align-middle mb-0">
+        <thead class="ft-bg-surface-low">
+          <tr>
+            <th class="ps-4 py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Date</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Type</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Quantity</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Total Amount</th>
+            <th class="pe-4 py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @transactions.any? %>
+            <% @transactions.each do |tx| %>
+              <tr>
+                <td class="ps-4 py-3">
+                  <div class="fw-bold fs-7 ft-text-primary"><%= tx.transacted_at&.strftime('%d %b %Y') %></div>
+                </td>
+                <td class="py-3">
+                  <span class="ft-pill <%= ft_investment_tx_pill_class(tx) %> fs-9"><%= tx.transaction_type.titleize %></span>
+                </td>
+                <td class="py-3">
+                  <span class="fs-7 fw-semibold ft-text-primary"><%= tx.quantity || '—' %></span>
+                </td>
+                <td class="py-3 text-end">
+                  <span class="font-heading fw-bold fs-7 tabular-nums <%= tx.buy? ? 'ft-text-primary' : 'ft-text-growth' %>">
+                    <%= humanized_money_with_symbol tx.amount %>
+                  </span>
+                </td>
+                <td class="pe-4 py-3 text-end">
+                  <%= button_to user_finance_investment_investment_transaction_path(@investment, tx), method: :delete, data: { turbo_confirm: "Are you sure you want to remove this trade transaction?", bs_toggle: "tooltip", bs_placement: "top" }, title: "Delete Trade", class: "btn btn-sm btn-icon p-1 rounded-circle text-danger bg-transparent border-0" do %>
+                    <span class="material-symbols-outlined fs-5">delete</span>
+                  <% end %>
+                </td>
               </tr>
-            </thead>
-            <tbody class="fw-semibold text-gray-600">
-              <% @transactions.each do |tx| %>
-                <tr>
-                  <td><%= tx.transacted_at.strftime('%d %b %Y') %></td>
-                  <td>
-                    <span class="badge badge-light-<%= 
-                      case tx.transaction_type
-                      when 'buy' then 'primary'
-                      when 'sell' then 'success'
-                      when 'dividend', 'interest' then 'info'
-                      else 'secondary'
-                      end
-                    %>"><%= tx.transaction_type.titleize %></span>
-                  </td>
-                  <td><%= tx.quantity %></td>
-                  <td><%= humanized_money_with_symbol tx.price_per_unit %></td>
-                  <td class="text-gray-900 fw-bold"><%= humanized_money_with_symbol tx.amount %></td>
-                  <td class="text-end">
-                    <%= link_to user_finance_investment_investment_transaction_path(@investment, tx), data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' }, class: 'btn btn-sm btn-icon btn-bg-light btn-active-color-primary' do %>
-                      <i class="ki-outline ki-trash fs-5"></i>
-                    <% end %>
-                  </td>
-                </tr>
-              <% end %>
-              <% if @transactions.empty? %>
-                <tr>
-                  <td colspan="6" class="text-center text-muted py-10">No transactions recorded yet.</td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      </div>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="5" class="text-center py-5">
+                <div class="d-flex flex-column align-items-center justify-content-center gap-2">
+                  <span class="material-symbols-outlined fs-1 ft-text-muted">swap_horiz</span>
+                  <div class="fs-6 fw-bold ft-text-primary">No Trades Recorded Yet</div>
+                  <div class="fs-8 ft-text-secondary">Use the trade form above to record buy, sell, or dividend events.</div>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

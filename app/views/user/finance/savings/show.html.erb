@@ -1,95 +1,245 @@
-<%= render partial: 'user/finance/shared/navbar' %>
+<div class="d-flex flex-column gap-4">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <%= link_to user_finance_savings_path, class: "ft-pill ft-pill-neutral text-decoration-none px-3 py-1.5 d-inline-flex align-items-center gap-1 fs-8" do %>
+          <span class="material-symbols-outlined fs-6">arrow_back</span>
+          <span>Savings Goals</span>
+        <% end %>
+        <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-secondary border">
+          <%= @saving.status.titleize %>
+        </span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <% goal_color = @saving.color.presence || '#2563EB' %>
+        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center shadow-sm" style="background-color: <%= goal_color %>15; color: <%= goal_color %>; min-width: 48px; height: 48px; font-size: 1.65rem; border: 1px solid var(--ft-border);">
+          <% if @saving.icon.to_s.include?('fa-') %>
+            <i class="<%= @saving.icon %>"></i>
+          <% else %>
+            <span><%= @saving.icon.presence || '🎯' %></span>
+          <% end %>
+        </div>
+        <h1 class="font-heading fs-2 fw-bolder mb-0 ft-text-primary"><%= @saving.name %></h1>
+      </div>
+    </div>
 
-<div class="d-flex flex-column flex-lg-row">
-  <div class="flex-column flex-lg-row-auto w-100 w-lg-300px mb-10">
-    <div class="card card-flush">
-      <div class="card-header pt-7">
-        <div class="card-title">
-          <h2>Summary</h2>
+    <!-- Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <%= link_to edit_user_finance_saving_path(@saving), class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2 d-inline-flex align-items-center gap-2", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Goal Settings" do %>
+        <span class="material-symbols-outlined fs-6">edit</span>
+        <span>Edit Goal</span>
+      <% end %>
+
+      <%= button_to user_finance_saving_path(@saving), method: :delete, data: { turbo_confirm: "Are you sure you want to delete saving goal '#{@saving.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, title: "Delete Goal", class: "btn btn-danger px-3 py-2 d-inline-flex align-items-center gap-1 rounded-3 fs-8" do %>
+        <span class="material-symbols-outlined fs-6">delete</span>
+        <span>Delete</span>
+      <% end %>
+    </div>
+  </div>
+
+  <% 
+    pct = @saving.progress_percentage
+    remaining = @saving.remaining_amount
+    goal_color = @saving.color.presence || '#2563EB'
+  %>
+
+  <!-- Hero Performance Cards Grid -->
+  <div class="row g-3">
+    <!-- Card 1: Saved Accumulated -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Current Saved</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-growth">
+              <%= humanized_money_with_symbol @saving.current_amount %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-growth">
+            <span class="material-symbols-outlined fs-3">account_balance_wallet</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Linked Account: <strong><%= @saving.account&.name || 'Unassigned' %></strong>
         </div>
       </div>
-      <div class="card-body pt-0">
-        <div class="d-flex flex-center flex-column mb-5">
-          <div class="symbol symbol-100px symbol-circle mb-7">
-            <span class="symbol-label bg-light-<%= @saving.color.presence || 'primary' %>">
-              <i class="ki-outline <%= @saving.icon.presence || 'ki-abstract-26' %> fs-3x text-<%= @saving.color.presence || 'primary' %>"></i>
-            </span>
+    </div>
+
+    <!-- Card 2: Target & Progress -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Target Goal</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-primary">
+              <%= humanized_money_with_symbol @saving.target_amount %>
+            </div>
           </div>
-          <a href="#" class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"><%= @saving.name %></a>
-          <div class="fs-5 fw-semibold text-muted mb-6"><%= @saving.status.titleize %></div>
-        </div>
-        <div class="d-flex flex-stack fs-4 py-3">
-          <div class="fw-bold rotate collapsible" data-bs-toggle="collapse" href="#kt_saving_view_details" role="button" aria-expanded="false" aria-controls="kt_saving_view_details">Details 
-          <span class="ms-2 rotate-180">
-            <i class="ki-outline ki-down fs-3"></i>
-          </span></div>
-        </div>
-        <div class="separator separator-dashed my-3"></div>
-        <div id="kt_saving_view_details" class="collapse show">
-          <div class="pb-5 fs-6">
-            <div class="fw-bold mt-5">Target Amount</div>
-            <div class="text-gray-600"><%= humanized_money_with_symbol @saving.target_amount %></div>
-            <div class="fw-bold mt-5">Current Balance</div>
-            <div class="text-gray-600"><%= humanized_money_with_symbol @saving.current_amount %></div>
-            <div class="fw-bold mt-5">Target Date</div>
-            <div class="text-gray-600"><%= @saving.target_date&.strftime('%d %b %Y') || 'No deadline' %></div>
-            <div class="fw-bold mt-5">Linked Account</div>
-            <div class="text-gray-600"><%= @saving.account.name %></div>
+          <div class="font-heading fs-4 fw-bolder tabular-nums" style="color: <%= goal_color %>;">
+            <%= pct %>%
           </div>
+        </div>
+
+        <div>
+          <div class="d-flex justify-content-between fs-8 fw-semibold mb-1 ft-text-secondary">
+            <span>Progress</span>
+            <span class="tabular-nums fw-bold" style="color: <%= pct >= 100 ? 'var(--ft-growth)' : goal_color %>;"><%= pct %>% achieved</span>
+          </div>
+          <div class="position-relative my-2 py-1">
+            <div class="w-100 rounded-pill overflow-hidden" style="height: 8px; background-color: var(--ft-surface-high);">
+              <div class="rounded-pill" style="height: 8px; width: <%= [pct, 100].min %>%; background-color: <%= pct >= 100 ? 'var(--ft-growth)' : goal_color %>; transition: width 0.8s ease;"></div>
+            </div>
+            <div class="position-absolute w-100 top-50 start-0 pointer-events-none" style="transform: translateY(-50%); height: 0;">
+              <% [25, 50, 75, 100].each do |m| %>
+                <div class="position-absolute rounded-circle d-flex align-items-center justify-content-center shadow-xs" 
+                     style="left: <%= m %>%; transform: translate(-50%, -50%); width: 14px; height: 14px; font-size: 7px; font-weight: bold; background-color: <%= pct >= m ? goal_color : 'var(--ft-surface-low)' %>; color: <%= pct >= m ? '#ffffff' : 'var(--ft-text-muted)' %>; border: 2px solid var(--ft-surface); z-index: 2;" 
+                     title="<%= m %>% Milestone">
+                  <%= pct >= m ? '✓' : '' %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Remaining to Goal -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Remaining to Goal</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums <%= remaining.cents.zero? ? 'ft-text-growth' : 'ft-text-primary' %>">
+              <%= remaining.cents.zero? ? 'Goal Reached! 🎉' : humanized_money_with_symbol(remaining) %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-primary">
+            <span class="material-symbols-outlined fs-3">flag</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          <%= @saving.target_date.present? ? "Target deadline: #{@saving.target_date.strftime('%d %B %Y')}" : "No deadline set" %>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="flex-lg-row-fluid ms-lg-10">
-    <div class="card card-flush mb-6 mb-xl-9">
-      <div class="card-header pt-5">
-        <div class="card-title">
-          <h2>Contribution History</h2>
-        </div>
-        <div class="card-toolbar">
-          <a href="<%= new_user_finance_saving_saving_contribution_path(@saving) %>" class="btn btn-sm btn-light-primary">
-            <i class="ki-outline ki-plus fs-2"></i>Add Contribution
-          </a>
+  <% if @saving.notes.present? %>
+    <!-- Notes Card -->
+    <div class="ft-card p-4">
+      <div class="ft-label-uppercase mb-2">Goal Notes & Rules</div>
+      <div class="fs-7 ft-text-primary">
+        <%= raw @saving.notes %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Add New Contribution Form Card -->
+  <div class="ft-card p-4" id="add_contribution">
+    <div class="fs-6 fw-bold mb-3 d-flex align-items-center gap-2 ft-text-primary">
+      <span class="material-symbols-outlined fs-5 ft-text-primary">add_circle</span>
+      <span>Record New Deposit / Contribution</span>
+    </div>
+
+    <%= form_with(model: [@saving, @new_contribution], url: user_finance_saving_saving_contributions_path(@saving), class: "row g-3 ft-form-inline-row") do |f| %>
+      <!-- Amount -->
+      <div class="col-12 col-md-4">
+        <label class="form-label ft-label-uppercase">Deposit Amount (IDR)</label>
+        <div class="input-group">
+          <span class="input-group-text font-heading fw-bold px-3 fs-6 ft-bg-surface-low ft-text-secondary ft-border">Rp</span>
+          <%= f.text_field :amount,
+              placeholder: "0",
+              class: "form-control font-heading fs-5 fw-bold tabular-nums ft-text-growth",
+              data: { controller: "currency-input" } %>
         </div>
       </div>
-      <div class="card-body pt-0">
-        <div class="table-responsive">
-          <table class="table align-middle table-row-dashed fs-6 gy-5">
-            <thead>
-              <tr class="text-start text-gray-400 fw-bold fs-7 text-uppercase gs-0">
-                <th class="min-w-100px">Date</th>
-                <th class="min-w-150px">Amount</th>
-                <th class="min-w-200px">Notes</th>
-                <th class="text-end min-w-70px">Actions</th>
+
+      <!-- Date -->
+      <div class="col-12 col-md-3">
+        <label class="form-label ft-label-uppercase">Deposit Date</label>
+        <%= f.text_field :contributed_at,
+            value: Date.current.strftime('%Y-%m-%d'),
+            class: "form-control fs-7",
+            data: {
+              controller: "flatpickr",
+              flatpickr_enable_time_value: false,
+              flatpickr_date_format_value: "Y-m-d",
+              flatpickr_alt_format_value: "d M Y"
+            } %>
+      </div>
+
+      <!-- Notes -->
+      <div class="col-12 col-md-3">
+        <label class="form-label ft-label-uppercase">Notes / Ref</label>
+        <%= f.text_field :notes, placeholder: "e.g., Monthly bonus deposit", class: "form-control fs-7" %>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="col-12 col-md-2">
+        <label class="form-label d-none d-md-block opacity-0 user-select-none">&nbsp;</label>
+        <%= f.button type: :submit, class: "ft-btn-add w-100 shadow-sm border-0" do %>
+          <span class="material-symbols-outlined fs-5">save</span>
+          <span>Save</span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Contribution History Ledger Card -->
+  <div class="ft-card p-0 overflow-hidden">
+    <div class="p-3 ft-border-bottom d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="font-heading fs-5 fw-bold ft-text-primary">Contribution & Deposit History</span>
+        <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-secondary border"><%= @contributions.count %></span>
+      </div>
+    </div>
+
+    <div class="table-responsive mb-0">
+      <table class="table align-middle mb-0">
+        <thead class="ft-bg-surface-low">
+          <tr>
+            <th class="ps-4 py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Date</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Notes / Remarks</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Amount</th>
+            <th class="pe-4 py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @contributions.any? %>
+            <% @contributions.each do |contrib| %>
+              <tr>
+                <td class="ps-4 py-3">
+                  <div class="fw-bold fs-7 ft-text-primary"><%= contrib.contributed_at&.strftime('%d %b %Y') %></div>
+                </td>
+                <td class="py-3">
+                  <div class="fs-7 ft-text-primary"><%= contrib.notes.presence || 'Regular Deposit' %></div>
+                </td>
+                <td class="py-3 text-end">
+                  <span class="font-heading fw-bold fs-7 tabular-nums ft-text-growth">
+                    + <%= humanized_money_with_symbol contrib.amount %>
+                  </span>
+                </td>
+                <td class="pe-4 py-3 text-end">
+                  <%= button_to user_finance_saving_saving_contribution_path(@saving, contrib), method: :delete, data: { turbo_confirm: "Are you sure you want to remove deposit of #{humanized_money_with_symbol contrib.amount}?", bs_toggle: "tooltip", bs_placement: "top" }, title: "Delete Deposit", class: "btn btn-sm btn-icon p-1 rounded-circle text-danger bg-transparent border-0" do %>
+                    <span class="material-symbols-outlined fs-5">delete</span>
+                  <% end %>
+                </td>
               </tr>
-            </thead>
-            <tbody class="fw-semibold text-gray-600">
-              <% @contributions.each do |contribution| %>
-                <tr>
-                  <td><%= contribution.contributed_at.strftime('%d %b %Y') %></td>
-                  <td class="text-<%= contribution.amount >= 0 ? 'success' : 'danger' %>">
-                    <%= humanized_money_with_symbol contribution.amount %>
-                  </td>
-                  <td><%= contribution.notes %></td>
-                  <td class="text-end">
-                    <%= link_to user_finance_saving_saving_contribution_path(@saving, contribution),
-                        data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' },
-                        class: 'btn btn-sm btn-icon btn-bg-light btn-active-color-primary' do %>
-                      <i class="ki-outline ki-trash fs-5"></i>
-                    <% end %>
-                  </td>
-                </tr>
-              <% end %>
-              <% if @contributions.empty? %>
-                <tr>
-                  <td colspan="4" class="text-center text-muted py-10">No contributions yet.</td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
-      </div>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="4" class="text-center py-5">
+                <div class="d-flex flex-column align-items-center justify-content-center gap-2">
+                  <span class="material-symbols-outlined fs-1 ft-text-muted">savings</span>
+                  <div class="fs-6 fw-bold ft-text-primary">No Deposits Recorded Yet</div>
+                  <div class="fs-8 ft-text-secondary">Use the quick deposit form above to start recording progress towards this goal.</div>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

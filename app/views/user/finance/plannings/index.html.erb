@@ -1,107 +1,272 @@
-<%= render partial: 'user/finance/shared/navbar' %>
+<div class="d-flex flex-column gap-4">
+  <!-- Header Section -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Financial Plannings & Budgets</h1>
+      <p class="fs-7 mb-0 ft-text-secondary">Set category budget envelopes, income targets, and track real-time spending progress.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <%= button_to starter_kit_user_finance_plannings_path, method: :post, class: "ft-pill ft-pill-primary text-decoration-none px-3 py-2 d-inline-flex align-items-center gap-1.5 fs-8 border-0 shadow-sm", data: { turbo_confirm: "Generate standard 50/30/20 budget starter envelopes (Food, Commute, Rent, Utilities, Entertainment)?" } do %>
+        <span class="material-symbols-outlined fs-6">auto_awesome</span>
+        <span>1-Click Starter Envelopes</span>
+      <% end %>
 
-<!--begin::Toolbar-->
-<div class="d-flex flex-stack mb-6">
-  <!--begin::Title-->
-  <div class="d-flex flex-column">
-    <h3 class="fw-bold text-gray-900 fs-2">Financial Plannings</h3>
-    <div class="text-muted fw-semibold fs-6">Manage your budgets and financial goals</div>
+      <%= link_to new_user_finance_planning_path, class: "ft-btn-add text-decoration-none shadow-sm", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Create new budget plan" do %>
+        <span class="material-symbols-outlined fs-5">add</span>
+        <span>New Budget Plan</span>
+      <% end %>
+    </div>
   </div>
-  <!--end::Title-->
-  <!--begin::Actions-->
-  <div class="d-flex align-items-center gap-2 gap-lg-3">
-    <%= link_to new_user_finance_planning_path, class: "btn btn-sm btn-primary" do %>
-      <i class="ki-outline ki-plus fs-2"></i>New Planning
-    <% end %>
-  </div>
-  <!--end::Actions-->
-</div>
-<!--end::Toolbar-->
 
-<div class="row g-6 g-xl-9">
-  <% @plannings.each do |planning| %>
-    <div class="col-md-6 col-xl-4">
-      <div class="card h-100 border-0 shadow-sm">
-        <div class="card-header border-0 pt-5">
-          <div class="card-title m-0">
-            <div class="d-flex flex-column">
-              <div class="d-flex align-items-center mb-1">
-                <span class="text-gray-900 text-hover-primary fs-4 fw-bold me-2"><%= planning.name %></span>
-                <% status_class = planning.record_type == 'income' ? 'badge-light-success' : 'badge-light-danger' %>
-                <span class="badge <%= status_class %> fw-semibold me-auto"><%= planning.record_type.humanize %></span>
-              </div>
-              <span class="text-gray-500 fw-semibold fs-6">
-                <%= planning.income_category&.humanize || planning.expense_category&.humanize %>
-              </span>
+  <!-- Hero Budget Overview Bento Cards -->
+  <div class="row g-3">
+    <!-- Card 1: Total Budget Envelopes -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Total Monthly Budget</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-primary">
+              <%= humanized_money_with_symbol @total_budgeted %>
             </div>
           </div>
-          <div class="card-toolbar">
-            <button type="button" class="btn btn-sm btn-icon btn-color-primary btn-active-light-primary" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">
-              <i class="ki-outline ki-dots-square fs-2"></i>
-            </button>
-            <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4" data-kt-menu="true">
-              <div class="menu-item px-3">
-                <%= link_to 'Edit', edit_user_finance_planning_path(planning), class: "menu-link px-3" %>
-              </div>
-              <div class="menu-item px-3">
-                <%= link_to 'Delete', user_finance_planning_path(planning), data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' }, class: "menu-link px-3 text-danger" %>
-              </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-primary">
+            <span class="material-symbols-outlined fs-3">account_balance_wallet</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Across <%= @expense_plannings.count %> active expense envelopes
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Total Spent & Utilization -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Total Spent</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums <%= @overall_budget_percentage >= 100 ? 'ft-text-risk' : 'ft-text-primary' %>">
+              <%= humanized_money_with_symbol @total_spent %>
             </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg <%= @overall_budget_percentage >= 100 ? 'ft-icon-box-risk' : 'ft-icon-box-primary' %>">
+            <span class="material-symbols-outlined fs-3">payments</span>
           </div>
         </div>
 
-        <div class="card-body p-9">
-          <div class="fs-3 fw-bold text-gray-900 mb-5">
-            <%= humanized_money_with_symbol planning.actual_amount %>
-            <span class="text-gray-500 fs-6 fw-semibold">of <%= humanized_money_with_symbol planning.planned_amount %></span>
+        <!-- Progress Bar -->
+        <div>
+          <div class="d-flex justify-content-between fs-8 fw-semibold mb-1 ft-text-secondary">
+            <span>Overall Utilization</span>
+            <span class="tabular-nums fw-bold <%= @overall_budget_percentage >= 100 ? 'ft-text-risk' : 'ft-text-primary' %>"><%= @overall_budget_percentage %>%</span>
           </div>
-
-          <% 
-            progress = planning.progress_percentage
-            bar_class = if planning.record_type == 'income'
-                          progress >= 100 ? 'bg-success' : 'bg-primary'
-                        else
-                          progress >= 100 ? 'bg-danger' : 'bg-warning'
-                        end
-          %>
-          <div class="d-flex flex-column w-100 mt-5">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-gray-500 fw-semibold fs-7">Progress</span>
-              <span class="text-gray-900 fw-bold fs-7"><%= progress %>%</span>
-            </div>
-            <div class="h-8px w-100 bg-light-<%= planning.record_type == 'income' ? 'success' : 'danger' %> rounded">
-              <div class="<%= bar_class %> rounded h-8px" role="progressbar" style="width: <%= [progress, 100].min %>%;" aria-valuenow="<%= progress %>" aria-valuemin="0" aria-valuemax="100"></div>
-            </div>
-          </div>
-
-          <div class="separator separator-dashed my-6"></div>
-
-          <div class="d-flex flex-wrap flex-stack">
-            <div class="d-flex flex-column me-5">
-              <span class="text-gray-500 fw-semibold fs-7">Period</span>
-              <span class="text-gray-800 fw-bold fs-6"><%= planning.starts_at.strftime('%b %d') %> - <%= planning.ends_at.strftime('%b %d, %Y') %></span>
-            </div>
-            <div class="badge badge-light-<%= planning.status == 'active' ? 'primary' : 'secondary' %> fw-bold">
-              <%= planning.status.humanize %>
-            </div>
+          <div class="ft-progress-wrap">
+            <% 
+              progress_color = if @overall_budget_percentage >= 100
+                                 'var(--ft-risk)'
+                               elsif @overall_budget_percentage >= 80
+                                 'var(--ft-warning)'
+                               else
+                                 'var(--ft-growth)'
+                               end
+            %>
+            <div class="ft-progress-bar" style="width: <%= [@overall_budget_percentage, 100].min %>%; background-color: <%= progress_color %>;"></div>
           </div>
         </div>
       </div>
     </div>
-  <% end %>
 
-  <% if @plannings.empty? %>
-    <div class="col-12">
-      <div class="card h-100 py-20 border-dashed">
-        <div class="card-body d-flex flex-column flex-center">
-          <i class="ki-outline ki-calendar-tick fs-5x text-gray-300 mb-5"></i>
-          <div class="text-gray-500 fw-bold fs-3 mb-5">No active plannings found.</div>
-          <p class="text-gray-400 fw-semibold fs-6 mb-7 text-center">Start by creating a budget or income goal to track your financial progress.</p>
-          <%= link_to new_user_finance_planning_path, class: "btn btn-primary" do %>
-            <i class="ki-outline ki-plus fs-2"></i>Create New Planning
+    <!-- Card 3: Remaining Safe to Spend -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Remaining Safe to Spend</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-growth">
+              <%= humanized_money_with_symbol @remaining_budget %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-growth">
+            <span class="material-symbols-outlined fs-3">savings</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          <%= @total_budgeted.cents > @total_spent.cents ? 'On track with monthly budget' : 'Budget limit reached' %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 50/30/20 Rule Benchmark Anchor Card -->
+  <div class="ft-card p-3 p-md-4" style="border-left: 4px solid var(--ft-primary);">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="material-symbols-outlined fs-5 ft-text-primary">balance</span>
+          <h3 class="fs-6 fw-bold m-0 ft-text-primary">
+            50/30/20 Budgeting Rule Anchor
+          </h3>
+        </div>
+        <p class="fs-8 text-muted m-0 mt-1">
+          Balanced benchmark: <strong>50% Needs</strong> (Housing, Food, Utilities), <strong>30% Wants</strong> (Lifestyle, Hobbies), and <strong>20% Inflow / Savings</strong>.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <span class="ft-pill ft-pill-primary fs-8 py-0.5 px-2.5">
+            Needs Planned: <span class="tabular-nums"><%= humanized_money_with_symbol @needs_budget %></span>
+          </span>
+          <span class="ft-pill ft-pill-growth fs-8 py-0.5 px-2.5">
+            Wants Planned: <span class="tabular-nums"><%= humanized_money_with_symbol @wants_budget %></span>
+          </span>
+          <% if @income_budget.cents.positive? %>
+            <span class="ft-pill ft-pill-neutral fs-8 py-0.5 px-2.5">
+              Income Target: <span class="tabular-nums"><%= humanized_money_with_symbol @income_budget %></span>
+            </span>
           <% end %>
         </div>
       </div>
+
+      <!-- 50/30/20 Stacked Visual Bar -->
+      <%
+        total_planned = @needs_budget.cents + @wants_budget.cents
+        needs_pct = total_planned.positive? ? (@needs_budget.cents.to_f / total_planned * 100).round : 50
+        wants_pct = total_planned.positive? ? (@wants_budget.cents.to_f / total_planned * 100).round : 30
+      %>
+      <div style="min-width: 240px;" class="w-100 w-lg-auto">
+        <div class="d-flex justify-content-between fs-9 text-muted mb-1">
+          <span>Needs: <strong class="ft-text-primary"><%= needs_pct %>%</strong> (Ideal: 50%)</span>
+          <span>Wants: <strong class="ft-text-growth"><%= wants_pct %>%</strong> (Ideal: 30%)</span>
+        </div>
+        <div class="d-flex w-100 rounded-pill overflow-hidden ft-bg-surface-high" style="height: 8px;">
+          <div style="width: <%= needs_pct %>%; background-color: var(--ft-primary);" title="Needs (<%= needs_pct %>%)"></div>
+          <div style="width: <%= wants_pct %>%; background-color: var(--ft-growth);" title="Wants (<%= wants_pct %>%)"></div>
+        </div>
+      </div>
     </div>
-  <% end %>
+  </div>
+
+  <!-- Plans Grid -->
+  <div class="row g-4">
+    <% if @plannings.any? %>
+      <% @plannings.each do |planning| %>
+        <% 
+          actual = planning.actual_amount
+          planned = planning.planned_amount || Money.new(0)
+          pct = planning.progress_percentage
+          is_over = planning.expense? && actual.cents > planned.cents
+          over_cents = [actual.cents - planned.cents, 0].max
+          remaining_cents = [planned.cents - actual.cents, 0].max
+          bar_color = ft_planning_bar_color(planning, pct)
+        %>
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3 position-relative">
+            <!-- Header Row -->
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <%= link_to user_finance_planning_path(planning), class: "font-heading fs-5 fw-bold text-decoration-none ft-text-primary" do %>
+                    <%= planning.name %>
+                  <% end %>
+                  <% if planning.income? %>
+                    <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-growth-light border border-success">Income Goal</span>
+                  <% else %>
+                    <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-surface-low ft-text-secondary border">Budget</span>
+                  <% end %>
+                </div>
+                <div class="fs-8 fw-medium ft-text-secondary">
+                  <%= (planning.expense_category.presence || planning.income_category)&.titleize || 'General Category' %>
+                </div>
+              </div>
+
+              <!-- Direct Action Buttons -->
+              <div class="d-inline-flex align-items-center gap-1">
+                <%= link_to user_finance_planning_path(planning), class: "btn btn-sm btn-icon p-1.5 rounded-circle text-secondary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Budget Details" do %>
+                  <span class="material-symbols-outlined fs-5">visibility</span>
+                <% end %>
+
+                <%= link_to edit_user_finance_planning_path(planning), class: "btn btn-sm btn-icon p-1.5 rounded-circle text-secondary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Budget" do %>
+                  <span class="material-symbols-outlined fs-5">edit</span>
+                <% end %>
+
+                <%= button_to user_finance_planning_path(planning), method: :delete, data: { turbo_confirm: "Are you sure you want to remove budget plan '#{planning.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, class: "btn btn-sm btn-icon p-1.5 rounded-circle text-danger bg-transparent border-0", title: "Delete Budget" do %>
+                  <span class="material-symbols-outlined fs-5">delete</span>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Amount Progress Display -->
+            <%= link_to user_finance_planning_path(planning), class: "text-decoration-none" do %>
+              <div class="d-flex flex-column gap-2 my-2">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <div>
+                    <span class="font-heading fs-3 fw-bold tabular-nums <%= is_over ? 'ft-text-risk' : 'ft-text-primary' %>">
+                      <%= humanized_money_with_symbol actual %>
+                    </span>
+                    <span class="fs-8 ft-text-muted">/ <span class="tabular-nums"><%= humanized_money_with_symbol planned %></span></span>
+                  </div>
+                  <div class="font-heading fw-bold fs-7 tabular-nums" style="color: <%= bar_color %>;">
+                    <%= pct %>%
+                  </div>
+                </div>
+
+                <!-- Multi-Tier Visual Progress Bar -->
+                <div class="ft-progress-wrap">
+                  <div class="ft-progress-bar" style="width: <%= [pct, 100].min %>%; background-color: <%= bar_color %>;"></div>
+                </div>
+
+                <!-- Status Alert Pill -->
+                <div class="d-flex justify-content-between align-items-center pt-1">
+                  <% if is_over %>
+                    <span class="badge rounded-pill px-2.5 py-1 fs-9 d-inline-flex align-items-center gap-1 ft-bg-risk-light border border-danger">
+                      <span class="material-symbols-outlined fs-8">warning</span> Over by <span class="tabular-nums"><%= humanized_money_with_symbol Money.new(over_cents) %></span>
+                    </span>
+                  <% elsif planning.expense? %>
+                    <span class="fs-9 ft-text-secondary">
+                      <span class="tabular-nums"><%= humanized_money_with_symbol Money.new(remaining_cents) %></span> remaining
+                    </span>
+                  <% else %>
+                    <span class="fs-9 ft-text-secondary">
+                      <% if pct >= 100 %>
+                        Target achieved!
+                      <% else %>
+                        <span class="tabular-nums"><%= humanized_money_with_symbol Money.new(remaining_cents) %></span> to goal
+                      <% end %>
+                    </span>
+                  <% end %>
+
+                  <span class="fs-9 ft-text-muted">
+                    <%= planning.starts_at.strftime('%d %b') %> – <%= planning.ends_at.strftime('%d %b %Y') %>
+                  </span>
+                </div>
+              </div>
+            <% end %>
+
+            <% if planning.notes.present? %>
+              <div class="fs-8 pt-2 ft-border-top text-truncate ft-text-muted" data-bs-toggle="tooltip" data-bs-placement="bottom" title="<%= strip_quill_html(planning.notes) %>">
+                <%= strip_quill_html(planning.notes) %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <!-- Empty State -->
+      <div class="col-12">
+        <div class="ft-card py-5 text-center d-flex flex-column align-items-center justify-content-center gap-3">
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-neutral p-3 rounded-circle">
+            <span class="material-symbols-outlined fs-1">calendar_month</span>
+          </div>
+          <div class="fs-5 fw-bold ft-text-primary">No Budget Plans Configured</div>
+          <p class="fs-8 mb-0 ft-text-secondary" style="max-width: 420px;">
+            Set up category budget envelopes (e.g. Food, Transport, Rent) to monitor spending limits and prevent overspending.
+          </p>
+          <%= link_to new_user_finance_planning_path, class: "ft-btn-add text-decoration-none shadow-sm mt-2", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Create First Budget Plan" do %>
+            <span class="material-symbols-outlined fs-5">add</span>
+            <span>Create First Budget Plan</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
 </div>

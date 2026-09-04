@@ -1,114 +1,214 @@
-<%= form_with(model: planning,
-               url: planning.persisted? ? user_finance_planning_path(planning) : user_finance_plannings_path,
-               class: "form d-flex flex-column flex-lg-row") do |f| %>
-  <!--begin::Aside column-->
-  <div class="d-flex flex-column gap-7 gap-lg-10 w-100 w-lg-300px mb-7 me-lg-10">
-    <!--begin::Category-->
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Type & Category</h2>
-        </div>
-      </div>
-      <div class="card-body pt-0">
-        <div class="mb-10">
-          <%= f.label :record_type, class: "required form-label" %>
-          <%= f.select :record_type, Finance::Planning.record_types.keys.map { |k| [k.titleize, k] }, {}, class: "form-select form-select-solid mb-2", data: { control: "select2", hide_search: "true" } %>
-          <div class="text-muted fs-7">Select the type of planning.</div>
-        </div>
-        <div class="mb-10" id="income_category_field">
-          <%= f.label :income_category, class: "form-label" %>
-          <%= f.select :income_category, Finance::Planning.income_categories.keys.map { |k| [k.titleize, k] }, { include_blank: true }, class: "form-select form-select-solid mb-2", data: { control: "select2" } %>
-        </div>
-        <div class="mb-10" id="expense_category_field">
-          <%= f.label :expense_category, class: "form-label" %>
-          <%= f.select :expense_category, Finance::Planning.expense_categories.keys.map { |k| [k.titleize, k] }, { include_blank: true }, class: "form-select form-select-solid mb-2", data: { control: "select2" } %>
-        </div>
-      </div>
-    </div>
-    <!--end::Category-->
+<%= form_with(model: planning, 
+              url: planning.persisted? ? user_finance_planning_path(planning) : user_finance_plannings_path,
+              class: "ft-form d-flex flex-column gap-4",
+              html: { id: "planning_form", data: { controller: "planning-form" } }) do |f| %>
 
-    <!--begin::Status-->
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Status</h2>
-        </div>
+  <!-- Top Controls: Type Toggle -->
+  <div class="ft-card p-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div class="d-inline-flex p-1 rounded-pill ft-bg-surface-low ft-border">
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-expense' if planning.expense? || planning.record_type.blank? %>" 
+                data-planning-form-target="btnExpense"
+                data-action="click->planning-form#selectType" 
+                data-type="expense">
+          <span class="material-symbols-outlined fs-6">arrow_upward</span>
+          <span class="fw-bold">Expense Budget</span>
+        </button>
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-income' if planning.income? %>" 
+                data-planning-form-target="btnIncome"
+                data-action="click->planning-form#selectType" 
+                data-type="income">
+          <span class="material-symbols-outlined fs-6">arrow_downward</span>
+          <span class="fw-bold">Income Target</span>
+        </button>
       </div>
-      <div class="card-body pt-0">
-        <%= f.select :status, Finance::Planning.statuses.keys.map { |k| [k.titleize, k] }, {}, class: "form-select form-select-solid mb-2", data: { control: "select2", hide_search: "true" } %>
+
+      <!-- Hidden Radio Inputs for Rails Form State -->
+      <div class="d-none">
+        <%= f.radio_button :record_type, 'expense', data: { planning_form_target: "radioExpense" }, checked: (planning.expense? || planning.record_type.blank?) %>
+        <%= f.radio_button :record_type, 'income', data: { planning_form_target: "radioIncome" }, checked: planning.income? %>
       </div>
-    </div>
-    <!--end::Status-->
-  </div>
-  <!--end::Aside column-->
 
-  <!--begin::Main column-->
-  <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
-    <!--begin::General options-->
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Budget Details</h2>
-        </div>
+      <div class="fs-8 ft-text-secondary">
+        Set planned budget caps or revenue targets for financial tracking.
       </div>
-      <div class="card-body pt-0">
-        <div class="mb-10 fv-row">
-          <%= f.label :name, class: "required form-label" %>
-          <%= f.text_field :name, class: "form-control form-control-solid mb-2", placeholder: "e.g. Monthly Food Budget" %>
-          <div class="text-muted fs-7">A descriptive name for your budget goal.</div>
-        </div>
-
-        <div class="row g-9 mb-10">
-          <div class="col-md-4 fv-row">
-            <%= f.label :planned_amount, "Planned Amount (IDR)", class: "required form-label" %>
-            <%= f.number_field :planned_amount, class: "form-control form-control-solid mb-2", step: 0.01 %>
-          </div>
-          <div class="col-md-4 fv-row">
-            <%= f.label :starts_at, "Start Date", class: "required form-label" %>
-            <%= f.date_field :starts_at, class: "form-control form-control-solid mb-2" %>
-          </div>
-          <div class="col-md-4 fv-row">
-            <%= f.label :ends_at, "End Date", class: "required form-label" %>
-            <%= f.date_field :ends_at, class: "form-control form-control-solid mb-2" %>
-          </div>
-        </div>
-
-        <div class="fv-row">
-          <%= f.label :notes, class: "form-label" %>
-          <%= f.text_area :notes, class: "form-control form-control-solid mb-2", rows: 4, placeholder: "Describe your goal..." %>
-        </div>
-      </div>
-    </div>
-    <!--end::General options-->
-
-    <div class="d-flex justify-content-end">
-      <%= link_to 'Cancel', user_finance_plannings_path, class: "btn btn-light me-5" %>
-      <%= f.submit "Save Planning", class: "btn btn-primary" %>
     </div>
   </div>
-  <!--end::Main column-->
+
+  <!-- 2-Column Main Form Grid -->
+  <div class="row g-4">
+    <!-- Left Column: Planning Values & Categories -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Quick Preset Envelope Suggestions (Smart Defaults) -->
+        <% unless planning.persisted? %>
+          <div>
+            <label class="form-label ft-label-uppercase mb-1.5">Quick Envelopes</label>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-8 border-0" data-action="click->planning-form#setEnvelope" data-name="Food & Beverage Budget" data-category="food_beverage" data-amount="3500000">🍕 Food (3.5M)</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-8 border-0" data-action="click->planning-form#setEnvelope" data-name="Transportation Budget" data-category="transportation" data-amount="1500000">🚗 Commute (1.5M)</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-8 border-0" data-action="click->planning-form#setEnvelope" data-name="Housing & Rent Budget" data-category="housing" data-amount="4500000">🏠 Rent (4.5M)</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-8 border-0" data-action="click->planning-form#setEnvelope" data-name="Utilities & Bills" data-category="utilities" data-amount="1200000">💡 Bills (1.2M)</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-8 border-0" data-action="click->planning-form#setEnvelope" data-name="Entertainment & Hobbies" data-category="entertainment" data-amount="1000000">🎮 Fun (1M)</button>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Planning Name -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Plan / Budget Name</label>
+          <%= f.text_field :name,
+              placeholder: "e.g., Monthly Food & Dining Budget, Q2 Freelance Goal",
+              class: "form-control fs-7",
+              data: { planning_form_target: "nameInput" },
+              style: "height: 42px;" %>
+          <% if planning.errors[:name].any? %>
+            <div class="fs-8 text-danger mt-1"><%= planning.errors[:name].join(', ') %></div>
+          <% end %>
+        </div>
+
+        <!-- Planned Amount & Quick Chips -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label ft-label-uppercase mb-0">Target / Budget Amount (IDR)</label>
+            <span class="fs-9 text-muted">Quick Amount:</span>
+          </div>
+
+          <div class="input-group mb-2">
+            <span class="input-group-text font-heading fw-bold px-4 fs-3 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :planned_amount,
+                value: planning.planned_amount&.cents&.positive? ? (planning.planned_amount.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-risk",
+                data: { controller: "currency-input", planning_form_target: "amountInput" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+
+          <!-- Quick Preset Amount Chips -->
+          <div class="d-flex flex-wrap gap-1.5 pt-1">
+            <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-9 border-0" data-action="click->planning-form#setAmount" data-amount="500000">Rp 500K</button>
+            <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-9 border-0" data-action="click->planning-form#setAmount" data-amount="1000000">Rp 1M</button>
+            <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-9 border-0" data-action="click->planning-form#setAmount" data-amount="2500000">Rp 2.5M</button>
+            <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-9 border-0" data-action="click->planning-form#setAmount" data-amount="5000000">Rp 5M</button>
+            <button type="button" class="ft-pill ft-pill-neutral py-1 px-2.5 fs-9 border-0" data-action="click->planning-form#setAmount" data-amount="10000000">Rp 10M</button>
+          </div>
+
+          <% if planning.errors[:planned_amount].any? %>
+            <div class="fs-8 text-danger mt-1"><%= planning.errors[:planned_amount].join(', ') %></div>
+          <% end %>
+        </div>
+
+        <!-- Expense Category (Standardized Select2) -->
+        <div data-planning-form-target="expenseGroup">
+          <label class="form-label ft-label-uppercase mb-2">Expense Category</label>
+          <%= f.select :expense_category,
+              ft_options_for_enum(Finance::Planning.expense_categories.keys),
+              { include_blank: "Select Expense Category" },
+              class: "form-select",
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Select Expense Category",
+                planning_form_target: "expenseCategory"
+              } %>
+        </div>
+
+        <!-- Income Category (Standardized Select2) -->
+        <div data-planning-form-target="incomeGroup" style="display: none;">
+          <label class="form-label ft-label-uppercase mb-2">Income Category</label>
+          <%= f.select :income_category,
+              ft_options_for_enum(Finance::Planning.income_categories.keys),
+              { include_blank: "Select Income Category" },
+              class: "form-select",
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Select Income Category",
+                planning_form_target: "incomeCategory"
+              } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Period, Dates & Notes -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Period Type & Status -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Period Frequency</label>
+            <%= f.select :period_type,
+                ft_options_for_enum(Finance::Planning.period_types.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Period"
+                } %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Initial Status</label>
+            <%= f.select :status,
+                ft_options_for_enum(Finance::Planning.statuses.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Status"
+                } %>
+          </div>
+        </div>
+
+        <!-- Schedule Start & End Dates (Standardized Flatpickr) -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Start Date</label>
+            <%= f.text_field :starts_at,
+                value: planning.starts_at&.strftime('%Y-%m-%d') || Date.current.beginning_of_month.strftime('%Y-%m-%d'),
+                class: "form-control fs-7",
+                style: "height: 42px;",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">End Date</label>
+            <%= f.text_field :ends_at,
+                value: planning.ends_at&.strftime('%Y-%m-%d') || Date.current.end_of_month.strftime('%Y-%m-%d'),
+                class: "form-control fs-7",
+                style: "height: 42px;",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+        </div>
+
+        <!-- Description / Notes (Standardized Quill Rich Text) -->
+        <div data-controller="quill" data-quill-placeholder-value="Add budget rules, limits, or planning motivations...">
+          <label class="form-label ft-label-uppercase mb-2">Planning Notes & Rules</label>
+          <div class="ft-quill-wrap">
+            <div data-quill-target="editor" class="ft-quill-editor"></div>
+          </div>
+          <%= f.hidden_field :notes, data: { quill_target: "input" }, id: "planning_notes" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="ft-card p-3 d-flex justify-content-end align-items-center gap-3">
+    <%= link_to 'Cancel', user_finance_plannings_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2" %>
+    <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 shadow-sm border-0" do %>
+      <span class="material-symbols-outlined fs-5">save</span>
+      <span><%= planning.persisted? ? 'Update Budget Plan' : 'Save Budget Plan' %></span>
+    <% end %>
+  </div>
 <% end %>
-
-<script>
-  document.addEventListener('turbo:load', function() {
-    const recordTypeSelect = document.querySelector('select[name="finance_planning[record_type]"]');
-    const incomeCategoryField = document.getElementById('income_category_field');
-    const expenseCategoryField = document.getElementById('expense_category_field');
-
-    if (recordTypeSelect) {
-      const toggleCategories = () => {
-        if (recordTypeSelect.value === 'income') {
-          incomeCategoryField.style.display = 'block';
-          expenseCategoryField.style.display = 'none';
-        } else {
-          incomeCategoryField.style.display = 'none';
-          expenseCategoryField.style.display = 'block';
-        }
-      };
-
-      recordTypeSelect.addEventListener('change', toggleCategories);
-      toggleCategories();
-    }
-  });
-</script>

@@ -4,7 +4,7 @@ class User::Finance::SavingContributionsController < User::Finance::BaseControll
   before_action :set_saving
 
   def new
-    @contribution = @saving.saving_contributions.build(contributed_at: Date.today)
+    @contribution = @saving.saving_contributions.build(contributed_at: Date.current)
   end
 
   def create

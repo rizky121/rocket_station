@@ -30,6 +30,7 @@ class User::Finance::InvestmentTransactionsController < User::Finance::BaseContr
   end
 
   def transaction_params
-    params.require(:finance_investment_transaction).permit(:transaction_type, :amount, :quantity, :price_per_unit, :transacted_at, :notes)
+    params.require(:finance_investment_transaction).permit(:transaction_type, :amount, :quantity, :price_per_unit,
+                                                           :transacted_at, :notes)
   end
 end

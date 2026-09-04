@@ -1,79 +1,247 @@
-<%= form_with(model: saving,
-               url: saving.persisted? ? user_finance_saving_path(saving) : user_finance_savings_path,
-               class: "form d-flex flex-column flex-lg-row") do |f| %>
-  <div class="d-flex flex-column gap-7 gap-lg-10 w-100 w-lg-300px mb-7 me-lg-10">
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Appearance</h2>
-        </div>
-      </div>
-      <div class="card-body pt-0">
-        <div class="mb-10">
-          <%= f.label :icon, class: "form-label" %>
-          <%= f.text_field :icon, class: "form-control mb-2", placeholder: "ki-abstract-26" %>
-          <div class="text-muted fs-7">Metronic icon class (e.g., ki-abstract-26).</div>
-        </div>
-        <div class="mb-10">
-          <%= f.label :color, class: "form-label" %>
-          <%= f.select :color, [['Primary', 'primary'], ['Success', 'success'], ['Warning', 'warning'], ['Danger', 'danger'], ['Info', 'info']], {}, class: "form-select mb-2" %>
-          <div class="text-muted fs-7">Choose a theme color for this goal.</div>
-        </div>
-      </div>
-    </div>
+<%
+  current_icon = saving.icon.presence || 'fa-solid fa-piggy-bank'
+  current_icon = 'fa-solid fa-bullseye' if current_icon == '🎯'
+  current_color = saving.color.presence || '#2563EB'
+%>
 
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Status</h2>
+<%= form_with(model: saving,
+              url: saving.persisted? ? user_finance_saving_path(saving) : user_finance_savings_path,
+              class: "ft-form d-flex flex-column gap-4",
+              html: { id: "saving_form", data: { controller: "saving-form" } }) do |f| %>
+
+  <!-- Interactive Live Savings Goal Preview Card -->
+  <div class="ft-card p-3 p-md-4" data-saving-form-target="cardPreview" style="border-left: 4px solid <%= current_color %>;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div data-saving-form-target="iconBox" class="rounded-3 p-2.5 d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm transition-all" 
+             style="background-color: <%= current_color %>15; color: <%= current_color %>; width: 52px; height: 52px; font-size: 1.6rem; border: 1px solid var(--ft-border);">
+          <i data-saving-form-target="iconGlyph" class="<%= current_icon %>"></i>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-0.5">
+            <h4 class="font-heading fs-5 fw-bold m-0 ft-text-primary" data-saving-form-target="namePreview"><%= saving.name.presence || 'Savings Goal Name' %></h4>
+            <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-primary-light">Live Preview</span>
+          </div>
+          <div class="fs-8 text-muted">
+            <span data-saving-form-target="accountPreview">Linked: <%= saving.account&.name || 'Select Account' %></span>
+            <span>• <%= saving.target_date.present? ? "Target #{saving.target_date.strftime('%b %Y')}" : "No deadline" %></span>
+          </div>
         </div>
       </div>
-      <div class="card-body pt-0">
-        <%= f.select :status, Finance::Saving.statuses.keys.map { |s| [s.titleize, s] }, {}, class: "form-select mb-2" %>
+
+      <!-- Target & Saved Figures -->
+      <div class="text-start text-md-end w-100 w-md-auto" style="min-width: 220px;">
+        <div class="d-flex justify-content-between justify-content-md-end align-items-baseline gap-2">
+          <span class="fs-9 text-uppercase fw-bold text-muted">Saved:</span>
+          <span class="font-heading fs-6 fw-bold tabular-nums ft-text-growth" data-saving-form-target="currentPreview">
+            <%= humanized_money_with_symbol(saving.current_amount || Money.new(0)) %>
+          </span>
+          <span class="fs-8 text-muted">/</span>
+          <span class="font-heading fs-6 fw-bold tabular-nums ft-text-primary" data-saving-form-target="targetPreview">
+            <%= humanized_money_with_symbol(saving.target_amount || Money.new(0)) %>
+          </span>
+        </div>
+
+        <!-- Mini Milestone Track in Preview -->
+        <div class="position-relative mt-2 py-1">
+          <% pct = saving.progress_percentage rescue 0 %>
+          <div class="ft-progress-wrap w-100" style="height: 6px;">
+            <div data-saving-form-target="progressBar" class="ft-progress-bar" style="height: 6px; width: <%= [pct, 100].min %>%; background-color: <%= current_color %>; transition: width 0.4s ease;"></div>
+          </div>
+          <div class="position-absolute w-100 top-50 start-0 pointer-events-none" style="transform: translateY(-50%); height: 0;">
+            <% [25, 50, 75, 100].each do |m| %>
+              <div class="position-absolute rounded-circle shadow-xs" 
+                   data-saving-form-target="milestoneDot"
+                   data-milestone="<%= m %>"
+                   style="left: <%= m %>%; transform: translate(-50%, -50%); width: 10px; height: 10px; background-color: <%= pct >= m ? current_color : 'var(--ft-surface-low)' %>; border: 1.5px solid var(--ft-surface); z-index: 2;"></div>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Goal Details</h2>
-        </div>
-      </div>
-      <div class="card-body pt-0">
-        <div class="mb-10 fv-row">
-          <%= f.label :name, class: "required form-label" %>
-          <%= f.text_field :name, class: "form-control mb-2", placeholder: "e.g. Emergency Fund" %>
+  <div class="row g-4">
+    <!-- Left Column: Goal Identity & Target Amounts -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <h3 class="font-heading fs-6 fw-bold mb-0 ft-text-primary">Goal Identity & Targets</h3>
+
+        <!-- Goal Name -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Goal Name</label>
+          <%= f.text_field :name,
+              placeholder: "e.g., Emergency Fund 6 Months, House Down Payment, Bali Vacation",
+              class: "form-control fs-7",
+              required: true,
+              data: { saving_form_target: "nameInput", action: "input->saving-form#updateLivePreview change->saving-form#updateLivePreview" },
+              style: "height: 42px;" %>
+          <% if saving.errors[:name].any? %>
+            <div class="fs-8 text-danger mt-1"><%= saving.errors[:name].join(', ') %></div>
+          <% end %>
         </div>
 
-        <div class="row g-9 mb-10">
-          <div class="col-md-6 fv-row">
-            <%= f.label :target_amount, class: "required form-label" %>
-            <%= f.number_field :target_amount, class: "form-control mb-2", step: 0.01 %>
+        <!-- Interactive Goal Icon Picker & Accent Color Selection -->
+        <div class="p-3 rounded-3 ft-bg-surface-low ft-border">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label ft-label-uppercase m-0">Choose Goal Icon & Accent Color</label>
+            <!-- Hidden inputs to submit icon and color values -->
+            <%= f.hidden_field :icon, value: current_icon, data: { saving_form_target: "iconInput" } %>
+            <%= f.hidden_field :color, value: current_color, data: { saving_form_target: "colorInput" } %>
           </div>
-          <div class="col-md-6 fv-row">
-            <%= f.label :target_date, class: "form-label" %>
-            <%= f.date_field :target_date, class: "form-control mb-2" %>
+
+          <!-- Accent Color Swatches -->
+          <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+            <span class="fs-9 text-muted me-1">Accent:</span>
+            <% ft_color_swatches.each do |c| %>
+              <button type="button" 
+                      class="rounded-circle border-0 p-0 transition-all <%= current_color == c[:hex] ? 'selected-swatch' : '' %>"
+                      data-saving-form-target="colorSwatch"
+                      data-color="<%= c[:hex] %>"
+                      data-action="click->saving-form#selectColor"
+                      title="<%= c[:name] %>"
+                      style="width: 24px; height: 24px; background-color: <%= c[:hex] %>; cursor: pointer; box-shadow: <%= current_color == c[:hex] ? "0 0 0 2px var(--ft-surface), 0 0 0 4px #{c[:hex]}" : 'none' %>;">
+              </button>
+            <% end %>
+          </div>
+
+          <!-- Icon Search & Filter -->
+          <div class="input-group input-group-sm mb-2.5">
+            <span class="input-group-text bg-transparent border-end-0 ft-border ft-text-secondary">
+              <span class="material-symbols-outlined fs-6">search</span>
+            </span>
+            <input type="text" 
+                   placeholder="Search icon (e.g. car, house, travel, gold, emergency)..." 
+                   class="form-control border-start-0 ps-0 fs-8" 
+                   data-action="input->saving-form#searchIcons">
+          </div>
+
+          <!-- Visual Icon Grid (Scrollable Palette) -->
+          <div class="d-flex flex-wrap gap-2 overflow-y-auto p-1" style="max-height: 190px; -webkit-overflow-scrolling: touch;">
+            <% ft_fa_icons.each do |ic| %>
+              <% icon_name = ic[:name] || ic[:label] || ic[:class] %>
+              <% is_selected = (current_icon == ic[:class]) %>
+              <button type="button" 
+                      class="btn p-2 rounded-3 border d-flex flex-column align-items-center justify-content-center transition-all <%= is_selected ? 'selected-icon-tile' : '' %>"
+                      data-saving-form-target="iconTile"
+                      data-icon="<%= ic[:class] %>"
+                      data-name="<%= icon_name.to_s.downcase %>"
+                      data-category="<%= ic[:category] || 'general' %>"
+                      data-action="click->saving-form#selectIcon"
+                      title="<%= icon_name %>"
+                      style="width: 44px; height: 44px; font-size: 1.15rem; background-color: var(--ft-surface); border-color: <%= is_selected ? current_color : 'var(--ft-border)' %> !important; color: <%= is_selected ? current_color : 'var(--ft-text-primary)' %>; box-shadow: <%= is_selected ? "0 0 0 2px #{current_color}30" : 'none' %>;">
+                <i class="<%= ic[:class] %>"></i>
+              </button>
+            <% end %>
           </div>
         </div>
 
-        <div class="mb-10 fv-row">
-          <%= f.label :account_id, "Linked Account", class: "required form-label" %>
-          <%= f.collection_select :account_id, current_user.finance_accounts, :id, :name, { prompt: "Select an account" }, class: "form-select mb-2" %>
-          <div class="text-muted fs-7">Where this saving is stored.</div>
+        <!-- Target Amount (Standardized Input Group) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Target Goal Amount (IDR)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-4 fs-3 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :target_amount,
+                value: saving.target_amount&.cents&.positive? ? (saving.target_amount.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-growth",
+                data: { controller: "currency-input", saving_form_target: "targetInput", action: "input->saving-form#updateLivePreview change->saving-form#updateLivePreview" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+          <% if saving.errors[:target_amount].any? %>
+            <div class="fs-8 text-danger mt-1"><%= saving.errors[:target_amount].join(', ') %></div>
+          <% end %>
         </div>
 
-        <div class="mb-10 fv-row">
-          <%= f.label :notes, class: "form-label" %>
-          <%= f.text_area :notes, class: "form-control mb-2", rows: 3 %>
+        <!-- Initial Saved Amount -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Initial Saved Balance (Optional)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-3 fs-5 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :current_amount,
+                value: saving.current_amount&.cents&.positive? ? (saving.current_amount.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-4 fw-bold tabular-nums py-2 ft-text-primary",
+                data: { controller: "currency-input", saving_form_target: "currentInput", action: "input->saving-form#updateLivePreview change->saving-form#updateLivePreview" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+          <div class="fs-9 mt-1 ft-text-muted">You can also add contributions gradually after creating the goal.</div>
         </div>
       </div>
     </div>
 
-    <div class="d-flex justify-content-end">
-      <a href="<%= user_finance_savings_path %>" class="btn btn-light me-5">Cancel</a>
-      <%= f.submit "Save Goal", class: "btn btn-primary" %>
+    <!-- Right Column: Target Date, Account & Guidelines -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <h3 class="font-heading fs-6 fw-bold mb-0 ft-text-primary">Vault & Timeline</h3>
+
+        <!-- Linked Account (Select2) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Linked Bank / Vault Account</label>
+          <%= f.select :account_id,
+              @accounts.map { |a| [a.name, a.id] },
+              { include_blank: "Select Linked Account" },
+              class: "form-select",
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Select Linked Account",
+                saving_form_target: "accountSelect",
+                action: "change->saving-form#updateLivePreview"
+              } %>
+          <% if saving.errors[:account_id].any? %>
+            <div class="fs-8 text-danger mt-1"><%= saving.errors[:account_id].join(', ') %></div>
+          <% end %>
+        </div>
+
+        <!-- Target Date & Status -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Target Deadline</label>
+            <%= f.text_field :target_date,
+                value: saving.target_date&.strftime('%Y-%m-%d'),
+                class: "form-control fs-7",
+                placeholder: "Target Date",
+                style: "height: 42px;",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Goal Status</label>
+            <%= f.select :status,
+                ft_options_for_enum(Finance::Saving.statuses.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Status"
+                } %>
+          </div>
+        </div>
+
+        <!-- Description / Motivation Notes (Quill Editor) -->
+        <div data-controller="quill" data-quill-placeholder-value="Why are you saving for this? Describe your motivation...">
+          <label class="form-label ft-label-uppercase mb-2">Motivation & Strategy Notes</label>
+          <div class="ft-quill-wrap">
+            <div data-quill-target="editor" class="ft-quill-editor"></div>
+          </div>
+          <%= f.hidden_field :notes, data: { quill_target: "input" }, id: "saving_notes" %>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="ft-card p-3 d-flex justify-content-end align-items-center gap-3">
+    <%= link_to 'Cancel', user_finance_savings_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2" %>
+    <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 shadow-sm border-0" do %>
+      <span class="material-symbols-outlined fs-5">save</span>
+      <span><%= saving.persisted? ? 'Update Savings Goal' : 'Save Goal' %></span>
+    <% end %>
   </div>
 <% end %>

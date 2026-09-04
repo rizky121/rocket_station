@@ -4,7 +4,7 @@ class User::Finance::LoanPaymentsController < User::Finance::BaseController
   before_action :set_loan
 
   def new
-    @payment = @loan.loan_payments.build(paid_at: Date.today)
+    @payment = @loan.loan_payments.build(paid_at: Date.current)
   end
 
   def create

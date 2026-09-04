@@ -13,7 +13,7 @@
       <div class="row g-9 mb-10">
         <div class="col-md-4 fv-row">
           <%= f.label :payment_type, class: "required form-label" %>
-          <%= f.select :payment_type, Finance::LoanPayment.payment_types.keys.map { |s| [s.titleize, s] }, {}, class: "form-select mb-2" %>
+          <%= f.select :payment_type, ft_options_for_enum(Finance::LoanPayment.payment_types.keys), {}, class: "form-select mb-2" %>
         </div>
         <div class="col-md-4 fv-row">
           <%= f.label :amount, class: "required form-label" %>

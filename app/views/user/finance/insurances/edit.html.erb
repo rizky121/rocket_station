@@ -1,10 +1,16 @@
-<%= render partial: 'user/finance/shared/navbar' %>
-
-<div class="d-flex flex-column gap-7 gap-lg-10">
-  <div class="page-title d-flex flex-column justify-content-center flex-wrap me-3">
-    <h1 class="page-heading d-flex text-gray-900 fw-bold fs-3 flex-column justify-content-center my-0">Edit Insurance Policy</h1>
+<div class="d-flex flex-column gap-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Edit Insurance Policy</h1>
+      <p class="fs-7 mb-0 ft-text-secondary">Update premium amount, payment period, coverage caps, or renewal dates.</p>
+    </div>
+    <%= link_to user_finance_insurances_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2 d-inline-flex align-items-center gap-2" do %>
+      <span class="material-symbols-outlined fs-6">arrow_back</span>
+      <span>Back to Policies</span>
+    <% end %>
   </div>
 
-  <%= render partial: "user/finance/insurances/form",
-    locals: { insurance: @insurance, url: user_finance_insurance_path(insurance), method: :patch } %>
+  <!-- Form Partial -->
+  <%= render 'form', insurance: @insurance %>
 </div>

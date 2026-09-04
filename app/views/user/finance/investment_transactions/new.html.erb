@@ -9,7 +9,7 @@
       <div class="row g-9 mb-7">
         <div class="col-md-6 fv-row">
           <%= f.label :transaction_type, "Transaction Type", class: "required fs-6 fw-semibold mb-2" %>
-          <%= f.select :transaction_type, Finance::InvestmentTransaction.transaction_types.keys.map { |k| [k.humanize, k] }, {}, { class: "form-select form-control-solid" } %>
+          <%= f.select :transaction_type, ft_options_for_enum(Finance::InvestmentTransaction.transaction_types.keys), {}, { class: "form-select form-control-solid" } %>
         </div>
         <div class="col-md-6 fv-row">
           <%= f.label :transacted_at, "Transaction Date", class: "required fs-6 fw-semibold mb-2" %>
