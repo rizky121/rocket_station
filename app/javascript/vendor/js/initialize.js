@@ -16,3 +16,4 @@ window.initMap = function (...args) {
 
 window.$ = window.jQuery = jQuery
 window.toastr = toastr
+window.flatpickr = flatpickr
