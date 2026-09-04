@@ -51,13 +51,24 @@ module Finance
       records = records.where(income_category: income_category) if income?
       records = records.where(expense_category: expense_category) if expense?
       records = records.where(recorded_at: starts_at..ends_at)
-      
+
       Money.new(records.sum(:amount_cents))
     end
 
     def progress_percentage
-      return 0 if planned_amount.to_f <= 0
-      (actual_amount.to_f / planned_amount.to_f * 100).round(2)
+      planned_cents = planned_amount_cents.to_i
+      return 0.0 if planned_cents <= 0
+
+      ((actual_amount.cents.to_f / planned_cents) * 100).round(1)
+    end
+
+    def self.ransackable_attributes(_auth_object = nil)
+      %w[created_at deleted_at ends_at expense_category id income_category name notes period_type planned_amount_cents
+         record_type starts_at status updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[user]
     end
   end
 end

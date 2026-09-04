@@ -12,7 +12,7 @@ RSpec.describe Finance::Record, type: :model do
     it { is_expected.to validate_presence_of(:record_type) }
     it { is_expected.to validate_presence_of(:amount) }
     it { is_expected.to validate_presence_of(:recorded_at) }
-    
+
     context 'when income' do
       subject { build(:finance_record, record_type: :income) }
       it { is_expected.to validate_presence_of(:income_category) }

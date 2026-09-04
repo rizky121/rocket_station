@@ -22,16 +22,16 @@ RSpec.describe Finance::SavingContribution, type: :model do
     let(:saving) { create(:finance_saving, target_amount: 10_000_000, current_amount: 0) }
 
     it 'updates saving current_amount after contribution' do
-      expect {
+      expect do
         create(:finance_saving_contribution, saving: saving, amount: 500_000)
-      }.to change { saving.reload.current_amount_cents }
+      end.to(change { saving.reload.current_amount_cents })
     end
 
     it 'reduces saving current_amount on contribution destroy' do
       contribution = create(:finance_saving_contribution, saving: saving, amount: 500_000)
-      expect {
+      expect do
         contribution.destroy
-      }.to change { saving.reload.current_amount_cents }
+      end.to(change { saving.reload.current_amount_cents })
     end
   end
 end

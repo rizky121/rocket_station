@@ -24,8 +24,14 @@ RSpec.describe Finance::Insurance, type: :model do
   end
 
   describe 'enums' do
-    it { is_expected.to define_enum_for(:insurance_type).with_values(life: 0, health: 1, vehicle: 2, property: 3, education: 4, other: 5) }
-    it { is_expected.to define_enum_for(:premium_period).with_values(monthly: 0, quarterly: 1, semi_annual: 2, annual: 3) }
+    it do
+      is_expected.to define_enum_for(:insurance_type).with_values(
+        life: 0, health: 1, vehicle: 2, property: 3, education: 4, other: 5
+      )
+    end
+    it {
+      is_expected.to define_enum_for(:premium_period).with_values(monthly: 0, quarterly: 1, semi_annual: 2, annual: 3)
+    }
     it { is_expected.to define_enum_for(:status).with_values(active: 0, expired: 1, cancelled: 2, claimed: 3) }
   end
 

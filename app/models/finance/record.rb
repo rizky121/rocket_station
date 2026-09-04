@@ -36,7 +36,12 @@ module Finance
     validates :transfer_to_account_id, presence: true, if: :transfer?
 
     def self.ransackable_attributes(_auth_object = nil)
-      %w[description record_type]
+      %w[account_id amount_cents created_at description expense_category id income_category record_template_id
+         record_type recorded_at reference_no transfer_to_account_id updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[account record_template transfer_to_account user]
     end
   end
 end

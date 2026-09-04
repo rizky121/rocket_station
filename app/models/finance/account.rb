@@ -24,10 +24,29 @@ module Finance
     alias_attribute :description, :notes
 
     def balance
-      total_cents = initial_balance_cents.to_i + 
-                    records.income.sum(:amount_cents).to_i - 
-                    records.expense.sum(:amount_cents).to_i
+      income_cents = records.income.sum(:amount_cents).to_i
+      expense_cents = records.expense.sum(:amount_cents).to_i
+      transfers_out_cents = records.transfer.sum(:amount_cents).to_i
+      transfers_in_cents = user.finance_records.where(transfer_to_account_id: id).sum(:amount_cents).to_i
+
+      total_cents = initial_balance_cents.to_i + income_cents - expense_cents - transfers_out_cents + transfers_in_cents
       Money.new(total_cents, currency || 'IDR')
+    end
+
+    def set_as_default!
+      transaction do
+        user.finance_accounts.where.not(id: id).update_all(is_default: false)
+        update!(is_default: true)
+      end
+    end
+
+    def self.ransackable_attributes(_auth_object = nil)
+      %w[account_type color created_at currency deleted_at icon id initial_balance_cents is_default name notes status
+         updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[record_templates records savings user]
     end
   end
 end

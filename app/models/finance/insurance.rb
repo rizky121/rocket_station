@@ -37,5 +37,15 @@ module Finance
     validates :provider, presence: true
     validates :insurance_type, presence: true
     validates :user_id, presence: true
+
+    def self.ransackable_attributes(_auth_object = nil)
+      %w[beneficiary coverage_amount_cents created_at currency deleted_at ends_at id insurance_type name
+         next_payment_at notes policy_number premium_amount_cents premium_period provider starts_at status
+         updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[user]
+    end
   end
 end

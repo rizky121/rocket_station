@@ -25,16 +25,19 @@ RSpec.describe Finance::InvestmentTransaction, type: :model do
   end
 
   describe 'enums' do
-    it { is_expected.to define_enum_for(:transaction_type).with_values(buy: 0, sell: 1, dividend: 2, interest: 3, fee: 4) }
+    it {
+      is_expected.to define_enum_for(:transaction_type).with_values(buy: 0, sell: 1, dividend: 2, interest: 3, fee: 4)
+    }
   end
 
   describe 'callbacks' do
     let(:investment) { create(:finance_investment, initial_amount: 5_000_000, quantity: 0) }
 
     it 'updates investment current_value after creation' do
-      expect {
-        create(:finance_investment_transaction, investment: investment, transaction_type: :buy, amount: 1_000_000, quantity: 10)
-      }.to change { investment.reload.current_value_cents }
+      expect do
+        create(:finance_investment_transaction, investment: investment, transaction_type: :buy, amount: 1_000_000,
+                                                quantity: 10)
+      end.to(change { investment.reload.current_value_cents })
     end
   end
 end

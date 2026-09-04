@@ -53,16 +53,16 @@ module Modules
             alias_method '#{as_klass}='.to_sym, 'connectable='.to_sym
           CODE
 
-          if connected_to_klass.present?
-            connected_to_constant = connected_to_klass.safe_constantize
-            parent_options        = connected_to_constant.send('_acts_as_space_opts')
-            parent_as_klass       = parent_options[:as].to_s
-            if parent_as_klass.present?
-              connections_constant.class_eval <<-CODE, __FILE__, __LINE__ + 1
-                delegate '#{parent_as_klass}'.to_sym, to: '#{as_klass}'.to_sym
-              CODE
-            end
-          end
+          return unless connected_to_klass.present?
+
+          connected_to_constant = connected_to_klass.safe_constantize
+          parent_options        = connected_to_constant.send('_acts_as_space_opts')
+          parent_as_klass       = parent_options[:as].to_s
+          return unless parent_as_klass.present?
+
+          connections_constant.class_eval <<-CODE, __FILE__, __LINE__ + 1
+            delegate '#{parent_as_klass}'.to_sym, to: '#{as_klass}'.to_sym
+          CODE
         end
       end
     end

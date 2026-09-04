@@ -67,10 +67,10 @@ RSpec.describe Finance::Tax, type: :model do
     let(:user) { create(:user) }
     let(:tax) do
       build(:finance_tax,
-        user: user,
-        gross_income: 50_000_000,
-        deductions: 5_000_000,
-        taxable_income: nil)
+            user: user,
+            gross_income: 50_000_000,
+            deductions: 5_000_000,
+            taxable_income: nil)
     end
 
     it 'computes taxable_income before save' do

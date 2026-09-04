@@ -36,12 +36,24 @@ RSpec.describe Finance::Account, type: :model do
 
   describe '#balance' do
     let(:account) { create(:finance_account, initial_balance: 1000) }
-    
+
     it 'calculates balance correctly' do
       create(:finance_record, :income, account: account, amount: 500)
       create(:finance_record, :expense, account: account, amount: 200)
-      
-      expect(account.balance.cents).to eq(130000)
+
+      expect(account.balance.cents).to eq(130_000)
+    end
+  end
+
+  describe '#set_as_default!' do
+    let(:user) { create(:user, :confirmed) }
+    let!(:account1) { create(:finance_account, user: user, is_default: true) }
+    let!(:account2) { create(:finance_account, user: user, is_default: false) }
+
+    it 'sets target account as default and unsets others' do
+      account2.set_as_default!
+      expect(account2.reload.is_default).to be true
+      expect(account1.reload.is_default).to be false
     end
   end
 end

@@ -39,12 +39,23 @@ module Finance
     validates :user_id, presence: true
 
     def gain_loss
-      current_value - initial_amount
+      (current_value || Money.new(0)) - (initial_amount || Money.new(0))
     end
 
     def gain_loss_percentage
-      return 0 if initial_amount.to_f <= 0
-      (gain_loss.to_f / initial_amount.to_f * 100).round(2)
+      init_cents = initial_amount&.cents.to_f
+      return 0.0 if init_cents <= 0
+
+      ((gain_loss.cents.to_f / init_cents) * 100).round(2)
+    end
+
+    def self.ransackable_attributes(_auth_object = nil)
+      %w[average_price_cents created_at currency current_value_cents deleted_at id initial_amount_cents investment_type
+         name notes platform quantity started_at status updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[investment_transactions user]
     end
   end
 end

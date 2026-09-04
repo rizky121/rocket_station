@@ -22,7 +22,9 @@ RSpec.describe Finance::Planning, type: :model do
 
   describe 'enums' do
     it { is_expected.to define_enum_for(:record_type).with_values(income: 0, expense: 1) }
-    it { is_expected.to define_enum_for(:period_type).with_values(daily: 0, weekly: 1, monthly: 2, yearly: 3, custom: 4) }
+    it {
+      is_expected.to define_enum_for(:period_type).with_values(daily: 0, weekly: 1, monthly: 2, yearly: 3, custom: 4)
+    }
     it { is_expected.to define_enum_for(:status).with_values(draft: 0, active: 1, completed: 2, cancelled: 3) }
   end
 

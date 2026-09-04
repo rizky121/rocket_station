@@ -29,9 +29,9 @@ RSpec.describe Finance::LoanPayment, type: :model do
     let(:loan) { create(:finance_loan, principal_amount: 100_000_000, total_paid: 0) }
 
     it 'updates loan total_paid after payment creation' do
-      expect {
+      expect do
         create(:finance_loan_payment, loan: loan, payment_type: :principal, amount: 1_000_000)
-      }.to change { loan.reload.total_paid_cents }
+      end.to(change { loan.reload.total_paid_cents })
     end
   end
 end

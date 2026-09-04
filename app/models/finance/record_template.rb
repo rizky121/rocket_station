@@ -30,6 +30,16 @@ module Finance
     validates :recurrence_type, presence: true, if: :recurring?
 
     scope :recurring, -> { where(recurring: true) }
+
+    def self.ransackable_attributes(_auth_object = nil)
+      %w[account_id amount_cents created_at deleted_at description expense_category id income_category
+         last_generated_at name record_type recurrence_day recurrence_ends_at recurrence_month
+         recurrence_starts_at recurrence_type recurring updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[account records user]
+    end
   end
 end
 

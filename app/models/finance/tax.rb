@@ -46,10 +46,20 @@ module Finance
 
     before_save :compute_taxable_income
 
+    def self.ransackable_attributes(_auth_object = nil)
+      %w[created_at currency deductions_cents deleted_at due_at filed_at gross_income_cents id notes
+         refund_amount_cents status tax_amount_cents tax_paid_cents tax_rate tax_type tax_year
+         taxable_income_cents updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[user]
+    end
+
     private
 
     def compute_taxable_income
-      self.taxable_income = gross_income - deductions
+      self.taxable_income = (gross_income || Money.new(0)) - (deductions || Money.new(0))
     end
   end
 end

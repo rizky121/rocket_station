@@ -7,7 +7,7 @@ module Modules
     included do
       class << self
         def database_connect?
-          ActiveRecord::Base.connection && ActiveRecord::Base.connection&.data_source_exists?(table_name)
+          ActiveRecord::Base.connection&.data_source_exists?(table_name)
         rescue StandardError
           false
         end

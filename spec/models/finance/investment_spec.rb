@@ -24,7 +24,11 @@ RSpec.describe Finance::Investment, type: :model do
   end
 
   describe 'enums' do
-    it { is_expected.to define_enum_for(:investment_type).with_values(stock: 0, mutual_fund: 1, crypto: 2, bonds: 3, gold: 4, real_estate: 5, p2p: 6, other: 7) }
+    it do
+      is_expected.to define_enum_for(:investment_type).with_values(
+        stock: 0, mutual_fund: 1, crypto: 2, bonds: 3, gold: 4, real_estate: 5, p2p: 6, other: 7
+      )
+    end
     it { is_expected.to define_enum_for(:status).with_values(active: 0, closed: 1, suspended: 2) }
   end
 

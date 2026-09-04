@@ -25,7 +25,10 @@ RSpec.describe Finance::Loan, type: :model do
 
   describe 'enums' do
     it { is_expected.to define_enum_for(:loan_direction).with_values(given: 0, received: 1) }
-    it { is_expected.to define_enum_for(:interest_type).with_prefix(true).with_values(flat: 0, reducing_balance: 1, none: 2) }
+    it {
+      is_expected.to define_enum_for(:interest_type).with_prefix(true).with_values(flat: 0, reducing_balance: 1,
+                                                                                   none: 2)
+    }
   end
 
   describe 'aasm' do
@@ -48,9 +51,9 @@ RSpec.describe Finance::Loan, type: :model do
 
   describe '#outstanding' do
     let(:loan) { create(:finance_loan, principal_amount: 1000, total_paid: 200) }
-    
+
     it 'calculates outstanding amount correctly' do
-      expect(loan.outstanding.cents).to eq(80000)
+      expect(loan.outstanding.cents).to eq(80_000)
     end
   end
 end

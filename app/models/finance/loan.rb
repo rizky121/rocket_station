@@ -41,7 +41,23 @@ module Finance
     validates :user_id, presence: true
 
     def outstanding
-      principal_amount - total_paid
+      (principal_amount || Money.new(0)) - (total_paid || Money.new(0))
+    end
+
+    def repayment_progress_percentage
+      principal = principal_amount_cents.to_i
+      paid = total_paid_cents.to_i
+      principal.positive? ? [(paid.to_f / principal * 100).round(1), 100.0].min : 0.0
+    end
+    alias progress_percentage repayment_progress_percentage
+
+    def self.ransackable_attributes(_auth_object = nil)
+      %w[counterparty_name counterparty_user_id created_at currency deleted_at disbursed_at due_at id interest_rate
+         interest_type loan_direction notes principal_amount_cents status total_paid_cents updated_at user_id]
+    end
+
+    def self.ransackable_associations(_auth_object = nil)
+      %w[counterparty_user loan_payments user]
     end
   end
 end
