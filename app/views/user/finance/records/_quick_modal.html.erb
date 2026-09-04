@@ -1,0 +1,294 @@
+<%# FinTrack 360 Global Quick Transaction Modal %>
+<%
+  return unless defined?(current_user) && current_user.present?
+
+  modal_record ||= current_user.finance_records.new(
+    recorded_at: Time.current,
+    record_type: :expense,
+    account_id: current_user.finance_accounts.find_by(is_default: true)&.id || current_user.finance_accounts.first&.id
+  )
+  modal_accounts ||= @active_accounts || current_user.finance_accounts.active.order(:name)
+  modal_templates ||= current_user.finance_record_templates.order(:name)
+%>
+
+<div class="modal fade" id="ft_quick_transaction_modal" tabindex="-1" aria-labelledby="ftQuickTransactionModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content ft-card border-0 p-0 overflow-hidden shadow-lg ft-bg-surface ft-border" style="border-radius: 16px;">
+      
+      <!-- Modal Header -->
+      <div class="modal-header px-4 py-3 ft-border-bottom d-flex justify-content-between align-items-center ft-bg-surface">
+        <div class="d-flex align-items-center gap-2">
+          <div class="ft-icon-box ft-icon-box-sm ft-icon-box-primary">
+            <span class="material-symbols-outlined fs-5">receipt_long</span>
+          </div>
+          <div>
+            <h5 class="modal-title font-heading fs-5 fw-bold mb-0 ft-text-primary" id="ftQuickTransactionModalLabel">Quick Add Transaction</h5>
+            <div class="fs-9 text-muted">Record income, expense, or account transfer instantly.</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-icon p-1 rounded-circle border-0 bg-transparent ft-text-secondary" data-bs-dismiss="modal" aria-label="Close">
+          <span class="material-symbols-outlined fs-4">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body (Form) -->
+      <div class="modal-body p-4 custom-scrollbar ft-bg-surface">
+        <%= form_with model: [:user, :finance, modal_record],
+                      url: user_finance_records_path,
+                      id: "modal_transaction_form",
+                      html: { multipart: true },
+                      data: { 
+                        controller: "record-form smart-defaults anchor-preview",
+                        anchor_preview_budget_limit_value: 5000000,
+                        anchor_preview_current_spent_value: 2000000
+                      },
+                      class: "d-flex flex-column gap-4" do |f| %>
+          
+          <%= hidden_field_tag :from_modal, 'true' %>
+          <%= hidden_field_tag :return_to, request.fullpath, id: "modal_return_to_input" %>
+
+          <!-- Top Row: Segmented Type Selector & Quick Template Autofill -->
+          <div class="p-3 rounded-3 d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 ft-bg-surface-low ft-border">
+            <!-- Type Segmented Control -->
+            <div class="d-inline-flex p-1 rounded-pill ft-bg-surface ft-border">
+              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 active-expense" 
+                      data-record-form-target="btnExpense"
+                      data-action="click->record-form#selectType"
+                      data-type="expense">
+                <span class="material-symbols-outlined fs-6">arrow_upward</span>
+                <span>Expense</span>
+              </button>
+
+              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 ft-pill-neutral" 
+                      data-record-form-target="btnIncome"
+                      data-action="click->record-form#selectType"
+                      data-type="income">
+                <span class="material-symbols-outlined fs-6">arrow_downward</span>
+                <span>Income</span>
+              </button>
+
+              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 ft-pill-neutral" 
+                      data-record-form-target="btnTransfer"
+                      data-action="click->record-form#selectType"
+                      data-type="transfer">
+                <span class="material-symbols-outlined fs-6">sync_alt</span>
+                <span>Transfer</span>
+              </button>
+            </div>
+
+            <!-- Hidden Radio Inputs for Rails Form State -->
+            <div class="d-none">
+              <%= f.radio_button :record_type, :expense, data: { record_form_target: "radioExpense" }, checked: true %>
+              <%= f.radio_button :record_type, :income, data: { record_form_target: "radioIncome" } %>
+              <%= f.radio_button :record_type, :transfer, data: { record_form_target: "radioTransfer" } %>
+            </div>
+
+            <!-- Quick Template Autofill -->
+            <% if modal_templates.any? %>
+              <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 320px;">
+                <div class="position-relative flex-grow-1">
+                  <select class="form-select fs-8 ft-input-matched" 
+                          data-record-form-target="templateSelect"
+                          data-action="change->record-form#applyTemplate">
+                    <option value="">⚡ Apply from Template...</option>
+                    <% modal_templates.each do |tpl| %>
+                      <% 
+                        t_amt = tpl.amount ? (tpl.amount.cents / 100) : (tpl.amount_cents.to_i / 100)
+                      %>
+                      <option value="<%= tpl.id %>"
+                              data-type="<%= tpl.record_type %>"
+                              data-amount="<%= t_amt.positive? ? t_amt : '' %>"
+                              data-category="<%= tpl.income? ? tpl.income_category : tpl.expense_category %>"
+                              data-description="<%= strip_quill_html(tpl.description) %>"
+                              data-account-id="<%= tpl.account_id %>">
+                        <%= tpl.name %> (<%= tpl.record_type.to_s.titleize %>)
+                      </option>
+                    <% end %>
+                  </select>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Hero Amount Input & Smart Defaults -->
+          <div>
+            <label class="form-label ft-label-uppercase mb-1">Transaction Amount (IDR)</label>
+            <div class="input-group">
+              <span class="input-group-text font-heading fw-bold px-3 fs-3 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">
+                Rp
+              </span>
+              <%= f.text_field :amount,
+                  value: modal_record.amount&.cents&.positive? ? (modal_record.amount.cents / 100) : nil,
+                  class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-risk",
+                  placeholder: "0",
+                  required: true,
+                  data: { 
+                    controller: "currency-input",
+                    record_form_target: "amountInput",
+                    anchor_preview_target: "input",
+                    action: "input->anchor-preview#updatePreview"
+                  },
+                  style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+            </div>
+
+            <!-- Anchor Preview / Impact Message -->
+            <div class="mt-2.5 mb-2" id="modal-anchor-preview-container">
+              <div class="fs-8 text-muted mb-1" data-anchor-preview-target="previewMessage"></div>
+              <div class="ft-progress-wrap" style="height: 5px;">
+                <div class="ft-progress-bar" data-anchor-preview-target="previewBar" style="height: 5px; width: 0%; background-color: var(--ft-growth); transition: width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Quick Amount Chips (Smart Defaults) with proper breathing room -->
+            <div class="pt-2">
+              <div class="d-flex align-items-center justify-content-between mb-1.5">
+                <span class="fs-9 text-uppercase fw-bold text-muted" style="letter-spacing: 0.05em;">Quick Presets</span>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-amount="50000" data-action="click->record-form#setAmount">Rp 50K</button>
+                <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-amount="100000" data-action="click->record-form#setAmount">Rp 100K</button>
+                <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-amount="500000" data-action="click->record-form#setAmount">Rp 500K</button>
+                <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-amount="1000000" data-action="click->record-form#setAmount">Rp 1M</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2-Column Responsive Inputs -->
+          <div class="row g-3">
+            <!-- Account Selector -->
+            <div class="col-12 col-sm-6">
+              <label class="form-label ft-label-uppercase mb-1">Source Account</label>
+              <div class="position-relative">
+                <%= f.select :account_id,
+                    modal_accounts.map { |a| [ "#{a.name} (#{humanized_money_with_symbol(a.balance)})", a.id ] },
+                    { selected: modal_record.account_id },
+                    class: "form-select ft-input-matched",
+                    data: {
+                      controller: "select2",
+                      control: "select2",
+                      record_form_target: "accountSelect"
+                    } %>
+              </div>
+            </div>
+
+            <!-- Transfer Destination Account (Visible only for Transfer) -->
+            <div class="col-12 col-sm-6" data-record-form-target="transferGroup" style="display: none;">
+              <label class="form-label ft-label-uppercase mb-1">To Account</label>
+              <div class="position-relative">
+                <%= f.select :transfer_to_account_id,
+                    modal_accounts.map { |a| [ "#{a.name} (#{humanized_money_with_symbol(a.balance)})", a.id ] },
+                    { include_blank: "Select Destination..." },
+                    class: "form-select ft-input-matched",
+                    data: {
+                      controller: "select2",
+                      control: "select2"
+                    } %>
+              </div>
+            </div>
+
+            <!-- Expense Category -->
+            <div class="col-12 col-sm-6" data-record-form-target="expenseGroup">
+              <label class="form-label ft-label-uppercase mb-1">Expense Category</label>
+              <div class="position-relative">
+                <%= f.select :expense_category,
+                    ft_options_for_enum(Finance::Record.expense_categories.keys),
+                    { include_blank: "Select Category..." },
+                    class: "form-select ft-input-matched",
+                    data: {
+                      controller: "select2",
+                      control: "select2",
+                      record_form_target: "expenseSelect"
+                    } %>
+              </div>
+            </div>
+
+            <!-- Income Category -->
+            <div class="col-12 col-sm-6" data-record-form-target="incomeGroup" style="display: none;">
+              <label class="form-label ft-label-uppercase mb-1">Income Category</label>
+              <div class="position-relative">
+                <%= f.select :income_category,
+                    ft_options_for_enum(Finance::Record.income_categories.keys),
+                    { include_blank: "Select Category..." },
+                    class: "form-select ft-input-matched",
+                    data: {
+                      controller: "select2",
+                      control: "select2",
+                      record_form_target: "incomeSelect"
+                    } %>
+              </div>
+            </div>
+
+            <!-- Date & Time Picker with Multi-Date support -->
+            <div class="col-12 col-sm-6">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label ft-label-uppercase mb-0" data-record-form-target="dateLabel">
+                  Transaction Date(s)
+                </label>
+                <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-primary-light" data-record-form-target="bulkBadge">
+                  Multi-Date Supported
+                </span>
+              </div>
+              <div class="position-relative ft-input-icon-wrap">
+                <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 fs-6 ft-text-muted" style="z-index: 5;">event</span>
+                <%= f.text_field :recorded_at,
+                    value: Time.current.strftime('%Y-%m-%d'),
+                    class: "form-control ft-input-matched ft-flatpickr-input",
+                    placeholder: "Click to select 1 or multiple dates",
+                    data: {
+                      record_form_target: "recordedAtInput",
+                      is_persisted: "false"
+                    } %>
+              </div>
+              <div class="fs-9 mt-1 ft-text-secondary" data-record-form-target="dateHint">
+                <span>Tip: Click multiple dates on the calendar to record daily entries in bulk.</span>
+              </div>
+            </div>
+
+            <!-- Reference Number -->
+            <div class="col-12 col-sm-6">
+              <label class="form-label ft-label-uppercase mb-1">Reference / Bill # (Optional)</label>
+              <div class="position-relative ft-input-icon-wrap">
+                <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 fs-6 ft-text-muted">tag</span>
+                <%= f.text_field :reference_no,
+                    placeholder: "#INV-99238",
+                    class: "form-control ft-input-matched" %>
+              </div>
+            </div>
+
+            <!-- Description / Note (Quill Editor) -->
+            <div class="col-12">
+              <div data-controller="quill" data-quill-placeholder-value="Description, merchant or memo...">
+                <label class="form-label ft-label-uppercase mb-1">Description & Memo</label>
+                <div class="ft-quill-wrap">
+                  <div data-quill-target="editor" class="ft-quill-editor" style="min-height: 80px;"></div>
+                </div>
+                <%= f.hidden_field :description, data: { quill_target: "input", record_form_target: "descInput" }, id: "modal_record_description" %>
+              </div>
+            </div>
+
+            <!-- Receipt Dropzone Attachment -->
+            <div class="col-12">
+              <label class="form-label ft-label-uppercase mb-1">Receipt / Document Attachment (Optional)</label>
+              <div data-controller="dropzone" data-dropzone-max-files-value="1" class="ft-dropzone" style="min-height: 80px; padding: 1rem;">
+                <div class="dz-message d-flex align-items-center justify-content-center gap-2 m-0">
+                  <span class="material-symbols-outlined dz-icon fs-4">cloud_upload</span>
+                  <div class="fs-8">Drop receipt or <span class="ft-text-primary text-decoration-underline">browse</span> (JPG, PNG, PDF Max 10MB)</div>
+                </div>
+                <%= f.file_field :attachments, class: "d-none", data: { dropzone_target: "input" } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Actions Footer -->
+          <div class="d-flex justify-content-end align-items-center gap-2 pt-3 ft-border-top">
+            <button type="button" class="ft-pill ft-pill-neutral px-4 py-2 border-0" data-bs-dismiss="modal">Cancel</button>
+            <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 border-0 shadow-sm" do %>
+              <span class="material-symbols-outlined fs-5">bolt</span>
+              <span>Save Instant Transaction</span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

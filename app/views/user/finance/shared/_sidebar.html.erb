@@ -1,0 +1,144 @@
+<%# FinTrack 360 Desktop Sidebar (Desktop Only: d-none d-lg-flex) %>
+<nav class="ft-sidebar d-none d-lg-flex flex-column" id="ft_sidebar">
+  <!-- Brand Header -->
+  <div class="ft-brand d-flex align-items-center gap-2.5">
+    <div class="rounded-3 p-2 d-flex align-items-center justify-content-center shadow-sm" style="background-color: var(--ft-primary-light); color: var(--ft-primary);">
+      <span class="material-symbols-outlined fs-3 filled">rocket_launch</span>
+    </div>
+    <div>
+      <h1 class="ft-brand-title">FinTrack 360</h1>
+      <p class="ft-brand-subtitle">Wealth Management</p>
+    </div>
+  </div>
+
+  <!-- Primary Navigation Menu -->
+  <ul class="ft-nav-list">
+    <!-- 1. Dashboard -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_dashboards_path, class: "ft-nav-link #{'active' if controller_name == 'dashboards'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'dashboards' %>">dashboard</span>
+        <span>Dashboard</span>
+      <% end %>
+    </li>
+
+    <!-- 2. Transactions Ledger -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_records_path, class: "ft-nav-link #{'active' if controller_name == 'records'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'records' %>">receipt_long</span>
+        <span>Transactions Ledger</span>
+      <% end %>
+    </li>
+
+    <!-- 3. Accounts & Wallets -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_accounts_path, class: "ft-nav-link #{'active' if controller_name == 'accounts'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'accounts' %>">account_balance</span>
+        <span>Accounts & Wallets</span>
+      <% end %>
+    </li>
+
+    <!-- 4. Plannings -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_plannings_path, class: "ft-nav-link #{'active' if controller_name == 'plannings'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'plannings' %>">event_note</span>
+        <span>Plannings</span>
+      <% end %>
+    </li>
+
+    <!-- 5. Savings -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_savings_path, class: "ft-nav-link #{'active' if controller_name.in?(%w[savings saving_contributions])}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name.in?(%w[savings saving_contributions]) %>">savings</span>
+        <span>Savings</span>
+      <% end %>
+    </li>
+
+    <!-- 6. Loans & Debts -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_loans_path, class: "ft-nav-link #{'active' if controller_name.in?(%w[loans loan_payments])}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name.in?(%w[loans loan_payments]) %>">payments</span>
+        <span>Loans & Debts</span>
+      <% end %>
+    </li>
+
+    <!-- 7. Insurances -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_insurances_path, class: "ft-nav-link #{'active' if controller_name == 'insurances'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'insurances' %>">verified_user</span>
+        <span>Insurances</span>
+      <% end %>
+    </li>
+
+    <!-- 8. Investments -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_investments_path, class: "ft-nav-link #{'active' if controller_name.in?(%w[investments investment_transactions])}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name.in?(%w[investments investment_transactions]) %>">trending_up</span>
+        <span>Investments</span>
+      <% end %>
+    </li>
+
+    <!-- 9. Taxes -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_taxes_path, class: "ft-nav-link #{'active' if controller_name == 'taxes'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'taxes' %>">account_balance_wallet</span>
+        <span>Taxes</span>
+      <% end %>
+    </li>
+
+    <!-- 10. Financial Reports -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_reports_path, class: "ft-nav-link #{'active' if controller_name == 'reports'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'reports' %>">analytics</span>
+        <span>Financial Reports</span>
+      <% end %>
+    </li>
+
+    <!-- 11. Templates -->
+    <li class="ft-nav-item">
+      <%= link_to user_finance_record_templates_path, class: "ft-nav-link #{'active' if controller_name == 'record_templates'}" do %>
+        <span class="material-symbols-outlined <%= 'filled' if controller_name == 'record_templates' %>">auto_mode</span>
+        <span>Templates</span>
+      <% end %>
+    </li>
+  </ul>
+
+  <!-- Bottom Utility Footer -->
+  <div class="ft-sidebar-footer">
+    <ul class="ft-nav-list">
+      <!-- Privacy Amount Mask Toggle -->
+      <li class="ft-nav-item" data-controller="finance-mask" data-finance-mask-url-value="<%= toggle_masking_user_finance_dashboards_path %>">
+        <button type="button" 
+                class="ft-nav-link w-100 text-start border-0 bg-transparent cursor-pointer d-flex align-items-center justify-content-between <%= 'active' if ft_amounts_masked? %>" 
+                data-action="click->finance-mask#toggle"
+                data-finance-mask-target="button"
+                data-bs-toggle="tooltip" 
+                data-bs-placement="right" 
+                title="Hide / Unhide financial figures for privacy">
+          <div class="d-flex align-items-center gap-2">
+            <span class="material-symbols-outlined <%= 'filled' if ft_amounts_masked? %>" data-finance-mask-target="icon">
+              <%= ft_amounts_masked? ? 'visibility_off' : 'visibility' %>
+            </span>
+            <span data-finance-mask-target="label">
+              <%= ft_amounts_masked? ? 'Amounts Hidden' : 'Hide Amounts' %>
+            </span>
+          </div>
+          <span class="badge rounded-pill px-2 py-0.5 fs-9" data-finance-mask-target="badge" style="background-color: <%= ft_amounts_masked? ? 'var(--ft-warning-light)' : 'var(--ft-surface-low)' %>; color: <%= ft_amounts_masked? ? 'var(--ft-warning-text)' : 'var(--ft-text-secondary)' %>;">
+            <%= ft_amounts_masked? ? 'Private' : 'Show' %>
+          </span>
+        </button>
+      </li>
+      <li class="ft-nav-item">
+        <%= link_to edit_user_registration_path, class: "ft-nav-link" do %>
+          <span class="material-symbols-outlined">settings</span>
+          <span>Settings</span>
+        <% end %>
+      </li>
+      <li class="ft-nav-item">
+        <a href="#" class="ft-nav-link">
+          <span class="material-symbols-outlined">help</span>
+          <span>Support</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>

@@ -1,14 +1,22 @@
-<%= render partial: 'user/finance/shared/navbar' %>
+<!-- Page Header & Breadcrumb -->
+<div class="mb-4">
+  <div class="d-flex align-items-center gap-2 mb-2 fs-8 ft-text-secondary">
+    <%= link_to 'Accounts', user_finance_accounts_path, class: "text-decoration-none text-reset hover-primary" %>
+    <span class="material-symbols-outlined fs-7">chevron_right</span>
+    <%= link_to @account.name, user_finance_account_path(@account), class: "text-decoration-none text-reset hover-primary" %>
+    <span class="material-symbols-outlined fs-7">chevron_right</span>
+    <span class="fw-semibold ft-text-primary">Edit Account</span>
+  </div>
 
-<!--begin::Card-->
-<div class="card">
-	<div class="card-header">
-		<div class="card-title">
-			<h2>Edit Account</h2>
-		</div>
-	</div>
-	<div class="card-body">
-		<%= render "form", account: @account %>
-	</div>
+  <div class="d-flex align-items-center justify-content-between">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Edit Account Details</h1>
+      <p class="fs-7 m-0 ft-text-secondary">Update account settings, currency, starting balance, or custom styling.</p>
+    </div>
+    <%= link_to user_finance_account_path(@account), class: "text-decoration-none d-flex align-items-center ft-text-secondary" do %>
+      <span class="material-symbols-outlined fs-3">close</span>
+    <% end %>
+  </div>
 </div>
-<!--end::Card-->
+
+<%= render "form", account: @account %>

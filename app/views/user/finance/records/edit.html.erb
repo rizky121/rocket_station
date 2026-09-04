@@ -1,14 +1,12 @@
-<%= render partial: 'user/finance/shared/navbar' %>
-
-<!--begin::Card-->
-<div class="card border-0 shadow-sm">
-  <div class="card-header pt-7">
-    <div class="card-title">
-      <h2>Edit Record</h2>
-    </div>
+<%# FinTrack 360 Edit Transaction Record %>
+<div class="mb-4">
+  <div class="d-flex align-items-center gap-2 mb-1">
+    <%= link_to user_finance_records_path, class: "text-decoration-none d-flex align-items-center ft-text-secondary" do %>
+      <span class="material-symbols-outlined fs-5">arrow_back</span>
+    <% end %>
+    <h2 class="font-heading fs-3 fw-bold m-0 ft-text-primary">Edit Transaction Record</h2>
   </div>
-  <div class="card-body">
-    <%= render "form", record: @record %>
-  </div>
+  <p class="fs-7 m-0 ft-text-secondary">Update transaction details, categories, or documents.</p>
 </div>
-<!--end::Card-->
+
+<%= render "form", record: @record %>

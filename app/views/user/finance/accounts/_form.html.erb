@@ -1,146 +1,224 @@
-<%= form_with(model: account,
-               url: account.persisted? ? user_finance_account_path(account) : user_finance_accounts_path,
-               class: "form d-flex flex-column flex-lg-row") do |f| %>
-  <!--begin::Aside column-->
-  <div class="d-flex flex-column gap-7 gap-lg-10 w-100 w-lg-280px mb-7 me-lg-10">
+<%# FinTrack 360 Account Form (Standardized 2-Column Grid) %>
+<%= form_with model: [:user, :finance, account], 
+              url: account.persisted? ? user_finance_account_path(account) : user_finance_accounts_path,
+              id: "account_form", 
+              data: { controller: "account-form" },
+              class: "d-flex flex-column gap-4" do |f| %>
 
-    <!--begin::Account Type Card-->
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Account Type</h2>
+  <% if account.errors.any? %>
+    <div class="alert alert-danger rounded-3 p-3">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="material-symbols-outlined fs-5 text-danger">error</span>
+        <span class="fw-bold fs-7">Please fix the following <%= pluralize(account.errors.count, "error") %>:</span>
+      </div>
+      <ul class="mb-0 fs-8 ps-4">
+        <% account.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Live Account Preview Card (Top of Form) -->
+  <div class="ft-card p-3 p-md-4 mb-2" data-account-form-target="cardPreview" style="border-left: 4px solid <%= account.color.presence || '#2563EB' %>;">
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-3 p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" data-account-form-target="iconBox" style="background-color: <%= (account.color.presence || '#2563EB') %>15; color: <%= account.color.presence || '#2563EB' %>; min-width: 48px; height: 48px;">
+          <span class="material-symbols-outlined fs-3" data-account-form-target="iconSymbol"><%= account.icon.presence || 'account_balance' %></span>
+        </div>
+        <div>
+          <div class="fs-9 text-uppercase fw-bold ft-text-muted" style="letter-spacing: 0.05em;">Live Preview</div>
+          <h4 class="font-heading fs-5 fw-bold mb-0 text-break ft-text-primary" data-account-form-target="namePreview">
+            <%= account.name.presence || 'Account Name' %>
+          </h4>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-surface-low ft-text-secondary border" data-account-form-target="typePreview">
+              <%= (account.account_type.presence || 'bank').titleize %>
+            </span>
+            <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-growth-light">
+              Active
+            </span>
+          </div>
         </div>
       </div>
-      <div class="card-body pt-0">
-        <%= f.select :account_type,
-            Finance::Account.account_types.keys.map { |k| [k.titleize, k] },
-            {},
-            class: "form-select mb-2",
-            data: { control: "select2", hide_search: "true" } %>
-        <div class="text-muted fs-7">Category of this financial account.</div>
+
+      <div class="text-end d-none d-sm-block">
+        <div class="fs-9 text-uppercase fw-bold ft-text-muted" style="letter-spacing: 0.05em;">Starting Balance</div>
+        <div class="font-heading fs-5 fw-bold tabular-nums ft-text-primary" data-account-form-target="balancePreview">
+          <%= account.initial_balance&.cents&.positive? ? humanized_money_with_symbol(account.initial_balance) : 'Rp 0' %>
+        </div>
       </div>
     </div>
-    <!--end::Account Type Card-->
-
-    <!--begin::Status Card-->
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Status</h2>
-        </div>
-      </div>
-      <div class="card-body pt-0">
-        <%= f.select :status,
-            Finance::Account.statuses.keys.map { |k| [k.titleize, k] },
-            {},
-            class: "form-select mb-2",
-            data: { control: "select2", hide_search: "true" } %>
-        <div class="text-muted fs-7">Account visibility and activity status.</div>
-      </div>
-    </div>
-    <!--end::Status Card-->
-
-    <!--begin::Default Account Card-->
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Settings</h2>
-        </div>
-      </div>
-      <div class="card-body pt-0">
-        <div class="form-check form-switch form-check-custom form-check-solid mb-5">
-          <%= f.check_box :is_default, class: "form-check-input", role: "switch" %>
-          <%= f.label :is_default, "Set as Default Account", class: "form-check-label fw-semibold" %>
-        </div>
-        <div class="text-muted fs-7">Default account will be pre-selected when adding new records.</div>
-      </div>
-    </div>
-    <!--end::Default Account Card-->
-
   </div>
-  <!--end::Aside column-->
 
-  <!--begin::Main column-->
-  <div class="d-flex flex-column flex-row-fluid gap-7 gap-lg-10">
-    <!--begin::General options-->
-    <div class="card card-flush py-4">
-      <div class="card-header">
-        <div class="card-title">
-          <h2>Account Details</h2>
+  <!-- 2-Column Main Form Grid -->
+  <div class="row g-4">
+    <!-- Left Column: Financial Details -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <h3 class="font-heading fs-6 fw-bold mb-1 ft-text-primary">Financial Configuration</h3>
+
+        <!-- Quick Preset Templates (IKEA Effect / Smart Defaults) -->
+        <% unless account.persisted? %>
+          <div>
+            <label class="form-label ft-label-uppercase mb-1.5">Quick Presets</label>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-name="BCA Checking" data-type="bank" data-color="#2563EB" data-icon="account_balance" data-action="click->account-form#applyPreset">🏦 BCA Checking</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-name="Mandiri Savings" data-type="bank" data-color="#10B981" data-icon="savings" data-action="click->account-form#applyPreset">🛡️ Mandiri Savings</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-name="GoPay / OVO" data-type="e_wallet" data-color="#06B6D4" data-icon="phone_android" data-action="click->account-form#applyPreset">📱 GoPay / OVO</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-name="Cash Wallet" data-type="cash" data-color="#F59E0B" data-icon="wallet" data-action="click->account-form#applyPreset">💵 Cash Wallet</button>
+              <button type="button" class="ft-pill ft-pill-neutral py-1.5 px-3 fs-8 border-0" data-name="BCA Card" data-type="credit_card" data-color="#EF4444" data-icon="credit_card" data-action="click->account-form#applyPreset">💳 Credit Card</button>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Account Name -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Account Name</label>
+          <%= f.text_field :name, 
+              placeholder: "e.g. BCA Daily Checking, Mandiri Savings, GoPay", 
+              class: "form-control fs-7", 
+              required: true,
+              data: { account_form_target: "nameInput", action: "input->account-form#updateLivePreview change->account-form#updateLivePreview" },
+              style: "height: 42px;" %>
+        </div>
+
+        <!-- Account Type & Currency Row -->
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <label class="form-label ft-label-uppercase mb-2">Account Type</label>
+            <%= f.select :account_type, 
+                ft_options_for_enum(Finance::Account.account_types.keys), 
+                {}, 
+                class: "form-select", 
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Type",
+                  account_form_target: "typeSelect",
+                  action: "change->account-form#updateLivePreview"
+                },
+                style: "height: 42px;" %>
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label class="form-label ft-label-uppercase mb-2">Currency</label>
+            <%= f.select :currency, 
+                ft_currency_options, 
+                {}, 
+                class: "form-select", 
+                data: { controller: "select2", control: "select2" },
+                style: "height: 42px;" %>
+          </div>
+        </div>
+
+        <!-- Initial Balance (Currency Input Mask) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Initial Starting Balance</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-3 ft-bg-surface-low ft-text-secondary ft-border" style="font-size: 0.875rem; border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">
+              Rp
+            </span>
+            <%= f.text_field :initial_balance, 
+                value: account.initial_balance&.cents&.positive? ? (account.initial_balance.cents / 100) : (account.persisted? ? 0 : nil),
+                class: "form-control tabular-nums text-start fs-7 ft-text-primary fw-semibold", 
+                placeholder: "0", 
+                data: { controller: "currency-input", account_form_target: "balanceInput", action: "input->account-form#updateLivePreview change->account-form#updateLivePreview" },
+                style: "height: 42px; border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+          <div class="fs-9 ft-text-muted mt-1">Starting balance when this account is initialized.</div>
+        </div>
+
+        <!-- Status & Default Account Switches -->
+        <div class="pt-3 ft-border-top d-flex flex-column gap-3">
+          <div>
+            <label class="form-label ft-label-uppercase mb-2">Account Status</label>
+            <%= f.select :status, 
+                ft_options_for_enum(Finance::Account.statuses.keys), 
+                {}, 
+                class: "form-select", 
+                data: { controller: "select2", control: "select2" } %>
+          </div>
+
+          <div class="form-check form-switch mt-1">
+            <%= f.check_box :is_default, class: "form-check-input", role: "switch", id: "account_is_default" %>
+            <label class="form-check-label fs-8 fw-semibold ft-text-primary" for="account_is_default">
+              Set as Default Account
+            </label>
+            <div class="fs-9 ft-text-muted">Primary account for quick transactions and settlements.</div>
+          </div>
         </div>
       </div>
-      <div class="card-body pt-0">
+    </div>
 
-        <!--begin::Name-->
-        <div class="mb-10 fv-row">
-          <%= f.label :name, class: "required form-label" %>
-          <%= f.text_field :name, class: "form-control mb-2", placeholder: "e.g. BCA Savings, Cash Wallet" %>
-          <div class="text-muted fs-7">A unique, descriptive name for this account.</div>
-          <% if account.errors[:name].any? %>
-            <div class="invalid-feedback d-block"><%= account.errors[:name].join(', ') %></div>
-          <% end %>
-        </div>
-        <!--end::Name-->
+    <!-- Right Column: Visual Theme & Customization -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <h3 class="font-heading fs-6 fw-bold mb-1 ft-text-primary">Visual Identity & Notes</h3>
 
-        <!--begin::Initial Balance + Currency-->
-        <div class="row g-9 mb-10">
-          <div class="col-md-8 fv-row">
-            <%= f.label :initial_balance, "Initial Balance (IDR)", class: "required form-label" %>
-            <div class="input-group">
-              <span class="input-group-text">Rp</span>
-              <%= f.number_field :initial_balance, class: "form-control", step: 1, min: 0,
-                  placeholder: "0" %>
-            </div>
-            <div class="text-muted fs-7 mt-1">Starting balance of this account.</div>
-            <% if account.errors[:initial_balance].any? %>
-              <div class="invalid-feedback d-block"><%= account.errors[:initial_balance].join(', ') %></div>
+        <!-- Accent Color Picker -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Accent Theme Color</label>
+          <%= f.hidden_field :color, value: account.color.presence || "#2563EB", data: { account_form_target: "colorInput" } %>
+          <div class="d-flex flex-wrap gap-2.5 pt-1" id="account_color_palette">
+            <% ft_color_swatches.each do |c| %>
+              <% is_active = (account.color == c[:hex]) || (account.color.blank? && c[:hex] == "#2563EB") %>
+              <button type="button" 
+                      class="rounded-circle border-0 p-0 transition-all color-chip-btn" 
+                      data-account-form-target="colorChip"
+                      data-color="<%= c[:hex] %>" 
+                      data-action="click->account-form#selectColor"
+                      title="<%= c[:name] %>"
+                      style="width: 32px; height: 32px; background-color: <%= c[:hex] %>; cursor: pointer; border: <%= is_active ? '2px solid #ffffff' : '2px solid transparent' %>; box-shadow: <%= is_active ? "0 0 0 2px #{c[:hex]}" : 'none' %>;">
+              </button>
             <% end %>
           </div>
-          <div class="col-md-4 fv-row">
-            <%= f.label :currency, "Currency", class: "form-label" %>
-            <%= f.text_field :currency, class: "form-control", value: account.read_attribute(:currency).presence || 'IDR',
-                placeholder: "IDR" %>
-            <div class="text-muted fs-7 mt-1">Defaults to IDR.</div>
-          </div>
         </div>
-        <!--end::Initial Balance + Currency-->
 
-        <!--begin::Notes-->
-        <div class="mb-10 fv-row">
-          <%= f.label :notes, "Notes", class: "form-label" %>
-          <%= f.text_area :notes, class: "form-control mb-2", rows: 3,
-              placeholder: "Optional notes about this account..." %>
-          <div class="text-muted fs-7">Describe the purpose or any details about this account.</div>
+        <!-- Material Icon Selector -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Account Icon</label>
+          <%= f.select :icon, 
+              [
+                ["🏛️ Bank / Vault", "account_balance"],
+                ["💳 Credit / Debit Card", "credit_card"],
+                ["📱 E-Wallet / Mobile", "phone_android"],
+                ["💵 Cash Wallet", "wallet"],
+                ["💰 Piggy Savings", "savings"],
+                ["📈 Investment Broker", "trending_up"],
+                ["🪙 Digital Currency", "currency_bitcoin"],
+                ["🏢 Company / Business", "store"]
+              ], 
+              { selected: account.icon.presence || "account_balance" }, 
+              class: "form-select", 
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Choose Icon",
+                account_form_target: "iconSelect",
+                action: "change->account-form#updateLivePreview"
+              },
+              style: "height: 42px;" %>
         </div>
-        <!--end::Notes-->
 
-        <!--begin::Color + Icon (cosmetic)-->
-        <div class="row g-9 mb-5">
-          <div class="col-md-6 fv-row">
-            <%= f.label :color, "Color (hex)", class: "form-label" %>
-            <div class="input-group">
-              <%= f.color_field :color, class: "form-control form-control-color", style: "max-width: 50px;" %>
-              <%= f.text_field :color, class: "form-control", placeholder: "#3498db" %>
-            </div>
+        <!-- Description / Notes -->
+        <div data-controller="quill" data-quill-placeholder-value="Account number, branch info, or special usage notes...">
+          <label class="form-label ft-label-uppercase mb-2">Account Notes & Details</label>
+          <div class="ft-quill-wrap">
+            <div data-quill-target="editor" class="ft-quill-editor"></div>
           </div>
-          <div class="col-md-6 fv-row">
-            <%= f.label :icon, "Icon identifier", class: "form-label" %>
-            <%= f.text_field :icon, class: "form-control", placeholder: "e.g. bank" %>
-            <div class="text-muted fs-7 mt-1">Metronic icon name (optional).</div>
-          </div>
+          <%= f.hidden_field :description, data: { quill_target: "input" }, id: "account_description" %>
         </div>
-        <!--end::Color + Icon-->
-
       </div>
     </div>
-    <!--end::General options-->
-
-    <div class="d-flex justify-content-end gap-3">
-      <%= link_to 'Cancel', user_finance_accounts_path, class: 'btn btn-light' %>
-      <%= f.submit account.persisted? ? 'Save Changes' : 'Create Account',
-          class: 'btn btn-primary', data: { disable_with: 'Saving...' } %>
-    </div>
-
   </div>
-  <!--end::Main column-->
+
+  <!-- Form Action Bar -->
+  <div class="ft-card p-3 d-flex justify-content-end align-items-center gap-3">
+    <%= link_to "Cancel", user_finance_accounts_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2" %>
+    <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 shadow-sm border-0" do %>
+      <span class="material-symbols-outlined fs-5">save</span>
+      <span><%= account.persisted? ? "Update Account" : "Save Account" %></span>
+    <% end %>
+  </div>
 <% end %>

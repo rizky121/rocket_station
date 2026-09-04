@@ -1,337 +1,609 @@
-<%= render partial: 'user/finance/shared/navbar' %>
+<%# FinTrack 360 Dashboard Overview %>
 
-<%# Period navigation helpers %>
-<% prev_month = @selected_month - 1.month %>
-<% next_month = @selected_month + 1.month %>
-<% is_current_month = @selected_month == Date.current.beginning_of_month %>
-
-<!--begin::Period Navigator-->
-<div class="d-flex align-items-center justify-content-between mb-6">
-  <div class="d-flex align-items-center gap-3">
-    <%= link_to user_finance_dashboards_path(month: prev_month.strftime('%Y-%m')),
-        class: 'btn btn-sm btn-icon btn-light btn-active-light-primary' do %>
-      <i class="ki-outline ki-arrow-left fs-4"></i>
+<!-- Period Stepper & Header Actions (Dashboard Customizer Controlled) -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-5 gap-3" data-controller="dashboard-customizer">
+  <div class="d-flex align-items-center gap-3 bg-surface rounded px-4 py-2 border shadow-sm" style="background-color: var(--ft-surface); border-color: var(--ft-border) !important;">
+    <%= link_to user_finance_dashboards_path(month: @prev_month.strftime('%Y-%m')), class: "text-decoration-none d-flex align-items-center", style: "color: var(--ft-text-secondary);" do %>
+      <span class="material-symbols-outlined">chevron_left</span>
     <% end %>
-    <span class="fw-bold fs-5 text-gray-800 min-w-100px text-center">
+    <span class="font-heading fw-bold fs-4" style="color: var(--ft-text-primary); min-width: 140px; text-align: center;">
       <%= @selected_month.strftime('%B %Y') %>
     </span>
-    <%= link_to user_finance_dashboards_path(month: next_month.strftime('%Y-%m')),
-        class: "btn btn-sm btn-icon btn-light btn-active-light-primary #{is_current_month ? 'disabled' : ''}" do %>
-      <i class="ki-outline ki-arrow-right fs-4"></i>
+    <% if @is_current_month %>
+      <span class="d-flex align-items-center opacity-25 cursor-not-allowed" style="color: var(--ft-text-secondary); pointer-events: none;" title="Future months are not available">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </span>
+    <% else %>
+      <%= link_to user_finance_dashboards_path(month: @next_month.strftime('%Y-%m')), class: "text-decoration-none d-flex align-items-center", style: "color: var(--ft-text-secondary);" do %>
+        <span class="material-symbols-outlined">chevron_right</span>
+      <% end %>
     <% end %>
   </div>
-  <div class="text-muted fs-7">
-    Personal finance summary for <%= @selected_month.strftime('%B %Y') %>
+
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <span class="fs-7 me-2" style="color: var(--ft-text-secondary);">
+      <%= @selected_month.strftime('1 %b %Y') %> – <%= @selected_month.end_of_month.strftime('%d %b %Y') %>
+    </span>
+
+    <!-- IKEA Dashboard Layout Customizer Dropdown -->
+    <div class="dropdown" data-controller="dropdown">
+      <button class="ft-pill ft-pill-neutral py-2 px-3 border-0 d-inline-flex align-items-center gap-1.5 fs-8" type="button" data-action="click->dropdown#toggle" aria-expanded="false">
+        <span class="material-symbols-outlined fs-6">tune</span>
+        <span>Customize</span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg ft-card" data-dropdown-target="menu" style="min-width: 260px; background-color: var(--ft-surface); border: 1px solid var(--ft-border);">
+        <div class="fs-8 text-uppercase fw-bold text-muted mb-2">Visible Widgets</div>
+        <div class="d-flex flex-column gap-2 fs-8">
+          <label class="form-check d-flex align-items-center gap-2 m-0 cursor-pointer">
+            <input type="checkbox" class="form-check-input mt-0" checked data-dashboard-customizer-target="toggleCheckbox" data-card-id="card-income" data-action="change->dashboard-customizer#toggle">
+            <span>Income Breakdown</span>
+          </label>
+          <label class="form-check d-flex align-items-center gap-2 m-0 cursor-pointer">
+            <input type="checkbox" class="form-check-input mt-0" checked data-dashboard-customizer-target="toggleCheckbox" data-card-id="card-expense" data-action="change->dashboard-customizer#toggle">
+            <span>Expense Breakdown</span>
+          </label>
+          <label class="form-check d-flex align-items-center gap-2 m-0 cursor-pointer">
+            <input type="checkbox" class="form-check-input mt-0" checked data-dashboard-customizer-target="toggleCheckbox" data-card-id="card-investments" data-action="change->dashboard-customizer#toggle">
+            <span>Asset Holdings</span>
+          </label>
+          <label class="form-check d-flex align-items-center gap-2 m-0 cursor-pointer">
+            <input type="checkbox" class="form-check-input mt-0" checked data-dashboard-customizer-target="toggleCheckbox" data-card-id="card-loans" data-action="change->dashboard-customizer#toggle">
+            <span>Loan Agreements & Debts</span>
+          </label>
+          <label class="form-check d-flex align-items-center gap-2 m-0 cursor-pointer">
+            <input type="checkbox" class="form-check-input mt-0" checked data-dashboard-customizer-target="toggleCheckbox" data-card-id="card-planning" data-action="change->dashboard-customizer#toggle">
+            <span>Planning & Compliance</span>
+          </label>
+          <label class="form-check d-flex align-items-center gap-2 m-0 cursor-pointer">
+            <input type="checkbox" class="form-check-input mt-0" checked data-dashboard-customizer-target="toggleCheckbox" data-card-id="card-simulator" data-action="change->dashboard-customizer#toggle">
+            <span>Health Pulse Simulator</span>
+          </label>
+          <label class="form-check d-flex align-items-center gap-2 m-0 cursor-pointer">
+            <input type="checkbox" class="form-check-input mt-0" checked data-dashboard-customizer-target="toggleCheckbox" data-card-id="card-accounts" data-action="change->dashboard-customizer#toggle">
+            <span>Accounts & Balances</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <%= link_to user_finance_reports_path(month: @selected_month.strftime('%Y-%m')), class: "ft-pill ft-pill-primary text-decoration-none py-2 px-3" do %>
+      <span class="material-symbols-outlined fs-6">download</span>
+      <span>Monthly Summary</span>
+    <% end %>
   </div>
 </div>
-<!--end::Period Navigator-->
 
-<!--begin::Summary Cards Row-->
-<div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-  <!--begin::Income Card-->
-  <div class="col-md-4">
-    <div class="card card-flush h-md-100 border-0 shadow-sm">
-      <div class="card-header pt-5">
-        <div class="card-title d-flex flex-column">
-          <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="symbol symbol-30px">
-              <span class="symbol-label bg-light-success rounded">
-                <i class="ki-outline ki-arrow-up fs-4 text-success"></i>
-              </span>
-            </span>
-            <span class="text-gray-500 fw-semibold fs-7">Total Income</span>
-          </div>
-          <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">
-            <%= humanized_money_with_symbol @total_income %>
+<!-- Endowed Progress "Financial Mastery Setup" Banner -->
+<% if @mastery_progress < 100 %>
+  <div class="ft-card mb-5" data-controller="endowed-progress" data-endowed-progress-progress-value="<%= @mastery_progress %>" style="border-left: 4px solid var(--ft-growth); background: linear-gradient(90deg, var(--ft-surface) 0%, var(--ft-surface-low) 100%);">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+      <div class="flex-grow-1">
+        <div class="d-flex align-items-center gap-2">
+          <span class="material-symbols-outlined fs-5" style="color: var(--ft-growth);">military_tech</span>
+          <h3 class="fs-6 fw-bold m-0" style="color: var(--ft-text-primary);">
+            Financial Mastery Setup: <span class="tabular-nums" style="color: var(--ft-growth);"><%= @mastery_progress %>% Complete</span>
+          </h3>
+        </div>
+        <p class="fs-8 text-muted m-0 mt-1">
+          You've been endowed with an initial 40% setup jumpstart. Complete the remaining steps to unlock full autonomous analytics:
+        </p>
+        
+        <!-- Checklist Steps -->
+        <div class="d-flex flex-wrap gap-2 mt-2.5">
+          <span class="ft-pill ft-pill-growth fs-9 py-0.5 px-2.5">✓ Profile Initialized</span>
+          <span class="ft-pill ft-pill-growth fs-9 py-0.5 px-2.5">✓ IDR Currency</span>
+          <span class="ft-pill <%= @accounts.present? && @accounts.any? ? 'ft-pill-growth' : 'ft-pill-neutral' %> fs-9 py-0.5 px-2.5">
+            <%= @accounts.present? && @accounts.any? ? '✓ 1st Account Linked' : '○ Link 1st Account' %>
+          </span>
+          <span class="ft-pill <%= @planning_compliance.present? && @planning_compliance.any? ? 'ft-pill-growth' : 'ft-pill-neutral' %> fs-9 py-0.5 px-2.5">
+            <%= @planning_compliance.present? && @planning_compliance.any? ? '✓ 1st Budget Envelopes' : '○ Set 1st Budget' %>
+          </span>
+          <span class="ft-pill <%= @total_income.cents.positive? || @total_expense.cents.positive? ? 'ft-pill-growth' : 'ft-pill-neutral' %> fs-9 py-0.5 px-2.5">
+            <%= @total_income.cents.positive? || @total_expense.cents.positive? ? '✓ 1st Ledger Entry' : '○ Log 1st Record' %>
           </span>
         </div>
-      </div>
-      <div class="card-body d-flex align-items-end pt-0">
-        <div class="d-flex align-items-center flex-column w-100">
-          <div class="d-flex justify-content-between w-100 mb-2">
-            <span class="fw-semibold fs-7 text-gray-500">Savings rate</span>
-            <span class="fw-bold fs-7 text-success"><%= @net_ratio %>%</span>
-          </div>
-          <div class="h-8px w-100 bg-light-success rounded">
-            <div class="bg-success rounded h-8px" role="progressbar"
-                 style="width: <%= @net_ratio %>%;"
-                 aria-valuenow="<%= @net_ratio %>" aria-valuemin="0" aria-valuemax="100"></div>
-          </div>
+
+        <div class="w-100 rounded-pill overflow-hidden mt-3" style="height: 6px; background-color: var(--ft-surface-highest); max-width: 450px;">
+          <div class="rounded-pill" data-endowed-progress-target="bar" style="height: 6px; width: 0%; background-color: var(--ft-growth); transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);"></div>
         </div>
       </div>
+      
+      <button class="ft-icon-btn border-0 bg-transparent text-muted align-self-start align-self-lg-center" data-action="click->endowed-progress#dismiss" title="Dismiss Checklist">
+        <span class="material-symbols-outlined fs-5">close</span>
+      </button>
     </div>
   </div>
-  <!--end::Income Card-->
+<% end %>
 
-  <!--begin::Expense Card-->
-  <div class="col-md-4">
-    <div class="card card-flush h-md-100 border-0 shadow-sm">
-      <div class="card-header pt-5">
-        <div class="card-title d-flex flex-column">
-          <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="symbol symbol-30px">
-              <span class="symbol-label bg-light-danger rounded">
-                <i class="ki-outline ki-arrow-down fs-4 text-danger"></i>
-              </span>
-            </span>
-            <span class="text-gray-500 fw-semibold fs-7">Total Expense</span>
+<!-- Top Summary Metrics 3-Card Grid (Clickable) -->
+<div class="row g-4 mb-6">
+  <!-- Total Income Card -->
+  <div class="col-12 col-md-4">
+    <%= link_to user_finance_records_path(date_range: @month_date_range, record_type: 'income'), class: "text-decoration-none text-reset d-block h-100", title: "View all income records for this month" do %>
+      <div class="ft-card h-100 position-relative overflow-hidden shadow-sm hover-shadow transition-all cursor-pointer">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="p-2 rounded-circle d-flex align-items-center justify-content-center" style="background-color: var(--ft-growth-light);">
+              <span class="material-symbols-outlined" style="color: var(--ft-growth);">arrow_downward</span>
+            </div>
+            <h3 class="fs-6 fw-semibold m-0" style="color: var(--ft-text-secondary);">Total Income</h3>
           </div>
-          <span class="fs-2hx fw-bold text-gray-900 me-2 lh-1 ls-n2">
-            <%= humanized_money_with_symbol @total_expense %>
+          <span class="ft-pill ft-pill-growth d-inline-flex align-items-center gap-1">
+            <span>Inflow</span>
+            <span class="material-symbols-outlined fs-7">arrow_forward</span>
           </span>
         </div>
-      </div>
-      <div class="card-body d-flex align-items-end pt-0">
-        <div class="d-flex align-items-center flex-column w-100">
-          <div class="d-flex justify-content-between w-100 mb-2">
-            <span class="fw-semibold fs-7 text-gray-500">Spent of income</span>
-            <span class="fw-bold fs-7 <%= @expense_ratio > 80 ? 'text-danger' : 'text-warning' %>">
-              <%= @expense_ratio %>%
-            </span>
+
+        <div class="font-heading fs-2 fw-bold tabular-nums mb-4" style="color: var(--ft-text-primary);">
+          <%= humanized_money_with_symbol @total_income %>
+        </div>
+
+        <div>
+          <div class="d-flex justify-content-between fs-7 tabular-nums mb-1" style="color: var(--ft-text-secondary);">
+            <span>Savings Rate</span>
+            <span class="fw-bold" style="color: var(--ft-growth);"><%= @net_ratio %>%</span>
           </div>
-          <div class="h-8px w-100 bg-light-danger rounded">
-            <div class="<%= @expense_ratio > 80 ? 'bg-danger' : 'bg-warning' %> rounded h-8px" role="progressbar"
-                 style="width: <%= @expense_ratio %>%;"
-                 aria-valuenow="<%= @expense_ratio %>" aria-valuemin="0" aria-valuemax="100"></div>
+          <div class="w-100 rounded-pill overflow-hidden" style="height: 6px; background-color: var(--ft-surface-high);">
+            <div class="rounded-pill" style="height: 6px; width: <%= @net_ratio %>%; background-color: var(--ft-growth);"></div>
           </div>
         </div>
       </div>
-    </div>
+    <% end %>
   </div>
-  <!--end::Expense Card-->
 
-  <!--begin::Net Card-->
-  <div class="col-md-4">
-    <div class="card card-flush h-md-100 border-0 shadow-sm">
-      <div class="card-header pt-5">
-        <div class="card-title d-flex flex-column">
-          <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="symbol symbol-30px">
-              <span class="symbol-label bg-light-primary rounded">
-                <i class="ki-outline ki-wallet fs-4 text-primary"></i>
-              </span>
-            </span>
-            <span class="text-gray-500 fw-semibold fs-7">Net Balance</span>
+  <!-- Total Expense Card -->
+  <div class="col-12 col-md-4">
+    <%= link_to user_finance_records_path(date_range: @month_date_range, record_type: 'expense'), class: "text-decoration-none text-reset d-block h-100", title: "View all expense records for this month" do %>
+      <div class="ft-card h-100 position-relative overflow-hidden shadow-sm hover-shadow transition-all cursor-pointer">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="p-2 rounded-circle d-flex align-items-center justify-content-center" style="background-color: var(--ft-risk-light);">
+              <span class="material-symbols-outlined" style="color: var(--ft-risk);">arrow_upward</span>
+            </div>
+            <h3 class="fs-6 fw-semibold m-0" style="color: var(--ft-text-secondary);">Total Expense</h3>
           </div>
-          <span class="fs-2hx fw-bold <%= @net_balance.negative? ? 'text-danger' : 'text-gray-900' %> me-2 lh-1 ls-n2">
-            <%= humanized_money_with_symbol @net_balance %>
+          <span class="ft-pill ft-pill-risk d-inline-flex align-items-center gap-1">
+            <span>Outflow</span>
+            <span class="material-symbols-outlined fs-7">arrow_forward</span>
           </span>
         </div>
-      </div>
-      <div class="card-body d-flex align-items-end pt-0">
-        <div class="d-flex align-items-center flex-column w-100">
-          <div class="d-flex justify-content-between w-100 mb-2">
-            <span class="fw-semibold fs-7 text-gray-500">Income retained</span>
-            <span class="fw-bold fs-7 <%= @net_balance.negative? ? 'text-danger' : 'text-primary' %>">
-              <%= [@net_ratio, 0].max %>%
-            </span>
+
+        <div class="font-heading fs-2 fw-bold tabular-nums mb-4" style="color: var(--ft-text-primary);">
+          <%= humanized_money_with_symbol @total_expense %>
+        </div>
+
+        <div>
+          <div class="d-flex justify-content-between fs-7 tabular-nums mb-1" style="color: var(--ft-text-secondary);">
+            <span>Spent of Income</span>
+            <span class="fw-bold <%= @expense_ratio > 80 ? 'text-danger' : '' %>" style="color: <%= @expense_ratio > 80 ? 'var(--ft-risk)' : 'var(--ft-warning)' %>;"><%= @expense_ratio %>%</span>
           </div>
-          <div class="h-8px w-100 bg-light-primary rounded">
-            <div class="bg-primary rounded h-8px" role="progressbar"
-                 style="width: <%= [@net_ratio, 0].max %>%;"
-                 aria-valuenow="<%= [@net_ratio, 0].max %>" aria-valuemin="0" aria-valuemax="100"></div>
+          <div class="w-100 rounded-pill overflow-hidden" style="height: 6px; background-color: var(--ft-surface-high);">
+            <div class="rounded-pill" style="height: 6px; width: <%= @expense_ratio %>%; background-color: <%= @expense_ratio > 80 ? 'var(--ft-risk)' : 'var(--ft-warning)' %>;"></div>
           </div>
         </div>
       </div>
-    </div>
+    <% end %>
   </div>
-  <!--end::Net Card-->
+
+  <!-- Net Cash Flow Card -->
+  <div class="col-12 col-md-4">
+    <%= link_to user_finance_records_path(date_range: @month_date_range), class: "text-decoration-none text-reset d-block h-100", title: "View all ledger records for this month" do %>
+      <div class="ft-card h-100 position-relative overflow-hidden shadow-sm hover-shadow transition-all cursor-pointer">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="p-2 rounded-circle d-flex align-items-center justify-content-center" style="background-color: var(--ft-primary-light);">
+              <span class="material-symbols-outlined" style="color: var(--ft-primary);">account_balance_wallet</span>
+            </div>
+            <h3 class="fs-6 fw-semibold m-0" style="color: var(--ft-text-secondary);">Net Cash Flow</h3>
+          </div>
+          <span class="ft-pill ft-pill-primary d-inline-flex align-items-center gap-1">
+            <span>Ledger</span>
+            <span class="material-symbols-outlined fs-7">arrow_forward</span>
+          </span>
+        </div>
+
+        <div class="font-heading fs-2 fw-bold tabular-nums mb-4" style="color: <%= @net_balance.negative? ? 'var(--ft-risk)' : 'var(--ft-primary)' %>;">
+          <%= @net_balance.positive? ? "+ #{humanized_money_with_symbol @net_balance}" : humanized_money_with_symbol(@net_balance) %>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 fs-7" style="color: <%= @net_balance.negative? ? 'var(--ft-risk)' : 'var(--ft-growth)' %>;">
+          <span class="material-symbols-outlined fs-6"><%= @net_balance.negative? ? 'warning' : 'check_circle' %></span>
+          <span><%= [@net_ratio, 0].max %>% of income retained</span>
+        </div>
+      </div>
+    <% end %>
+  </div>
 </div>
-<!--end::Summary Cards Row-->
 
-<!--begin::Main Content Row-->
-<div class="row g-5 g-xl-10 mb-5 mb-xl-10">
-
-  <!--begin::Left Column (Expense Breakdown + Planning)-->
-  <div class="col-xl-8">
-
-    <!--begin::Expense by Category Card-->
-    <div class="card card-flush h-md-50 mb-5 mb-xl-10 border-0 shadow-sm">
-      <div class="card-header pt-7">
-        <h3 class="card-title align-items-start flex-column">
-          <span class="card-label fw-bold text-gray-800">Expense by Category</span>
-          <span class="text-gray-500 mt-1 fw-semibold fs-6">
-            <%= @selected_month.strftime('%B %Y') %> breakdown
-          </span>
-        </h3>
-        <div class="card-toolbar">
-          <span class="badge badge-light-primary fw-semibold fs-7">
-            <%= humanized_money_with_symbol @total_expense %> total
-          </span>
+<!-- Main 2-Column Bento Layout -->
+<div class="row g-4" data-controller="dashboard-customizer">
+  <!-- Left Column (8 cols) -->
+  <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+    <!-- Income by Category Card -->
+    <div class="ft-card" data-dashboard-customizer-target="card" id="card-income">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="font-heading fs-5 fw-bold m-0" style="color: var(--ft-text-primary);">Income by Category</h2>
+          <p class="fs-8 m-0 text-muted">Click any category to view matching income entries.</p>
         </div>
+        <span class="ft-pill ft-pill-growth tabular-nums"><%= humanized_money_with_symbol @total_income %> Total</span>
       </div>
-      <div class="card-body pt-5">
-        <% if @expense_by_category.any? %>
-          <% @expense_by_category.each do |item| %>
-            <div class="d-flex flex-stack mb-5">
-              <div class="d-flex align-items-center me-3 flex-grow-1">
-                <div class="symbol symbol-40px me-3">
-                  <span class="symbol-label bg-light-warning">
-                    <i class="ki-outline ki-category fs-3 text-warning"></i>
-                  </span>
+
+      <% if @income_by_category.any? %>
+        <div class="d-flex flex-column gap-2">
+          <% income_category_colors = ['var(--ft-growth)', 'var(--ft-primary)', '#10B981', '#06B6D4', '#8B5CF6', 'var(--ft-text-muted)'] %>
+          <% @income_by_category.each_with_index do |item, idx| %>
+            <% color = income_category_colors[idx % income_category_colors.length] %>
+            <%= link_to user_finance_records_path(date_range: @month_date_range, category: "income:#{item[:key]}"), class: "text-decoration-none text-reset p-2.5 rounded-3 hover-surface-low transition-all d-block", style: "background-color: var(--ft-surface);" do %>
+              <div class="d-flex justify-content-between fs-7 tabular-nums mb-1.5">
+                <span class="d-flex align-items-center gap-2 fw-medium" style="color: var(--ft-text-primary);">
+                  <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: <%= color %>;"></span>
+                  <span><%= item[:label] %></span>
+                </span>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="fw-bold" style="color: var(--ft-growth);">+ <%= humanized_money_with_symbol item[:amount] %></span>
+                  <span style="color: var(--ft-text-secondary); min-width: 35px; text-align: right;"><%= item[:percent] %>%</span>
+                  <span class="material-symbols-outlined fs-7 text-muted">arrow_forward</span>
                 </div>
-                <div class="d-flex flex-column flex-grow-1">
-                  <span class="fs-6 fw-bold text-gray-800 mb-1"><%= item[:label] %></span>
-                  <div class="h-6px w-100 bg-light-warning rounded">
-                    <div class="bg-warning rounded h-6px" style="width: <%= item[:percent] %>%;"></div>
+              </div>
+              <div class="w-100 rounded-pill overflow-hidden" style="height: 6px; background-color: var(--ft-surface-high);">
+                <div class="rounded-pill" style="height: 6px; width: <%= item[:percent] %>%; background-color: <%= color %>;"></div>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-4">
+          <span class="material-symbols-outlined fs-1 text-muted mb-2">savings</span>
+          <p class="fs-7 text-muted m-0">No income records found for <%= @selected_month.strftime('%B %Y') %>.</p>
+          <%= link_to new_user_finance_record_path(record_type: 'income'), class: "ft-btn-add mt-3 d-inline-flex" do %>
+            <span class="material-symbols-outlined">add</span>
+            <span>Add Income</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Expense by Category Card -->
+    <div class="ft-card" data-dashboard-customizer-target="card" id="card-expense">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="font-heading fs-5 fw-bold m-0" style="color: var(--ft-text-primary);">Expense by Category</h2>
+          <p class="fs-8 m-0 text-muted">Click any category to view matching expense entries.</p>
+        </div>
+        <span class="ft-pill ft-pill-risk tabular-nums"><%= humanized_money_with_symbol @total_expense %> Total</span>
+      </div>
+
+      <% if @expense_by_category.any? %>
+        <div class="d-flex flex-column gap-2">
+          <% category_colors = ['var(--ft-risk)', 'var(--ft-warning)', 'var(--ft-primary)', '#8B5CF6', '#EC4899', 'var(--ft-text-muted)'] %>
+          <% @expense_by_category.each_with_index do |item, idx| %>
+            <% color = category_colors[idx % category_colors.length] %>
+            <%= link_to user_finance_records_path(date_range: @month_date_range, category: "expense:#{item[:key]}"), class: "text-decoration-none text-reset p-2.5 rounded-3 hover-surface-low transition-all d-block", style: "background-color: var(--ft-surface);" do %>
+              <div class="d-flex justify-content-between fs-7 tabular-nums mb-1.5">
+                <span class="d-flex align-items-center gap-2 fw-medium" style="color: var(--ft-text-primary);">
+                  <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: <%= color %>;"></span>
+                  <span><%= item[:label] %></span>
+                </span>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="fw-bold" style="color: var(--ft-risk);">- <%= humanized_money_with_symbol item[:amount] %></span>
+                  <span style="color: var(--ft-text-secondary); min-width: 35px; text-align: right;"><%= item[:percent] %>%</span>
+                  <span class="material-symbols-outlined fs-7 text-muted">arrow_forward</span>
+                </div>
+              </div>
+              <div class="w-100 rounded-pill overflow-hidden" style="height: 6px; background-color: var(--ft-surface-high);">
+                <div class="rounded-pill" style="height: 6px; width: <%= item[:percent] %>%; background-color: <%= color %>;"></div>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-4">
+          <span class="material-symbols-outlined fs-1 text-muted mb-2">receipt_long</span>
+          <p class="fs-7 text-muted m-0">No expense records found for <%= @selected_month.strftime('%B %Y') %>.</p>
+          <%= link_to new_user_finance_record_path(record_type: 'expense'), class: "ft-btn-add mt-3 d-inline-flex" do %>
+            <span class="material-symbols-outlined">add</span>
+            <span>Add Expense</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Asset Holdings & Allocations Card (Top 3 Holdings) -->
+    <div class="ft-card" data-dashboard-customizer-target="card" id="card-investments">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="font-heading fs-5 fw-bold m-0" style="color: var(--ft-text-primary);">Asset Holdings & Allocations</h2>
+          <p class="fs-8 m-0 text-muted">Active investment portfolios and capital growth assets.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="ft-pill ft-pill-primary tabular-nums"><%= humanized_money_with_symbol @total_investment_value %> Portfolio</span>
+          <%= link_to user_finance_investments_path, class: "ft-pill ft-pill-primary text-decoration-none d-inline-flex align-items-center gap-1" do %>
+            <span>View All</span>
+            <span class="material-symbols-outlined fs-6">arrow_forward</span>
+          <% end %>
+        </div>
+      </div>
+
+      <% if @investments.any? %>
+        <div class="d-flex flex-column gap-2">
+          <% @investments.each do |inv| %>
+            <% gl = inv.gain_loss %>
+            <% gl_pct = inv.gain_loss_percentage %>
+            <% is_profit = gl.cents >= 0 %>
+            <%= link_to user_finance_investment_path(inv), class: "text-decoration-none text-reset p-3 rounded-3 hover-surface-low transition-all d-block", style: "background-color: var(--ft-surface); border: 1px solid var(--ft-border-subtle);" do %>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="rounded-3 p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: var(--ft-primary-light); color: var(--ft-primary); width: 44px; height: 44px;">
+                    <span class="material-symbols-outlined fs-5">trending_up</span>
+                  </div>
+                  <div>
+                    <div class="fw-bold fs-7 mb-0.5" style="color: var(--ft-text-primary);"><%= inv.name %></div>
+                    <div class="fs-8 text-muted"><%= inv.investment_type.to_s.titleize %> • <%= inv.platform.presence || 'Direct' %></div>
+                  </div>
+                </div>
+
+                <div class="text-end">
+                  <div class="font-heading fs-6 fw-bold tabular-nums" style="color: var(--ft-text-primary);"><%= humanized_money_with_symbol inv.current_value %></div>
+                  <div class="fs-8 tabular-nums fw-bold <%= is_profit ? 'text-success' : 'text-danger' %>">
+                    <%= is_profit ? '+' : '' %><%= humanized_money_with_symbol gl %> (<%= is_profit ? '+' : '' %><%= gl_pct %>%)
                   </div>
                 </div>
               </div>
-              <div class="d-flex flex-column align-items-end ms-3">
-                <span class="text-gray-900 fw-bold fs-6"><%= humanized_money_with_symbol item[:amount] %></span>
-                <span class="text-gray-500 fw-semibold fs-7"><%= item[:percent] %>%</span>
-              </div>
-            </div>
-          <% end %>
-        <% else %>
-          <div class="text-center py-10">
-            <i class="ki-outline ki-chart-simple fs-3x text-gray-300 mb-3"></i>
-            <div class="text-gray-500 fs-6">No expense records for this period.</div>
-            <%= link_to new_user_finance_record_path, class: 'btn btn-sm btn-primary mt-3' do %>
-              <i class="ki-outline ki-plus fs-3"></i> Add Record
             <% end %>
-          </div>
-        <% end %>
-      </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-4">
+          <span class="material-symbols-outlined fs-2 text-muted mb-1">trending_up</span>
+          <p class="fs-8 text-muted m-0">No active investment holdings registered.</p>
+          <%= link_to new_user_finance_investment_path, class: "ft-pill ft-pill-primary text-decoration-none mt-2 d-inline-flex align-items-center gap-1" do %>
+            <span class="material-symbols-outlined fs-7">add</span>
+            <span>Add Investment</span>
+          <% end %>
+        </div>
+      <% end %>
     </div>
-    <!--end::Expense by Category Card-->
 
-    <!--begin::Planning Compliance Card-->
+    <!-- Loan Agreements & Debts Card (Top 3 Loans) -->
+    <div class="ft-card" data-dashboard-customizer-target="card" id="card-loans">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="font-heading fs-5 fw-bold m-0" style="color: var(--ft-text-primary);">Loan Agreements & Debts</h2>
+          <p class="fs-8 m-0 text-muted">Active liabilities, borrowings, and receivables.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="ft-pill ft-pill-risk tabular-nums"><%= humanized_money_with_symbol @total_loan_outstanding %> Outstanding</span>
+          <%= link_to user_finance_loans_path, class: "ft-pill ft-pill-primary text-decoration-none d-inline-flex align-items-center gap-1" do %>
+            <span>View All</span>
+            <span class="material-symbols-outlined fs-6">arrow_forward</span>
+          <% end %>
+        </div>
+      </div>
+
+      <% if @loans.any? %>
+        <div class="d-flex flex-column gap-2">
+          <% @loans.each do |loan| %>
+            <% is_payable = loan.received? %>
+            <%= link_to user_finance_loan_path(loan), class: "text-decoration-none text-reset p-3 rounded-3 hover-surface-low transition-all d-block", style: "background-color: var(--ft-surface); border: 1px solid var(--ft-border-subtle);" do %>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="rounded-3 p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: <%= is_payable ? 'var(--ft-risk-light)' : 'var(--ft-growth-light)' %>; color: <%= is_payable ? 'var(--ft-risk)' : 'var(--ft-growth)' %>; width: 44px; height: 44px;">
+                    <span class="material-symbols-outlined fs-5"><%= is_payable ? 'credit_card' : 'payments' %></span>
+                  </div>
+                  <div>
+                    <div class="fw-bold fs-7 mb-0.5" style="color: var(--ft-text-primary);"><%= loan.counterparty_name %></div>
+                    <div class="fs-8 text-muted">
+                      <span class="badge rounded-pill px-1.5 py-0.5 fs-9" style="background-color: <%= is_payable ? 'var(--ft-risk-light)' : 'var(--ft-growth-light)' %>; color: <%= is_payable ? 'var(--ft-risk)' : 'var(--ft-growth)' %>;">
+                        <%= is_payable ? 'Payable (Borrowed)' : 'Receivable (Lent)' %>
+                      </span>
+                      <% if loan.due_at.present? %>
+                        • Due <%= loan.due_at.strftime('%d %b %Y') %>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+
+                <%
+                  paid_cents = loan.total_paid&.cents.to_i
+                  princ_cents = loan.principal_amount&.cents.to_i
+                  loan_prog = princ_cents.positive? ? [(paid_cents * 100.0 / princ_cents).round(1), 100].min : 0
+                %>
+                <div class="text-end">
+                  <div class="font-heading fs-6 fw-bold tabular-nums" style="color: <%= is_payable ? 'var(--ft-risk)' : 'var(--ft-growth)' %>;">
+                    <%= humanized_money_with_symbol loan.outstanding %>
+                  </div>
+                  <div class="fs-8 tabular-nums fw-bold <%= is_payable ? 'text-danger' : 'text-success' %>">
+                    <%= humanized_money_with_symbol(loan.total_paid || Money.new(0, 'IDR')) %> (<%= loan_prog %>%)
+                  </div>
+                </div>
+              </div>
+
+              <div class="w-100 rounded-pill overflow-hidden mt-1.5" style="height: 4px; background-color: var(--ft-surface-high);">
+                <div class="rounded-pill" style="height: 4px; width: <%= [loan_prog, 100].min %>%; background-color: <%= is_payable ? 'var(--ft-risk)' : 'var(--ft-growth)' %>;"></div>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-4">
+          <span class="material-symbols-outlined fs-2 text-muted mb-1">payments</span>
+          <p class="fs-8 text-muted m-0">No active loans or debt contracts.</p>
+          <%= link_to new_user_finance_loan_path, class: "ft-pill ft-pill-primary text-decoration-none mt-2 d-inline-flex align-items-center gap-1" do %>
+            <span class="material-symbols-outlined fs-7">add</span>
+            <span>Add Loan</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Planning & Budget Compliance Card -->
     <% if @planning_compliance.any? %>
-    <div class="card card-flush border-0 shadow-sm">
-      <div class="card-header pt-7">
-        <h3 class="card-title align-items-start flex-column">
-          <span class="card-label fw-bold text-gray-800">Planning Compliance</span>
-          <span class="text-gray-500 mt-1 fw-semibold fs-6">Budget vs actual spend</span>
-        </h3>
-        <div class="card-toolbar">
-          <%= link_to user_finance_plannings_path, class: 'btn btn-sm btn-light-primary' do %>
-            View All
+      <div class="ft-card" data-dashboard-customizer-target="card" id="card-planning">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="font-heading fs-5 fw-bold m-0" style="color: var(--ft-text-primary);">Planning & Budget Compliance</h2>
+            <p class="fs-7 m-0" style="color: var(--ft-text-secondary);">Track budget limits for <%= @selected_month.strftime('%B %Y') %></p>
+          </div>
+          <%= link_to user_finance_plannings_path, class: "ft-pill ft-pill-primary text-decoration-none" do %>
+            <span>View All</span>
+            <span class="material-symbols-outlined fs-6">arrow_forward</span>
           <% end %>
         </div>
+
+        <div class="table-responsive">
+          <table class="table table-borderless align-middle m-0">
+            <tbody>
+              <% @planning_compliance.each do |plan| %>
+                <tr class="border-bottom" style="border-color: var(--ft-border) !important;">
+                  <td class="ps-0 py-3" style="width: 35%;">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="p-2 rounded" style="background-color: <%= plan[:over_budget] ? 'var(--ft-risk-light)' : 'var(--ft-growth-light)' %>;">
+                        <span class="material-symbols-outlined fs-5" style="color: <%= plan[:over_budget] ? 'var(--ft-risk)' : 'var(--ft-growth)' %>;">
+                          <%= plan[:over_budget] ? 'error' : 'task_alt' %>
+                        </span>
+                      </div>
+                      <span class="fw-semibold fs-6" style="color: var(--ft-text-primary);"><%= plan[:name] %></span>
+                    </div>
+                  </td>
+                  <td class="py-3" style="width: 45%;">
+                    <div class="d-flex flex-column gap-1">
+                      <div class="d-flex justify-content-between fs-7 tabular-nums">
+                        <span class="fw-bold" style="color: <%= plan[:over_budget] ? 'var(--ft-risk)' : 'var(--ft-text-primary)' %>;">
+                          <%= humanized_money_with_symbol plan[:actual] %>
+                        </span>
+                        <span style="color: var(--ft-text-secondary);">/ <%= humanized_money_with_symbol plan[:planned] %></span>
+                      </div>
+                      <div class="w-100 rounded-pill overflow-hidden" style="height: 6px; background-color: var(--ft-surface-high);">
+                        <div class="rounded-pill" style="height: 6px; width: <%= [plan[:progress], 100].min %>%; background-color: <%= plan[:over_budget] ? 'var(--ft-risk)' : (plan[:progress] > 80 ? 'var(--ft-warning)' : 'var(--ft-growth)') %>;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-end pe-0 py-3 tabular-nums" style="width: 20%;">
+                    <% if plan[:over_budget] %>
+                      <span class="ft-pill ft-pill-risk fs-8"><%= plan[:progress] %>% OVER</span>
+                    <% elsif plan[:progress] > 80 %>
+                      <span class="ft-pill ft-pill-warning fs-8"><%= plan[:progress] %>%</span>
+                    <% else %>
+                      <span class="ft-pill ft-pill-growth fs-8"><%= plan[:progress] %>%</span>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div class="card-body pt-5">
-        <% @planning_compliance.each do |plan| %>
-          <div class="d-flex flex-stack mb-7">
-            <div class="d-flex align-items-center me-3 flex-grow-1">
-              <div class="symbol symbol-40px me-3">
-                <span class="symbol-label <%= plan[:over_budget] ? 'bg-light-danger' : 'bg-light-success' %>">
-                  <i class="ki-outline ki-<%= plan[:over_budget] ? 'cross-circle' : 'check-circle' %> fs-3 text-<%= plan[:over_budget] ? 'danger' : 'success' %>"></i>
-                </span>
-              </div>
-              <div class="d-flex flex-column flex-grow-1">
-                <div class="d-flex justify-content-between mb-1">
-                  <span class="fs-6 fw-bold text-gray-800"><%= plan[:name] %></span>
-                  <span class="fs-7 fw-semibold text-gray-500"><%= plan[:progress] %>%</span>
-                </div>
-                <div class="h-6px w-100 bg-light-<%= plan[:over_budget] ? 'danger' : 'success' %> rounded">
-                  <div class="bg-<%= plan[:over_budget] ? 'danger' : 'success' %> rounded h-6px"
-                       style="width: <%= [plan[:progress], 100].min %>%;"></div>
-                </div>
-                <div class="d-flex justify-content-between mt-1">
-                  <span class="fs-8 text-gray-500">Actual: <%= humanized_money_with_symbol plan[:actual] %></span>
-                  <span class="fs-8 text-gray-500">Budget: <%= humanized_money_with_symbol plan[:planned] %></span>
-                </div>
-              </div>
-            </div>
-          </div>
-        <% end %>
-      </div>
-    </div>
-    <!--end::Planning Compliance Card-->
     <% end %>
-
   </div>
-  <!--end::Left Column-->
 
-  <!--begin::Right Column (Accounts + Quick Nav)-->
-  <div class="col-xl-4">
-
-    <!--begin::Accounts Card-->
-    <div class="card card-flush border-0 shadow-sm mb-5">
-      <div class="card-header pt-7">
-        <h3 class="card-title align-items-start flex-column">
-          <span class="card-label fw-bold text-gray-800">Accounts</span>
-          <span class="text-gray-500 mt-1 fw-semibold fs-6">Balances overview</span>
-        </h3>
-        <div class="card-toolbar">
-          <%= link_to user_finance_accounts_path, class: 'btn btn-sm btn-light-primary' do %>
-            Manage
-          <% end %>
-        </div>
+  <!-- Right Column (4 cols) -->
+  <div class="col-12 col-lg-4 d-flex flex-column gap-4">
+    <!-- Simulator Card -->
+    <% 
+      base_sim_val = (@net_balance&.cents.to_i / 100.0)
+    %>
+    <div class="ft-card" style="background-color: var(--ft-primary); color: var(--ft-primary-text); border: none;" 
+         data-controller="simulator" 
+         data-dashboard-customizer-target="card"
+         id="card-simulator"
+         data-simulator-base-amount-value="<%= base_sim_val %>" 
+         data-simulator-multiplier-value="1.05">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="font-heading fs-5 fw-bold m-0" style="color: white;">Health Pulse</h2>
+        <span class="material-symbols-outlined fs-5" style="color: rgba(255,255,255,0.7);">monitor_heart</span>
       </div>
-      <div class="card-body pt-5">
-        <% account_icons = { 'cash' => 'wallet', 'bank' => 'bank', 'credit_card' => 'credit-card',
-                              'e_wallet' => 'phone', 'investment' => 'chart-line-up', 'loan' => 'bill',
-                              'other' => 'category' } %>
-        <% if @accounts.any? %>
-          <% @accounts.each do |account| %>
-            <div class="d-flex flex-stack mb-5">
-              <div class="d-flex align-items-center me-2">
-                <div class="symbol symbol-40px me-3">
-                  <span class="symbol-label bg-light-primary">
-                    <i class="ki-outline ki-<%= account_icons[account.account_type] || 'wallet' %> fs-3 text-primary"></i>
-                  </span>
-                </div>
-                <div class="d-flex flex-column">
-                  <%= link_to account.name, user_finance_account_path(account),
-                      class: 'fs-6 text-gray-800 text-hover-primary fw-bold' %>
-                  <span class="text-gray-500 fw-semibold fs-7"><%= account.account_type.titleize %></span>
-                </div>
-              </div>
-              <div class="d-flex align-items-center">
-                <span class="text-gray-900 fw-bold fs-6"><%= humanized_money_with_symbol account.balance %></span>
-              </div>
-            </div>
-          <% end %>
-        <% else %>
-          <div class="text-center py-8">
-            <i class="ki-outline ki-bank fs-3x text-gray-300 mb-3"></i>
-            <div class="text-gray-500 fs-6 mb-3">No accounts yet.</div>
-            <%= link_to new_user_finance_account_path, class: 'btn btn-sm btn-primary' do %>
-              <i class="ki-outline ki-plus fs-3"></i> Add Account
-            <% end %>
-          </div>
+      <p class="fs-8 text-white-50 mb-3">What if you saved more this month?</p>
+      
+      <div class="d-flex justify-content-between align-items-center fs-8 text-white-50 mb-1">
+        <span>Extra Savings:</span>
+        <span class="fw-bold text-white" data-simulator-target="sliderDisplay">Rp 0</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <input type="range" class="form-range" min="0" max="5000000" step="50000" value="0" 
+               data-simulator-target="input" 
+               data-action="input->simulator#calculate">
+      </div>
+      
+      <div class="p-3 rounded mt-3" style="background-color: rgba(0,0,0,0.2);">
+        <div class="fs-8 text-white-50">Projected Balance (+5% yield)</div>
+        <div class="font-heading fs-3 fw-bold tabular-nums" data-simulator-target="result">Rp 0</div>
+      </div>
+    </div>
+
+    <!-- Accounts & Balances Card -->
+    <div class="ft-card" data-dashboard-customizer-target="card" id="card-accounts">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="font-heading fs-5 fw-bold m-0" style="color: var(--ft-text-primary);">Accounts & Balances</h2>
+        <%= link_to user_finance_accounts_path, class: "ft-pill ft-pill-primary text-decoration-none d-inline-flex align-items-center gap-1" do %>
+          <span>View All</span>
+          <span class="material-symbols-outlined fs-6">arrow_forward</span>
         <% end %>
       </div>
-    </div>
-    <!--end::Accounts Card-->
 
-    <!--begin::Quick Nav Card-->
-    <div class="card card-flush border-0 shadow-sm">
-      <div class="card-header pt-7">
-        <h3 class="card-title">
-          <span class="card-label fw-bold text-gray-800">Quick Navigation</span>
-        </h3>
-      </div>
-      <div class="card-body pt-5 pb-4">
-        <div class="d-flex flex-column gap-3">
-          <% [
-            { label: 'Records',     path: user_finance_records_path,      icon: 'abstract-26',   color: 'primary'  },
-            { label: 'Plannings',   path: user_finance_plannings_path,    icon: 'calendar-tick', color: 'success'  },
-            { label: 'Savings',     path: user_finance_savings_path,      icon: 'save-2',        color: 'warning'  },
-            { label: 'Insurance',   path: user_finance_insurances_path,   icon: 'shield-tick',   color: 'info'     },
-            { label: 'Investments', path: user_finance_investments_path,  icon: 'chart-line-up', color: 'primary'  },
-            { label: 'Loans',       path: user_finance_loans_path,        icon: 'bill',          color: 'danger'   },
-            { label: 'Taxes',       path: user_finance_taxes_path,        icon: 'document',      color: 'warning'  },
-            { label: 'Reports',     path: user_finance_reports_path,      icon: 'graph-3',       color: 'success'  },
-          ].each do |item| %>
-            <%= link_to item[:path], class: 'd-flex align-items-center text-gray-700 text-hover-primary py-2 px-3 rounded bg-hover-light-primary' do %>
-              <span class="symbol symbol-30px me-3">
-                <span class="symbol-label bg-light-<%= item[:color] %>">
-                  <i class="ki-outline ki-<%= item[:icon] %> fs-5 text-<%= item[:color] %>"></i>
-                </span>
-              </span>
-              <span class="fw-semibold fs-6"><%= item[:label] %></span>
-              <i class="ki-outline ki-arrow-right fs-5 ms-auto text-gray-400"></i>
+      <% if @accounts.any? %>
+        <div class="d-flex flex-column gap-2">
+          <% @accounts.each do |account| %>
+            <% acc_color = ft_account_color(account) %>
+            <% acc_icon = ft_account_icon(account) %>
+            <%= link_to user_finance_account_path(account), class: "d-flex justify-content-between align-items-center p-2.5 rounded-3 text-decoration-none transition-all hover-surface-low", style: "background-color: var(--ft-surface); border: 1px solid var(--ft-border-subtle); border-left: 3px solid #{acc_color};" do %>
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-2 p-1.5 d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: <%= acc_color %>15; color: <%= acc_color %>; width: 34px; height: 34px;">
+                  <span class="material-symbols-outlined fs-5"><%= acc_icon %></span>
+                </div>
+                <div>
+                  <div class="fs-7 fw-semibold" style="color: var(--ft-text-primary);"><%= account.name %></div>
+                  <div class="fs-8 text-muted"><%= account.account_type.titleize %></div>
+                </div>
+              </div>
+              <span class="fs-7 fw-bold tabular-nums" style="color: var(--ft-text-primary);"><%= humanized_money_with_symbol account.balance %></span>
             <% end %>
           <% end %>
         </div>
-      </div>
+      <% else %>
+        <div class="text-center py-4">
+          <p class="fs-7 text-muted mb-2">No accounts registered.</p>
+          <%= link_to new_user_finance_account_path, class: "ft-pill ft-pill-primary text-decoration-none" do %>
+            <span class="material-symbols-outlined fs-6">add</span>
+            <span>Add Account</span>
+          <% end %>
+        </div>
+      <% end %>
     </div>
-    <!--end::Quick Nav Card-->
 
+    <!-- Upcoming Due Dates Card -->
+    <div class="ft-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="font-heading fs-5 fw-bold m-0" style="color: var(--ft-text-primary);">Upcoming Due Dates</h2>
+        <span class="material-symbols-outlined fs-5" style="color: var(--ft-text-muted);">event</span>
+      </div>
+
+      <% if @upcoming_reminders.present? && @upcoming_reminders.any? %>
+        <div class="d-flex flex-column gap-2">
+          <% @upcoming_reminders.each do |reminder| %>
+            <% days_left = (reminder[:due_date] - Date.current).to_i %>
+            <div class="d-flex justify-content-between align-items-center p-3 rounded" style="background-color: var(--ft-surface-low); border: 1px solid var(--ft-border);">
+              <div class="d-flex align-items-center gap-3">
+                <div class="d-flex flex-column align-items-center justify-content-center rounded p-1" style="min-width: 44px; background-color: <%= days_left <= 3 ? 'var(--ft-risk-light)' : 'var(--ft-primary-light)' %>;">
+                  <span class="fw-bold fs-6 lh-1" style="color: <%= days_left <= 3 ? 'var(--ft-risk)' : 'var(--ft-primary)' %>;"><%= days_left %></span>
+                  <span class="fs-8 text-uppercase fw-bold" style="color: <%= days_left <= 3 ? 'var(--ft-risk)' : 'var(--ft-primary)' %>; font-size: 9px;">Days</span>
+                </div>
+                <div>
+                  <div class="fs-7 fw-semibold" style="color: var(--ft-text-primary);"><%= reminder[:title] %></div>
+                  <div class="fs-8 text-muted"><%= reminder[:subtitle] %> • Due <%= reminder[:due_date].strftime('%d %b') %></div>
+                </div>
+              </div>
+              <div class="fs-7 fw-bold tabular-nums" style="color: var(--ft-text-primary);"><%= humanized_money_with_symbol reminder[:amount] %></div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-4">
+          <span class="material-symbols-outlined fs-2 text-muted mb-1">done_all</span>
+          <p class="fs-7 text-muted m-0">No upcoming payment dues found.</p>
+        </div>
+      <% end %>
+    </div>
   </div>
-  <!--end::Right Column-->
 </div>
-<!--end::Main Content Row-->

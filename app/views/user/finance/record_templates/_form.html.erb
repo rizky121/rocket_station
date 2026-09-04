@@ -1,0 +1,185 @@
+<%= form_with(model: template, 
+              url: template.persisted? ? user_finance_record_template_path(template) : user_finance_record_templates_path,
+              class: "ft-form d-flex flex-column gap-4",
+              html: { id: "template_form", data: { controller: "record-template-form" } }) do |f| %>
+
+  <!-- Top Controls: Type Toggle -->
+  <div class="ft-card p-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div class="d-inline-flex p-1 rounded-pill ft-bg-surface-low ft-border">
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-expense' if template.expense? || template.record_type.blank? %>" 
+                data-record-template-form-target="btnExpense"
+                data-action="click->record-template-form#selectType" 
+                data-type="expense">
+          <span class="material-symbols-outlined fs-6">arrow_upward</span>
+          <span class="fw-bold">Expense</span>
+        </button>
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-income' if template.income? %>" 
+                data-record-template-form-target="btnIncome"
+                data-action="click->record-template-form#selectType" 
+                data-type="income">
+          <span class="material-symbols-outlined fs-6">arrow_downward</span>
+          <span class="fw-bold">Income</span>
+        </button>
+      </div>
+
+      <!-- Hidden Radio Inputs for Rails Form State -->
+      <div class="d-none">
+        <%= f.radio_button :record_type, 'expense', data: { record_template_form_target: "radioExpense" }, checked: (template.expense? || template.record_type.blank?) %>
+        <%= f.radio_button :record_type, 'income', data: { record_template_form_target: "radioIncome" }, checked: template.income? %>
+      </div>
+
+      <div class="fs-8 ft-text-secondary">
+        Configure a reusable transaction template with optional scheduled automation.
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Column Main Form Grid -->
+  <div class="row g-4">
+    <!-- Left Column: Template Values & Categories -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Template Name -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Template Name</label>
+          <%= f.text_field :name,
+              placeholder: "e.g., Monthly House Rent, Internet Bill, Office Salary",
+              class: "form-control fs-7",
+              style: "height: 42px;" %>
+          <% if template.errors[:name].any? %>
+            <div class="fs-8 text-danger mt-1"><%= template.errors[:name].join(', ') %></div>
+          <% end %>
+        </div>
+
+        <!-- Default Amount Input -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Default Amount (IDR)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-4 fs-3 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :amount,
+                value: template.amount&.cents&.positive? ? (template.amount.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-risk",
+                data: { controller: "currency-input", record_template_form_target: "amountInput" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+        </div>
+
+        <!-- Default Account (Standardized Select2) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Default Source Account</label>
+          <%= f.select :account_id,
+              @accounts.map { |a| [a.name, a.id] },
+              { include_blank: "Select Default Account (Optional)" },
+              class: "form-select",
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Select Default Account (Optional)",
+                select2_allow_clear_value: true
+              } %>
+        </div>
+
+        <!-- Expense Category (Standardized Select2) -->
+        <div data-record-template-form-target="expenseGroup">
+          <label class="form-label ft-label-uppercase mb-2">Expense Category</label>
+          <%= f.select :expense_category,
+              ft_options_for_enum(Finance::RecordTemplate.expense_categories.keys),
+              { include_blank: "Select Expense Category" },
+              class: "form-select",
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Select Expense Category"
+              } %>
+        </div>
+
+        <!-- Income Category (Standardized Select2) -->
+        <div data-record-template-form-target="incomeGroup" style="display: none;">
+          <label class="form-label ft-label-uppercase mb-2">Income Category</label>
+          <%= f.select :income_category,
+              ft_options_for_enum(Finance::RecordTemplate.income_categories.keys),
+              { include_blank: "Select Income Category" },
+              class: "form-select",
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Select Income Category"
+              } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Recurrence Scheduler & Description -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Automation Switch Section -->
+        <div class="p-3 rounded-3 ft-bg-surface-low ft-border">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="fw-bold fs-7 ft-text-primary">Automated Recurring Creation</div>
+              <div class="fs-8 ft-text-secondary">Automatically instantiate transactions on schedule</div>
+            </div>
+            <div class="form-check form-switch fs-4">
+              <%= f.check_box :recurring, 
+                  class: "form-check-input cursor-pointer", 
+                  data: { record_template_form_target: "recurringSwitch", action: "change->record-template-form#toggleRecurring" } %>
+            </div>
+          </div>
+
+          <!-- Recurring Options (Visible when toggled on) -->
+          <div data-record-template-form-target="recurringSettings" class="d-flex flex-column gap-3 pt-2 ft-border-top" style="display: <%= template.recurring? ? 'flex' : 'none' %>;">
+            <div>
+              <label class="form-label ft-label-uppercase mb-1">Frequency</label>
+              <%= f.select :recurrence_type,
+                  ft_options_for_enum(Finance::RecordTemplate.recurrence_types.keys),
+                  { include_blank: "Select Frequency" },
+                  class: "form-select",
+                  data: {
+                    controller: "select2",
+                    control: "select2",
+                    select2_placeholder_value: "Select Frequency"
+                  } %>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label ft-label-uppercase mb-1">Recurrence Day</label>
+                <%= f.number_field :recurrence_day,
+                    placeholder: "e.g., 25 (Day of month)",
+                    min: 1, max: 31,
+                    class: "form-control fs-7",
+                    style: "height: 42px;" %>
+              </div>
+              <div class="col-6">
+                <label class="form-label ft-label-uppercase mb-1">Recurrence Time</label>
+                <%= f.time_field :recurrence_time,
+                    class: "form-control fs-7",
+                    style: "height: 42px;" %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description / Note -->
+        <div data-controller="quill" data-quill-placeholder-value="Default notes or memo to attach...">
+          <label class="form-label ft-label-uppercase mb-2">Template Memo & Description</label>
+          <div class="ft-quill-wrap">
+            <div data-quill-target="editor" class="ft-quill-editor"></div>
+          </div>
+          <%= f.hidden_field :description, data: { quill_target: "input" }, id: "template_description" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="ft-card p-3 d-flex justify-content-end align-items-center gap-3">
+    <%= link_to 'Cancel', user_finance_record_templates_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2" %>
+    <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 shadow-sm border-0" do %>
+      <span class="material-symbols-outlined fs-5">save</span>
+      <span><%= template.persisted? ? 'Update Template' : 'Save Template' %></span>
+    <% end %>
+  </div>
+<% end %>
