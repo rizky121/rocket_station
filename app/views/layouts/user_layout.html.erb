@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= seo_meta_tag_title %></title>
     <meta charset="utf-8" />
@@ -8,39 +8,44 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <!-- Fonts, Material Symbols & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
-    <%#= render partial: 'shared/global/components/style_config_css' %>
     <%= yield(:extra_css) %>
   </head>
 
-  <body id="kt_app_body"
-        data-kt-app-header-fixed-mobile="true"
-        data-kt-app-sidebar-enabled="true"
-        data-kt-app-sidebar-fixed="false"
-        class="app-default">
-    <%#= render partial: 'shared/users/layouts/components/header' %>
-    <%#= render partial: 'shared/users/layouts/components/aside_left' %>
-    <%= render partial: 'shared/users/layouts/components/main_content' %>
-    <%#= render partial: 'shared/users/layouts/components/aside_right' %>
+  <body id="kt_app_body" class="fintrack-body app-default <%= 'ft-amounts-masked' if defined?(finance_amounts_masked?) && finance_amounts_masked? %>" data-finance-masked="<%= defined?(finance_amounts_masked?) ? finance_amounts_masked? : false %>">
+    <!-- Standardized Fixed Left Sidebar -->
+    <%= render partial: 'user/finance/shared/sidebar' %>
 
-    <!--begin::Drawers-->
-    <%#= render partial: 'shared/users/layouts/components/widget/notifications' %>
-    <!--end::Drawers-->
+    <!-- Standardized Sticky Blurred Top Navbar -->
+    <%= render partial: 'user/finance/shared/header' %>
 
-    <!--begin::Scrolltop-->
-    <%#= render partial: "shared/global/components/scroll_top" %>
-    <!--end::Scrolltop-->
+    <!-- Main Content Canvas -->
+    <main class="ft-main-canvas" id="ft_main_canvas">
+      <%= load_flash_notice %>
+      <%= load_flash_alert %>
+      <%= yield %>
+      <!-- Mobile Bottom Nav Spacer: physical block that pushes content above the floating dock -->
+      <div class="ft-bottom-nav-spacer d-block d-lg-none" aria-hidden="true"></div>
+    </main>
 
-    <!--begin::Modals-->
+    <!-- Mobile Bottom Navigation Bar (d-lg-none) -->
+    <%= render partial: 'user/finance/shared/bottom_nav' %>
+
+    <!-- Modals Container -->
     <div id="modals">
       <%= yield(:modals) %>
     </div>
-    <!--end::Modals-->
 
-    <!--begin::Javascript-->
+    <!-- Javascript & Theme Mode Handler -->
     <%= yield(:extra_javascript) %>
     <%= render partial: "shared/global/components/theme_mode_js" %>
-    <!--end::Javascript-->
   </body>
 </html>

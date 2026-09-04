@@ -9,7 +9,7 @@ module SeoMetaTagsHelper
       image: main_image_meta_tags, image_src: seo_meta_tag_image,
       keywords: seo_card_meta_tag_category,
       og: og_card_meta_tags,
-      twitter: twitter_card_meta_tags,
+      twitter: twitter_card_meta_tags
     }
   end
 
@@ -18,7 +18,7 @@ module SeoMetaTagsHelper
       title: seo_meta_tag_title, description: seo_meta_tag_description,
       keywords: seo_meta_tag_category,
       og: og_meta_tags,
-      twitter: twitter_meta_tags,
+      twitter: twitter_meta_tags
     }
   end
 

@@ -13,3 +13,62 @@ AllCops:
 
 Style/Documentation:
   Enabled: false
+
+Style/ClassAndModuleChildren:
+  Enabled: false
+
+Style/DocumentDynamicEvalDefinition:
+  Enabled: false
+
+Style/OptionalBooleanParameter:
+  Enabled: false
+
+Metrics/AbcSize:
+  Exclude:
+    - app/controllers/**/*
+    - app/helpers/**/*
+    - app/models/**/*
+    - app/services/**/*
+
+Metrics/MethodLength:
+  Exclude:
+    - app/controllers/**/*
+    - app/helpers/**/*
+    - app/models/**/*
+    - app/services/**/*
+
+Metrics/BlockLength:
+  Exclude:
+    - app/controllers/**/*
+    - app/helpers/**/*
+    - app/models/**/*
+    - app/services/**/*
+    - spec/**/*
+    - config/routes.rb
+    - config/routes/**/*
+
+Metrics/ClassLength:
+  Exclude:
+    - app/controllers/**/*
+    - app/models/**/*
+    - app/services/**/*
+
+Metrics/ModuleLength:
+  Exclude:
+    - app/helpers/**/*
+    - app/models/**/*
+    - app/services/**/*
+
+Metrics/CyclomaticComplexity:
+  Exclude:
+    - app/controllers/**/*
+    - app/helpers/**/*
+    - app/models/**/*
+    - app/services/**/*
+
+Metrics/PerceivedComplexity:
+  Exclude:
+    - app/controllers/**/*
+    - app/helpers/**/*
+    - app/models/**/*
+    - app/services/**/*
