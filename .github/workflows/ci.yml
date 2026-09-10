@@ -74,6 +74,9 @@ jobs:
         with:
           bundler-cache: true
 
+      - name: Set up Database Configuration
+        run: cp config/database.yml.ci config/database.yml
+
       - name: Set up Database Schema
         run: |
           bundle exec rails db:schema:load
