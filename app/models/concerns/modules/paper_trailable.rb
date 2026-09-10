@@ -3,6 +3,7 @@
 module Modules
   module PaperTrailable
     extend ActiveSupport::Concern
+
     included do
       attr_accessor :not_track_version
 

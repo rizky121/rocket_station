@@ -4,7 +4,7 @@ module ApplicationHelper
   def strip_quill_html(text)
     return '' if text.blank?
 
-    ActionController::Base.helpers.strip_tags(text.to_s).gsub(/&nbsp;/, ' ').strip
+    ActionController::Base.helpers.strip_tags(text.to_s).gsub('&nbsp;', ' ').strip
   end
 
   def load_flash_alert
@@ -152,7 +152,7 @@ module ApplicationHelper
     index_count2 = if objects.last_page?
                      objects.total_count
                    else
-                     table_row_index(objects, (objects.current_per_page - 1))
+                     table_row_index(objects, objects.current_per_page - 1)
                    end
 
     "<div class='mb-sm-5 text-center'>Showing #{index_count1} - #{index_count2} of #{total_count} entries</div>"
@@ -202,12 +202,13 @@ module ApplicationHelper
 
   def active_section?(section_name, current_section, is_default = false, section_class = 'active')
     section_class ||= 'active'
-    return section_class if section_name.eql?(current_section) || is_default
+    section_class if section_name.eql?(current_section) || is_default
   end
 
   def submit_label(obj = nil)
     return 'Save Changes' unless obj.try(:new_record?)
-    return 'Submit' unless obj.blank?
+
+    'Submit' unless obj.blank?
   end
 
   def ticked_badge(is_ticked)
@@ -272,7 +273,7 @@ module ApplicationHelper
   end
 
   def ransack_params
-    param = (params[:q] || {})
+    param = params[:q] || {}
     return {} if param.blank?
 
     param.delete_if { |_key, value| value.blank? }

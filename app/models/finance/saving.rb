@@ -3,6 +3,7 @@
 module Finance
   class Saving < ApplicationRecord
     include AASM
+
     acts_as_paranoid
     has_paper_trail
 
@@ -44,7 +45,7 @@ module Finance
     def progress_percentage
       return 0 if target_amount.blank? || target_amount.cents.to_i.zero?
 
-      ((current_amount&.cents.to_f || 0) / target_amount.cents * 100).round(1)
+      (current_amount&.cents.to_f / target_amount.cents * 100).round(1)
     end
 
     def remaining_amount

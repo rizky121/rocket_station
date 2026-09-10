@@ -3,6 +3,7 @@
 module Modules
   module ChartDataBuilder
     extend ActiveSupport::Concern
+
     included do
       class << self
         def statistic_summary_data(month_number = 6)

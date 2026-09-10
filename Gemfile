@@ -12,6 +12,9 @@ gem 'solid_queue'
 gem 'solid_cache'
 gem 'solid_cable'
 
+# Maintain Sprockets compatibility with JSON parser
+gem 'json', '< 3.0'
+
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem 'sprockets-rails'
 
@@ -83,7 +86,7 @@ gem 'countries'
 gem 'caxlsx'
 gem 'caxlsx_rails'
 gem 'csv'
-gem 'roo', '~> 2.8.0'
+gem 'roo'
 # Hierarchical
 gem 'closure_tree'
 # Authentication
@@ -132,7 +135,7 @@ group :development, :test do
   gem 'binding_of_caller'
   gem 'pry-byebug'
   # Code review & Security analysis
-  gem 'rubocop', '~> 1.36.0', require: false
+  gem 'rubocop', require: false
   gem 'brakeman', require: false
 end
 
@@ -173,7 +176,7 @@ group :test do
   gem 'capybara'
   gem 'selenium-webdriver'
   gem 'webdrivers'
-  gem 'rspec-rails', '~> 6.1.0'
+  gem 'rspec-rails'
   gem 'shoulda-matchers'
   gem 'simplecov', require: false
 end

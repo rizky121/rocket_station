@@ -7,6 +7,7 @@ class User < ApplicationRecord
   include Modules::Cryptor
   include Modules::KeyPerformanceIndicator
   include Modules::PaperTrailable
+
   # include Modules::PublicActivitiable
 
   # Include default devise modules. Others available are:

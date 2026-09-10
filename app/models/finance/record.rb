@@ -3,6 +3,7 @@
 module Finance
   class Record < ApplicationRecord
     include AttachmentUploader::Attachment(:attachments)
+
     acts_as_paranoid
     has_paper_trail
 

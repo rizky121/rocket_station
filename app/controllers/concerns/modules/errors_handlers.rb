@@ -28,7 +28,7 @@ module Modules
             render file: "#{Rails.root}/public/422.html", layout: false, status: 422,
                    alert: exception.message
           end
-          format.any  { render json: { message: exception.message }, status: 422 }
+          format.any { render json: { message: exception.message }, status: 422 }
         end
       end
 
@@ -69,7 +69,7 @@ module Modules
             render file: "#{Rails.root}/public/422.html", layout: false, status: 422,
                    alert: t('flashes.alerts.something_went_wrong')
           end
-          format.any  { render json: { message: exception.message }, status: 422 }
+          format.any { render json: { message: exception.message }, status: 422 }
         end
       end
 
