@@ -116,7 +116,7 @@
     <div class="ft-card p-4">
       <div class="ft-label-uppercase mb-2">Budget Notes & Remarks</div>
       <div class="fs-7 ft-text-primary">
-        <%= raw @planning.notes %>
+        <%= sanitize @planning.notes %>
       </div>
     </div>
   <% end %>

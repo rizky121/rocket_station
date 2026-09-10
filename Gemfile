@@ -160,8 +160,9 @@ group :development do
   gem 'listen', '~> 3.7.1'
   # Generate ERD
   gem 'rails-erd', '~> 1.7.2'
-  # Code review
+  # Code review & Security analysis
   gem 'rubocop', '~> 1.36.0', require: false
+  gem 'brakeman', require: false
   # Add speed badges [https://github.com/MiniProfiler/rack-mini-profiler]
   # gem 'rack-mini-profiler'
 

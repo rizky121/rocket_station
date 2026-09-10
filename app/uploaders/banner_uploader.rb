@@ -11,7 +11,7 @@ class BannerUploader < Shrine
       magick = ImageProcessing::MiniMagick.source(original)
       {
         large: magick.resize_to_limit!(1400, 1400),
-        medium: magick.resize_to_limit!(800, 800),
+        medium: magick.resize_to_limit!(800, 800)
       }
     end
   end

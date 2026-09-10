@@ -111,7 +111,7 @@
     <div class="ft-card p-4">
       <div class="ft-label-uppercase mb-2">Loan Terms & Counterparty Agreement</div>
       <div class="fs-7 ft-text-primary">
-        <%= raw @loan.notes %>
+        <%= sanitize @loan.notes %>
       </div>
     </div>
   <% end %>

@@ -220,7 +220,9 @@ module Modules
 
     def initialize_relations
       init_relations[:has_one].each do |relation|
-        resource.send("build_#{relation}") if resource.respond_to?("build_#{relation}") && resource.send(relation).blank?
+        if resource.respond_to?("build_#{relation}") && resource.send(relation).blank?
+          resource.send("build_#{relation}")
+        end
       end
 
       init_relations[:has_many].each do |relation|

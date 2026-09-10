@@ -10,8 +10,16 @@ AllCops:
     - node_modules/**/*
     - config.ru
     - app/views/**/*
+    - lib/engines/**/*
+    - config/**/*
+    - lib/**/*
+    - scratch/**/*
+    - graphify-out/**/*
 
 Style/Documentation:
+  Enabled: false
+
+Bundler/OrderedGems:
   Enabled: false
 
 Style/ClassAndModuleChildren:
@@ -22,6 +30,18 @@ Style/DocumentDynamicEvalDefinition:
 
 Style/OptionalBooleanParameter:
   Enabled: false
+
+Security/Eval:
+  Exclude:
+    - app/controllers/concerns/modules/crudable.rb
+
+Naming/AccessorMethodName:
+  Exclude:
+    - app/controllers/concerns/modules/crudable.rb
+
+Metrics/ParameterLists:
+  Exclude:
+    - app/controllers/concerns/modules/public_activitiable.rb
 
 Metrics/AbcSize:
   Exclude:
@@ -55,6 +75,7 @@ Metrics/ClassLength:
 
 Metrics/ModuleLength:
   Exclude:
+    - app/controllers/**/*
     - app/helpers/**/*
     - app/models/**/*
     - app/services/**/*

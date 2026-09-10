@@ -172,6 +172,8 @@ GEM
       debug_inspector (>= 1.2.0)
     bootsnap (1.24.3)
       msgpack (~> 1.2)
+    brakeman (8.0.6)
+      racc
     builder (3.3.0)
     byebug (13.0.0)
       reline (>= 0.6.0)
@@ -738,6 +740,7 @@ DEPENDENCIES
   better_errors (~> 2.9.1)
   binding_of_caller
   bootsnap
+  brakeman
   capistrano
   capistrano-bundler
   capistrano-rails

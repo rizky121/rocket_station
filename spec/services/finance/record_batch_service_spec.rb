@@ -26,7 +26,8 @@ RSpec.describe Finance::RecordBatchService do
     end
 
     it 'falls back to Time.current when date string cannot be parsed' do
-      result = described_class.create_batch(user: user, record_params: record_params, date_strings: ['not-a-valid-date'])
+      result = described_class.create_batch(user: user, record_params: record_params,
+                                            date_strings: ['not-a-valid-date'])
       expect(result[:success]).to be true
       expect(user.finance_records.last.recorded_at.to_date).to eq(Date.current)
     end

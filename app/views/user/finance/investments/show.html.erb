@@ -104,7 +104,7 @@
     <div class="ft-card p-4">
       <div class="ft-label-uppercase mb-2">Investment Thesis & Notes</div>
       <div class="fs-7 ft-text-primary">
-        <%= raw @investment.notes %>
+        <%= sanitize @investment.notes %>
       </div>
     </div>
   <% end %>

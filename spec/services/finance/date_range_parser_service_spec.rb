@@ -54,7 +54,7 @@ RSpec.describe Finance::DateRangeParserService do
     end
 
     it 'falls back to current month when range string is invalid' do
-      start_date, end_date, label = described_class.call('invalid-date to not-a-date', nil)
+      start_date, end_date, _label = described_class.call('invalid-date to not-a-date', nil)
       expect(start_date).to eq(Date.current.beginning_of_month.beginning_of_day)
       expect(end_date).to eq(Date.current.end_of_month.end_of_day)
     end

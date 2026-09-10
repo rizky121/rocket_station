@@ -69,7 +69,9 @@ RSpec.describe Finance::DashboardAggregationService do
 
       expect(result[:planning_compliance].first[:over_budget]).to be true
       expect(result[:upcoming_reminders].size).to eq(3)
-      expect(result[:upcoming_reminders].map { |r| r[:subtitle] }).to include('Insurance Premium', 'Loan Installment', 'Tax Filing Due')
+      expect(result[:upcoming_reminders].map do |r|
+               r[:subtitle]
+             end).to include('Insurance Premium', 'Loan Installment', 'Tax Filing Due')
     end
   end
 end

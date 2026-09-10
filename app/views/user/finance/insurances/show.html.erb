@@ -151,7 +151,7 @@
         
         <% if @insurance.notes.present? %>
           <div class="fs-7 ft-text-primary">
-            <%= raw @insurance.notes %>
+            <%= sanitize @insurance.notes %>
           </div>
         <% else %>
           <div class="text-center py-5 d-flex flex-column align-items-center justify-content-center gap-2">

@@ -73,8 +73,10 @@ RSpec.describe Finance::ReportAggregationService do
       expect(snapshot[:total_debt_outstanding].cents).to eq(1_500_000_00)
       expect(snapshot[:total_receivables_outstanding].cents).to eq(1_000_000_00)
 
-      create(:finance_record, :income, user: user, account: account, amount_cents: 5_000_000_00, income_category: :salary)
-      create(:finance_record, :expense, user: user, account: account, amount_cents: 2_000_000_00, expense_category: :food_beverage)
+      create(:finance_record, :income, user: user, account: account, amount_cents: 5_000_000_00,
+                                       income_category: :salary)
+      create(:finance_record, :expense, user: user, account: account, amount_cents: 2_000_000_00,
+                                        expense_category: :food_beverage)
 
       financials = described_class.period_financials(user.finance_records)
       expect(financials[:total_income].cents).to eq(5_000_000_00)
@@ -88,7 +90,7 @@ RSpec.describe Finance::ReportAggregationService do
     let(:account) { create(:finance_account, user: user) }
 
     it 'counts on-track vs over-budget envelopes' do
-      plan = user.finance_plannings.create!(
+      user.finance_plannings.create!(
         name: 'Groceries',
         record_type: :expense,
         expense_category: :food_beverage,
