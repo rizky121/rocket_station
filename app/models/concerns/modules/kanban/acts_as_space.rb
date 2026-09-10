@@ -18,11 +18,13 @@ module Modules
             owned_by: 'User'
           }.freeze
 
-          opts = opts.symbolize_keys.except!(default.keys)
+          opts = opts.symbolize_keys
+          merged_opts = default.merge(opts)
 
-          ::Plugins::Models::Concerns::Options.build_options(self, 'acts_as_space', default.merge(opts))
+          class_attribute :_acts_as_space_opts, default: merged_opts, instance_accessor: false
+          self._acts_as_space_opts = merged_opts
 
-          if block_given?
+          if block_given? && respond_to?(:acts_as_space_config_class)
             config = acts_as_space_config_class.new(self)
             config.instance_exec(&block)
           end
