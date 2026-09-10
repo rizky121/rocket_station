@@ -2,8 +2,6 @@
 
 module PaperTrailCustom
   class Version < ::PaperTrail::Version
-    include PaperTrailCustom::VersionConcern
-
     self.table_name = :versions
   end
 end
