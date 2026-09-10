@@ -562,7 +562,7 @@ GEM
       websocket (~> 1.0)
     shoulda-matchers (7.0.1)
       activesupport (>= 7.1)
-    shrine (3.6.0)
+    shrine (3.9.0)
       content_disposition (~> 1.0)
       down (~> 5.1)
     sidekiq (7.3.9)
