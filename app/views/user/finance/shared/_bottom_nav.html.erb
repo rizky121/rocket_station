@@ -1,0 +1,280 @@
+<%# FinTrack 360 iOS Instagram-Style Mobile Bottom Navigation Bar (Mobile Only: d-lg-none) %>
+<%
+  is_wealth_active = controller_name.in?(%w[accounts plannings savings saving_contributions loans loan_payments insurances investments investment_transactions taxes record_templates reports])
+  is_account_active = controller_name.in?(%w[registrations profiles settings])
+%>
+
+<nav class="ft-ios-tabbar d-flex d-lg-none" id="ft_bottom_nav" aria-label="Mobile Navigation">
+  <!-- Slot 1: Dashboard / Home -->
+  <div class="ft-tab-col">
+    <%= link_to user_finance_dashboards_path, class: "ft-tab-btn #{'active' if controller_name == 'dashboards'}", title: "Dashboard", aria: { label: "Dashboard" } do %>
+      <span class="material-symbols-outlined <%= 'filled' if controller_name == 'dashboards' %>">
+        home
+      </span>
+      <span class="ft-tab-dot <%= 'active' if controller_name == 'dashboards' %>"></span>
+    <% end %>
+  </div>
+
+  <!-- Slot 2: Transactions Ledger -->
+  <div class="ft-tab-col">
+    <%= link_to user_finance_records_path, class: "ft-tab-btn #{'active' if controller_name == 'records'}", title: "Transactions Ledger", aria: { label: "Transactions" } do %>
+      <span class="material-symbols-outlined <%= 'filled' if controller_name == 'records' %>">
+        receipt_long
+      </span>
+      <span class="ft-tab-dot <%= 'active' if controller_name == 'records' %>"></span>
+    <% end %>
+  </div>
+
+  <!-- Slot 3: Quick Add Action (Instagram Style Center Box) -->
+  <div class="ft-tab-col">
+    <button type="button" 
+            class="ft-tab-btn ft-tab-create" 
+            data-bs-toggle="modal" 
+            data-bs-target="#ft_quick_transaction_modal"
+            title="Add Transaction"
+            aria-label="Add Transaction">
+      <span class="material-symbols-outlined">add_box</span>
+    </button>
+  </div>
+
+  <!-- Slot 4: Wealth Management (Dropup Action Sheet) -->
+  <div class="ft-tab-col dropup" data-controller="dropdown">
+    <button type="button" 
+            class="ft-tab-btn <%= 'active' if is_wealth_active %>" 
+            data-action="click->dropdown#toggle"
+            aria-expanded="false"
+            title="Wealth Management"
+            aria-label="Wealth Management">
+      <span class="material-symbols-outlined <%= 'filled' if is_wealth_active %>">
+        pie_chart
+      </span>
+      <span class="ft-tab-dot <%= 'active' if is_wealth_active %>"></span>
+    </button>
+
+    <!-- iOS Liquid Glass Dropup Menu for Wealth -->
+    <div class="dropdown-menu dropdown-menu-end ft-ios-dropup" data-dropdown-target="menu" style="right: -45px;">
+      <div class="ft-dropup-header">
+        <span class="material-symbols-outlined fs-5" style="color: var(--ft-primary);">pie_chart</span>
+        <span class="fw-bold fs-7">Wealth Management</span>
+      </div>
+
+      <div class="ft-dropup-body">
+        <!-- Accounts & Wallets (Placed above Plannings) -->
+        <%= link_to user_finance_accounts_path, class: "ft-dropup-item #{'active' if controller_name == 'accounts'}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-primary-light); color: var(--ft-primary);">
+            <span class="material-symbols-outlined fs-6">account_balance</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Accounts & Wallets</span>
+            <span class="fs-9 text-muted">Banks, e-wallets & funds</span>
+          </div>
+        <% end %>
+
+        <!-- Plannings -->
+        <%= link_to user_finance_plannings_path, class: "ft-dropup-item #{'active' if controller_name == 'plannings'}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-primary-light); color: var(--ft-primary);">
+            <span class="material-symbols-outlined fs-6">event_note</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Plannings</span>
+            <span class="fs-9 text-muted">Budget & 50/30/20 goals</span>
+          </div>
+        <% end %>
+
+        <!-- Savings -->
+        <%= link_to user_finance_savings_path, class: "ft-dropup-item #{'active' if controller_name.in?(%w[savings saving_contributions])}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-growth-light); color: var(--ft-growth);">
+            <span class="material-symbols-outlined fs-6">savings</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Savings</span>
+            <span class="fs-9 text-muted">Emergency & target funds</span>
+          </div>
+        <% end %>
+
+        <!-- Loans & Debts -->
+        <%= link_to user_finance_loans_path, class: "ft-dropup-item #{'active' if controller_name.in?(%w[loans loan_payments])}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-risk-light); color: var(--ft-risk);">
+            <span class="material-symbols-outlined fs-6">payments</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Loans & Debts</span>
+            <span class="fs-9 text-muted">Payables & receivables</span>
+          </div>
+        <% end %>
+
+        <!-- Insurances -->
+        <%= link_to user_finance_insurances_path, class: "ft-dropup-item #{'active' if controller_name == 'insurances'}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-primary-light); color: var(--ft-primary);">
+            <span class="material-symbols-outlined fs-6">verified_user</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Insurances</span>
+            <span class="fs-9 text-muted">Life & asset policies</span>
+          </div>
+        <% end %>
+
+        <!-- Investments -->
+        <%= link_to user_finance_investments_path, class: "ft-dropup-item #{'active' if controller_name.in?(%w[investments investment_transactions])}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-growth-light); color: var(--ft-growth);">
+            <span class="material-symbols-outlined fs-6">trending_up</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Investments</span>
+            <span class="fs-9 text-muted">Stocks, funds & crypto</span>
+          </div>
+        <% end %>
+
+        <!-- Taxes -->
+        <%= link_to user_finance_taxes_path, class: "ft-dropup-item #{'active' if controller_name == 'taxes'}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-warning-light); color: var(--ft-warning);">
+            <span class="material-symbols-outlined fs-6">account_balance_wallet</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Taxes</span>
+            <span class="fs-9 text-muted">Annual tax filing records</span>
+          </div>
+        <% end %>
+
+        <!-- Financial Reports -->
+        <%= link_to user_finance_reports_path, class: "ft-dropup-item #{'active' if controller_name == 'reports'}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-primary-light); color: var(--ft-primary);">
+            <span class="material-symbols-outlined fs-6">analytics</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Financial Reports</span>
+            <span class="fs-9 text-muted">Cash flow & net worth balance</span>
+          </div>
+        <% end %>
+
+        <!-- Templates -->
+        <%= link_to user_finance_record_templates_path, class: "ft-dropup-item #{'active' if controller_name == 'record_templates'}" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-surface-low); color: var(--ft-text-primary);">
+            <span class="material-symbols-outlined fs-6">auto_mode</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Templates</span>
+            <span class="fs-9 text-muted">Recurring quick presets</span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slot 5: Profile / Account (Instagram Style Circular Avatar Dropup) -->
+  <div class="ft-tab-col dropup" data-controller="dropdown">
+    <button type="button" 
+            class="ft-tab-btn #{'active' if is_account_active}" 
+            data-action="click->dropdown#toggle"
+            aria-expanded="false"
+            title="Profile & Settings"
+            aria-label="Profile">
+      <div class="ft-tab-avatar-wrap <%= 'active' if is_account_active %>">
+        <% if current_user&.avatar_url.present? %>
+          <%= image_tag current_user.avatar_url, alt: "Profile", class: "ft-tab-avatar" %>
+        <% else %>
+          <div class="ft-tab-avatar ft-tab-avatar-initials">
+            <%= current_user&.initial_name.presence || 'FT' %>
+          </div>
+        <% end %>
+      </div>
+      <span class="ft-tab-dot <%= 'active' if is_account_active %>"></span>
+    </button>
+
+    <!-- iOS Liquid Glass Dropup Menu for Account -->
+    <div class="dropdown-menu dropdown-menu-end ft-ios-dropup" data-dropdown-target="menu" style="right: 8px;">
+      <!-- User Profile Header -->
+      <div class="ft-dropup-profile-header">
+        <% if current_user&.avatar_url.present? %>
+          <%= image_tag current_user.avatar_url, alt: "Profile", class: "ft-user-avatar-lg" %>
+        <% else %>
+          <div class="ft-user-avatar-lg ft-tab-avatar-initials">
+            <%= current_user&.initial_name.presence || 'FT' %>
+          </div>
+        <% end %>
+        <div class="overflow-hidden">
+          <div class="fw-bold fs-6 text-truncate" style="color: var(--ft-text-primary);"><%= current_user&.full_name.presence || 'FinTrack User' %></div>
+          <div class="fs-8 text-muted text-truncate"><%= current_user&.email %></div>
+        </div>
+      </div>
+
+      <div class="ft-dropup-body">
+        <!-- Edit Profile -->
+        <%= link_to edit_user_registration_path, class: "ft-dropup-item" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-primary-light); color: var(--ft-primary);">
+            <span class="material-symbols-outlined fs-6">person</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Edit Profile</span>
+          </div>
+        <% end %>
+
+        <!-- Toggle Amount Masking -->
+        <div data-controller="finance-mask" data-finance-mask-url-value="<%= toggle_masking_user_finance_dashboards_path %>">
+          <button type="button" 
+                  class="ft-dropup-item w-100 border-0 bg-transparent text-start cursor-pointer d-flex justify-content-between align-items-center"
+                  data-action="click->finance-mask#toggle"
+                  data-finance-mask-target="button">
+            <div class="d-flex align-items-center gap-3">
+              <div class="ft-dropup-icon" style="background-color: var(--ft-warning-light); color: var(--ft-warning);">
+                <span class="material-symbols-outlined fs-6 <%= 'filled' if ft_amounts_masked? %>" data-finance-mask-target="icon">
+                  <%= ft_amounts_masked? ? 'visibility_off' : 'visibility' %>
+                </span>
+              </div>
+              <div class="ft-dropup-label">
+                <span class="fw-semibold fs-7" data-finance-mask-target="label" style="color: var(--ft-text-primary);">
+                  <%= ft_amounts_masked? ? 'Unhide Amounts' : 'Hide Amounts' %>
+                </span>
+              </div>
+            </div>
+            <span class="badge rounded-pill px-2 py-0.5 fs-9" data-finance-mask-target="badge" style="background-color: <%= ft_amounts_masked? ? 'var(--ft-warning-light)' : 'var(--ft-surface-low)' %>; color: <%= ft_amounts_masked? ? 'var(--ft-warning-text)' : 'var(--ft-text-secondary)' %>;">
+              <%= ft_amounts_masked? ? 'Private' : 'Show' %>
+            </span>
+          </button>
+        </div>
+
+        <!-- Accounts & Wallets -->
+        <%= link_to user_finance_accounts_path, class: "ft-dropup-item" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-primary-light); color: var(--ft-primary);">
+            <span class="material-symbols-outlined fs-6">account_balance</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Accounts & Wallets</span>
+          </div>
+        <% end %>
+
+        <!-- Settings -->
+        <%= link_to edit_user_registration_path, class: "ft-dropup-item" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-surface-low); color: var(--ft-text-secondary);">
+            <span class="material-symbols-outlined fs-6">settings</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Settings</span>
+          </div>
+        <% end %>
+
+        <!-- Support -->
+        <a href="#" class="ft-dropup-item">
+          <div class="ft-dropup-icon" style="background-color: var(--ft-surface-low); color: var(--ft-text-secondary);">
+            <span class="material-symbols-outlined fs-6">help</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7">Support & Help</span>
+          </div>
+        </a>
+
+        <div class="dropdown-divider my-1.5" style="border-color: var(--ft-border);"></div>
+
+        <!-- Logout -->
+        <%= button_to destroy_user_session_path, method: :delete, data: { turbo_method: :delete }, class: "ft-dropup-item text-danger w-100 border-0 bg-transparent text-start cursor-pointer" do %>
+          <div class="ft-dropup-icon" style="background-color: var(--ft-risk-light); color: var(--ft-risk);">
+            <span class="material-symbols-outlined fs-6">logout</span>
+          </div>
+          <div class="ft-dropup-label">
+            <span class="fw-semibold fs-7 text-danger">Log Out</span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,256 @@
+<div class="d-flex flex-column gap-4">
+  <!-- Page Header & Control Bar -->
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Financial Statement & Analytics</h1>
+      <p class="fs-7 mb-0 ft-text-secondary">Comprehensive analytical overview of cash flow, portfolio allocation, and balance sheet metrics.</p>
+    </div>
+
+    <!-- Report Control Bar -->
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <!-- Period Selector Pills -->
+      <div class="d-flex align-items-center p-1 rounded-3 ft-bg-surface ft-border">
+        <% %w[daily weekly monthly yearly].each do |p| %>
+          <%= link_to user_finance_reports_path(period: p, date: @ref_date.to_s), class: "ft-pill #{ @period == p ? 'ft-pill-primary' : 'ft-pill-neutral' } text-decoration-none px-3 py-1 fs-8 text-capitalize" do %>
+            <%= p %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <!-- Date Stepper / Selector -->
+      <%
+        prev_date = case @period
+                    when 'daily' then @ref_date - 1.day
+                    when 'weekly' then @ref_date - 1.week
+                    when 'yearly' then @ref_date - 1.year
+                    else @ref_date - 1.month
+                    end
+        next_date = case @period
+                    when 'daily' then @ref_date + 1.day
+                    when 'weekly' then @ref_date + 1.week
+                    when 'yearly' then @ref_date + 1.year
+                    else @ref_date + 1.month
+                    end
+      %>
+      <div class="d-flex align-items-center gap-1 p-1 rounded-3 ft-bg-surface ft-border">
+        <%= link_to user_finance_reports_path(period: @period, date: prev_date.to_s), class: "btn btn-sm btn-icon p-1 text-secondary", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Previous period" do %>
+          <span class="material-symbols-outlined fs-5">chevron_left</span>
+        <% end %>
+        <span class="px-2 fs-8 font-heading fw-bold text-nowrap ft-text-primary"><%= @period_label %></span>
+        <%= link_to user_finance_reports_path(period: @period, date: next_date.to_s), class: "btn btn-sm btn-icon p-1 text-secondary", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Next period" do %>
+          <span class="material-symbols-outlined fs-5">chevron_right</span>
+        <% end %>
+      </div>
+
+      <!-- Export Actions -->
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" onclick="window.print()" class="ft-pill ft-pill-neutral px-3 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Print statement or save as PDF">
+          <span class="material-symbols-outlined fs-6">picture_as_pdf</span>
+          <span>Print / PDF</span>
+        </button>
+
+        <%= link_to user_finance_reports_path(period: @period, date: @ref_date.to_s, format: :csv), class: "ft-pill ft-pill-neutral text-decoration-none px-3 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Export raw transaction CSV" do %>
+          <span class="material-symbols-outlined fs-6">table_view</span>
+          <span>CSV Export</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Executive Financial Summary Banner (Bento Card) -->
+  <div class="ft-card p-3 p-md-4">
+    <div class="row g-4 align-items-center">
+      <!-- Total Income -->
+      <div class="col-12 col-md-4">
+        <div class="d-flex flex-column gap-1">
+          <span class="ft-label-uppercase">Total Income</span>
+          <div class="font-heading fs-2 fw-bolder tabular-nums ft-text-growth">
+            <%= humanized_money_with_symbol @total_income %>
+          </div>
+          <div class="fs-8 ft-text-muted"><%= @income_records.count %> incoming transactions</div>
+        </div>
+      </div>
+
+      <!-- Total Expense -->
+      <div class="col-12 col-md-4 border-md-start border-md-end px-md-4">
+        <div class="d-flex flex-column gap-1">
+          <span class="ft-label-uppercase">Total Expense</span>
+          <div class="font-heading fs-2 fw-bolder tabular-nums ft-text-risk">
+            <%= humanized_money_with_symbol @total_expense %>
+          </div>
+          <div class="fs-8 ft-text-muted"><%= @expense_records.count %> outgoing transactions</div>
+        </div>
+      </div>
+
+      <!-- Net Cash Flow & Savings Rate -->
+      <div class="col-12 col-md-4">
+        <div class="p-3 rounded-3 border <%= @net_balance.cents >= 0 ? 'ft-bg-growth-light border-success' : 'ft-bg-risk-light border-danger' %>">
+          <span class="ft-label-uppercase d-block mb-1 <%= @net_balance.cents >= 0 ? 'ft-text-growth' : 'ft-text-risk' %>">
+            Net Cash Flow / Savings
+          </span>
+          <div class="font-heading fs-3 fw-bold tabular-nums <%= @net_balance.cents >= 0 ? 'ft-text-growth' : 'ft-text-risk' %>">
+            <%= @net_balance.cents >= 0 ? '+' : '' %><%= humanized_money_with_symbol @net_balance %>
+          </div>
+          <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top fs-8 border-secondary opacity-75">
+            <span class="<%= @net_balance.cents >= 0 ? 'ft-text-growth' : 'ft-text-risk' %>">Savings Rate</span>
+            <strong class="<%= @net_balance.cents >= 0 ? 'ft-text-growth' : 'ft-text-risk' %>"><%= @savings_rate %>%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Analytical Breakdown -->
+  <div class="row g-4">
+    <!-- Left: Income Distribution by Category -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column gap-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="font-heading fs-5 fw-bold ft-text-primary">Income Distribution</span>
+          <span class="fs-8 font-heading fw-bold tabular-nums ft-text-growth"><%= humanized_money_with_symbol @total_income %></span>
+        </div>
+
+        <% if @income_by_category.any? %>
+          <div class="d-flex flex-column gap-3 mt-1">
+            <% @income_by_category.each do |item| %>
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1 fs-8">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: <%= item[:color] %>;"></span>
+                    <strong class="ft-text-primary"><%= item[:name] %></strong>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="font-heading fw-semibold tabular-nums ft-text-primary"><%= humanized_money_with_symbol item[:amount] %></span>
+                    <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-surface-low ft-text-secondary border"><%= item[:percentage] %>%</span>
+                  </div>
+                </div>
+                <div class="ft-progress-wrap" style="height: 6px;">
+                  <div class="ft-progress-bar" style="height: 6px; width: <%= item[:percentage] %>%; background-color: <%= item[:color] %>;"></div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-5 d-flex flex-column align-items-center justify-content-center gap-2">
+            <span class="material-symbols-outlined fs-2 ft-text-muted">savings</span>
+            <div class="fs-7 fw-semibold ft-text-secondary">No Income in this Period</div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Right: Expense Breakdown by Category -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column gap-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="font-heading fs-5 fw-bold ft-text-primary">Expense Breakdown</span>
+          <span class="fs-8 font-heading fw-bold tabular-nums ft-text-risk"><%= humanized_money_with_symbol @total_expense %></span>
+        </div>
+
+        <% if @expense_by_category.any? %>
+          <div class="d-flex flex-column gap-3 mt-1">
+            <% @expense_by_category.each do |item| %>
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1 fs-8">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: <%= item[:color] %>;"></span>
+                    <strong class="ft-text-primary"><%= item[:name] %></strong>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="font-heading fw-semibold tabular-nums ft-text-primary"><%= humanized_money_with_symbol item[:amount] %></span>
+                    <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-surface-low ft-text-secondary border"><%= item[:percentage] %> %</span>
+                  </div>
+                </div>
+                <div class="ft-progress-wrap" style="height: 6px;">
+                  <div class="ft-progress-bar" style="height: 6px; width: <%= item[:percentage] %>%; background-color: <%= item[:color] %>;"></div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-5 d-flex flex-column align-items-center justify-content-center gap-2">
+            <span class="material-symbols-outlined fs-2 ft-text-muted">receipt_long</span>
+            <div class="fs-7 fw-semibold ft-text-secondary">No Expenses Recorded in this Period</div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Module Balance Sheet Snapshot -->
+  <div class="ft-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="font-heading fs-5 fw-bold ft-text-primary">Balance Sheet Snapshot</span>
+      <span class="fs-8 ft-text-muted">Cumulative Multi-Module Health</span>
+    </div>
+
+    <div class="row g-3">
+      <!-- 1: Savings Contributed -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between ft-bg-surface-low ft-border">
+          <div class="d-flex align-items-center gap-2 mb-2 ft-text-secondary">
+            <span class="material-symbols-outlined fs-5 ft-text-growth">savings</span>
+            <span class="ft-label-uppercase">Savings Contributed</span>
+          </div>
+          <div class="font-heading fs-5 fw-bold tabular-nums ft-text-primary">
+            <%= humanized_money_with_symbol @total_savings_contributed %>
+          </div>
+          <div class="fs-8 mt-1 ft-text-muted">Across all active goals</div>
+        </div>
+      </div>
+
+      <!-- 2: Investment Valuation -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between ft-bg-surface-low ft-border">
+          <div class="d-flex align-items-center gap-2 mb-2 ft-text-secondary">
+            <span class="material-symbols-outlined fs-5 ft-text-primary">monitoring</span>
+            <span class="ft-label-uppercase">Investments Valuation</span>
+          </div>
+          <div class="font-heading fs-5 fw-bold tabular-nums ft-text-primary">
+            <%= humanized_money_with_symbol @total_investment_valuation %>
+          </div>
+          <div class="fs-8 mt-1 font-heading fw-semibold <%= @investment_return_cents >= 0 ? 'ft-text-growth' : 'ft-text-risk' %>">
+            <%= @investment_return_pct >= 0 ? "+#{@investment_return_pct}%" : "#{@investment_return_pct}%" %> ROI
+          </div>
+        </div>
+      </div>
+
+      <!-- 3: Outstanding Liabilities / Debt -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between ft-bg-surface-low ft-border">
+          <div class="d-flex align-items-center gap-2 mb-2 ft-text-secondary">
+            <span class="material-symbols-outlined fs-5 ft-text-risk">payments</span>
+            <span class="ft-label-uppercase">Debt Outstanding</span>
+          </div>
+          <div class="font-heading fs-5 fw-bold tabular-nums ft-text-risk">
+            <%= humanized_money_with_symbol @total_debt_outstanding %>
+          </div>
+          <div class="fs-8 mt-1 ft-text-muted">
+            Receivables: <strong><span class="tabular-nums"><%= humanized_money_with_symbol @total_receivables_outstanding %></span></strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4: Planning Compliance -->
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between ft-bg-surface-low ft-border">
+          <div class="d-flex align-items-center gap-2 mb-2 ft-text-secondary">
+            <span class="material-symbols-outlined fs-5 ft-text-primary">fact_check</span>
+            <span class="ft-label-uppercase">Budget Compliance</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-growth-light border border-success">
+              <%= @plannings_on_track %> on track
+            </span>
+            <% if @plannings_over_budget.positive? %>
+              <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-risk-light border border-danger">
+                <%= @plannings_over_budget %> over limit
+              </span>
+            <% end %>
+          </div>
+          <div class="fs-8 mt-1 ft-text-muted">Active budgets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

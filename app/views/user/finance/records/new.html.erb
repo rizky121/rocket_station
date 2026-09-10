@@ -1,0 +1,12 @@
+<%# FinTrack 360 New Transaction Record %>
+<div class="mb-4">
+  <div class="d-flex align-items-center gap-2 mb-1">
+    <%= link_to user_finance_records_path, class: "text-decoration-none d-flex align-items-center ft-text-secondary" do %>
+      <span class="material-symbols-outlined fs-5">arrow_back</span>
+    <% end %>
+    <h2 class="font-heading fs-3 fw-bold m-0 ft-text-primary">New Transaction Record</h2>
+  </div>
+  <p class="fs-7 m-0 ft-text-secondary">Log income, expense, or transfer transactions with receipt attachment.</p>
+</div>
+
+<%= render "form", record: @record %>

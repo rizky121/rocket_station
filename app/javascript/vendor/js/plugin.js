@@ -11,6 +11,7 @@ import "vendor/js/plugins/select2/select2.full.min"
 import "vendor/js/plugins/select2/select2.init"
 // import "vendor/js/plugins/draggable/draggable.bundle"
 import "jquery.repeater"
+import Dropzone from "dropzone"
 
 window.process = {
   env: {
@@ -18,3 +19,4 @@ window.process = {
   }
 }
 window.Swal = Swal
+window.Dropzone = Dropzone

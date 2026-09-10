@@ -2,7 +2,7 @@
 
 source 'https://rubygems.org'
 
-ruby '3.2.2'
+ruby '3.4.7'
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem 'rails', '~> 8.1.0'
@@ -46,7 +46,7 @@ gem 'redis', '>= 4.0.1'
 gem 'bcrypt', '~> 3.1.7'
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem 'tzinfo-data', platforms: %i[windows jruby]
+gem 'tzinfo-data', platforms: %i[mswin mingw x64_mingw jruby]
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
@@ -82,6 +82,7 @@ gem 'countries'
 # import/export excel
 gem 'caxlsx'
 gem 'caxlsx_rails'
+gem 'csv'
 gem 'roo', '~> 2.8.0'
 # Hierarchical
 gem 'closure_tree'
@@ -122,16 +123,6 @@ gem 'wicked_pdf', '~> 2.6.3'
 gem 'wkhtmltopdf-binary', '~> 0.12.6.5', group: :development
 # System Setting
 gem 'rails-settings-cached'
-# # Ihsan's E-wallet Engine
-# gem 'ewallet', path: 'lib/engines/rails-ewallet-engine' # Development
-# Ihsan's Plugin Engine
-# gem 'plugins', git: 'git@github.com:ihsaneddin/rails-engine-plugins', branch: 'develop'
-
-# R-Boxes Engines
-gem 'rbox_api', path: '../r-boxes/RBOX-API' # Development
-gem 'rbox_trx', path: '../r-boxes/RBOX-TRX' # Development
-gem 'plugins', path: '../r-boxes/rails-engine-plugins' # Development
-gem 'activeentity', path: '../r-boxes/activeentity' # Patched local: Rails 8 support
 
 group :development, :test do
   # Models schema comment
@@ -140,6 +131,9 @@ group :development, :test do
   # Debug
   gem 'binding_of_caller'
   gem 'pry-byebug'
+  # Code review & Security analysis
+  gem 'rubocop', '~> 1.36.0', require: false
+  gem 'brakeman', require: false
 end
 
 # Data dummy generator
@@ -159,8 +153,6 @@ group :development do
   gem 'listen', '~> 3.7.1'
   # Generate ERD
   gem 'rails-erd', '~> 1.7.2'
-  # Code review
-  gem 'rubocop', '~> 1.36.0', require: false
   # Add speed badges [https://github.com/MiniProfiler/rack-mini-profiler]
   # gem 'rack-mini-profiler'
 
@@ -181,6 +173,9 @@ group :test do
   gem 'capybara'
   gem 'selenium-webdriver'
   gem 'webdrivers'
+  gem 'rspec-rails', '~> 6.1.0'
+  gem 'shoulda-matchers'
+  gem 'simplecov', require: false
 end
 
 group :production do

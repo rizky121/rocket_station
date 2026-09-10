@@ -1,0 +1,220 @@
+<%= form_with(model: tax,
+              url: tax.persisted? ? user_finance_tax_path(tax) : user_finance_taxes_path,
+              class: "ft-form d-flex flex-column gap-4",
+              html: { id: "tax_form", data: { controller: "tax-form" } }) do |f| %>
+
+  <!-- Interactive Live Tax Calculation Preview Card -->
+  <div class="ft-card p-3 p-md-4" style="border-left: 4px solid var(--ft-primary);">
+    <div class="row g-3 align-items-center">
+      <div class="col-12 col-md-4">
+        <div class="fs-9 text-uppercase fw-bold text-muted mb-1">Taxable Income Basis (PKP)</div>
+        <div class="font-heading fs-4 fw-bold tabular-nums ft-text-primary" data-tax-form-target="taxablePreview">
+          <%= humanized_money_with_symbol(tax.taxable_income || Money.new(0)) %>
+        </div>
+        <div class="fs-9 text-muted mt-0.5">
+          Gross: <strong data-tax-form-target="grossPreview"><%= humanized_money_with_symbol(tax.gross_income || Money.new(0)) %></strong>
+          | Deductions: <strong data-tax-form-target="deductionsPreview" class="ft-text-growth">- <%= humanized_money_with_symbol(tax.deductions || Money.new(0)) %></strong>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4 border-md-start border-md-end px-md-3">
+        <div class="fs-9 text-uppercase fw-bold text-muted mb-1">Tax Liability & Paid</div>
+        <div class="d-flex justify-content-between align-items-center fs-8 mb-1">
+          <span class="text-muted">Total Due:</span>
+          <strong class="tabular-nums ft-text-risk" data-tax-form-target="taxDuePreview"><%= humanized_money_with_symbol(tax.tax_amount || Money.new(0)) %></strong>
+        </div>
+        <div class="d-flex justify-content-between align-items-center fs-8">
+          <span class="text-muted">Paid to Date:</span>
+          <strong class="tabular-nums ft-text-growth" data-tax-form-target="taxPaidPreview"><%= humanized_money_with_symbol(tax.tax_paid || Money.new(0)) %></strong>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="fs-9 text-uppercase fw-bold text-muted mb-1" data-tax-form-target="netTaxLabel">Remaining Tax Payable</div>
+        <% net_diff = (tax.tax_amount&.cents || 0) - (tax.tax_paid&.cents || 0) %>
+        <div class="font-heading fs-4 fw-bold tabular-nums <%= net_diff.positive? ? 'ft-text-risk' : 'ft-text-growth' %>" data-tax-form-target="netTaxPreview">
+          <%= net_diff.positive? ? humanized_money_with_symbol(Money.new(net_diff)) : (tax.tax_amount&.cents&.positive? ? 'Rp 0 (Fully Settled)' : 'Rp 0') %>
+        </div>
+        <div class="fs-9 text-muted mt-0.5">Annual SPT Filing deadline: 31 March</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Tax Year & Income Basis -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Tax Year & Type -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Tax Year</label>
+            <%= f.select :tax_year,
+                ft_tax_year_options,
+                { selected: tax.tax_year || Date.current.year },
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Tax Year"
+                } %>
+            <% if tax.errors[:tax_year].any? %>
+              <div class="fs-8 text-danger mt-1"><%= tax.errors[:tax_year].join(', ') %></div>
+            <% end %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Tax Classification</label>
+            <%= f.select :tax_type,
+                ft_options_for_enum(Finance::Tax.tax_types.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Type"
+                } %>
+          </div>
+        </div>
+
+        <!-- Gross Income (Standardized Input Group) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Gross Annual Income (IDR)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-4 fs-3 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :gross_income,
+                value: tax.gross_income&.cents&.positive? ? (tax.gross_income.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-primary",
+                data: { controller: "currency-input", tax_form_target: "grossInput", action: "input->tax-form#updateLivePreview change->tax-form#updateLivePreview" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+          <% if tax.errors[:gross_income].any? %>
+            <div class="fs-8 text-danger mt-1"><%= tax.errors[:gross_income].join(', ') %></div>
+          <% end %>
+        </div>
+
+        <!-- Deductions / PTKP with Presets -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Deductions / PTKP (Non-Taxable Relief)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-3 fs-5 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :deductions,
+                value: tax.deductions&.cents&.positive? ? (tax.deductions.cents / 100) : nil,
+                placeholder: "54.000.000 (Standard TK/0)",
+                class: "form-control font-heading fs-4 fw-bold tabular-nums py-2 ft-text-growth",
+                data: { controller: "currency-input", tax_form_target: "deductionsInput", action: "input->tax-form#updateLivePreview change->tax-form#updateLivePreview" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+
+          <!-- Quick PTKP Chips -->
+          <div class="d-flex align-items-center gap-1.5 flex-wrap mt-2">
+            <span class="fs-9 text-muted me-1">PTKP:</span>
+            <% [
+              ['TK/0 (Single)', 54_000_000],
+              ['K/0 (Married)', 58_500_000],
+              ['K/1 (1 Dep)', 63_000_000],
+              ['K/2 (2 Dep)', 67_500_000],
+              ['K/3 (3 Dep)', 72_000_000]
+            ].each do |label, amt| %>
+              <button type="button" class="btn btn-sm p-1 px-2 rounded-2 border fs-9 ft-bg-surface-low ft-text-primary" 
+                      data-amount="<%= amt %>"
+                      data-action="click->tax-form#applyPtkp">
+                <%= label %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Filing Status</label>
+          <%= f.select :status,
+              ft_options_for_enum(Finance::Tax.statuses.keys),
+              {},
+              class: "form-select",
+              data: {
+                controller: "select2",
+                control: "select2",
+                select2_placeholder_value: "Filing Status"
+              } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Tax Amounts, Dates & Notes -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Tax Due & Tax Paid -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Total Tax Due (IDR)</label>
+            <div class="input-group">
+              <span class="input-group-text font-heading fw-bold px-3 fs-6 ft-bg-surface-low ft-text-secondary ft-border">Rp</span>
+              <%= f.text_field :tax_amount,
+                  value: tax.tax_amount&.cents&.positive? ? (tax.tax_amount.cents / 100) : nil,
+                  placeholder: "0",
+                  class: "form-control font-heading fs-5 fw-bold tabular-nums py-2 ft-text-risk",
+                  data: { controller: "currency-input", tax_form_target: "taxAmountInput", action: "input->tax-form#updateLivePreview change->tax-form#updateLivePreview" } %>
+            </div>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Tax Paid / Prepaid</label>
+            <div class="input-group">
+              <span class="input-group-text font-heading fw-bold px-3 fs-6 ft-bg-surface-low ft-text-secondary ft-border">Rp</span>
+              <%= f.text_field :tax_paid,
+                  value: tax.tax_paid&.cents&.positive? ? (tax.tax_paid.cents / 100) : nil,
+                  placeholder: "0",
+                  class: "form-control font-heading fs-5 fw-bold tabular-nums py-2 ft-text-growth",
+                  data: { controller: "currency-input", tax_form_target: "taxPaidInput", action: "input->tax-form#updateLivePreview change->tax-form#updateLivePreview" } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dates: Due Date & Filed Date -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Filing Due Date</label>
+            <%= f.text_field :due_at,
+                value: tax.due_at&.strftime('%Y-%m-%d'),
+                class: "form-control fs-7 py-2.5",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Date Filed</label>
+            <%= f.text_field :filed_at,
+                value: tax.filed_at&.strftime('%Y-%m-%d'),
+                class: "form-control fs-7 py-2.5",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+        </div>
+
+        <!-- Description / Notes (Quill Editor) -->
+        <div data-controller="quill" data-quill-placeholder-value="DJP Online BPE reference, bukti potong details, tax breakdown...">
+          <label class="form-label ft-label-uppercase mb-2">SPT Reference & Filing Notes</label>
+          <div class="ft-quill-wrap">
+            <div data-quill-target="editor" class="ft-quill-editor"></div>
+          </div>
+          <%= f.hidden_field :notes, data: { quill_target: "input" }, id: "tax_notes" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="ft-card p-3 d-flex justify-content-end align-items-center gap-3">
+    <%= link_to 'Cancel', user_finance_taxes_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2" %>
+    <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 shadow-sm border-0" do %>
+      <span class="material-symbols-outlined fs-5">save</span>
+      <span><%= tax.persisted? ? 'Update Tax Record' : 'Save Tax Record' %></span>
+    <% end %>
+  </div>
+<% end %>

@@ -18,11 +18,13 @@ module Modules
             owned_by: 'User'
           }.freeze
 
-          opts = opts.symbolize_keys.except!(default.keys)
+          opts = opts.symbolize_keys
+          merged_opts = default.merge(opts)
 
-          ::Plugins::Models::Concerns::Options.build_options(self, 'acts_as_space', default.merge(opts))
+          class_attribute :_acts_as_space_opts, default: merged_opts, instance_accessor: false
+          self._acts_as_space_opts = merged_opts
 
-          if block_given?
+          if block_given? && respond_to?(:acts_as_space_config_class)
             config = acts_as_space_config_class.new(self)
             config.instance_exec(&block)
           end
@@ -53,16 +55,16 @@ module Modules
             alias_method '#{as_klass}='.to_sym, 'connectable='.to_sym
           CODE
 
-          if connected_to_klass.present?
-            connected_to_constant = connected_to_klass.safe_constantize
-            parent_options        = connected_to_constant.send('_acts_as_space_opts')
-            parent_as_klass       = parent_options[:as].to_s
-            if parent_as_klass.present?
-              connections_constant.class_eval <<-CODE, __FILE__, __LINE__ + 1
-                delegate '#{parent_as_klass}'.to_sym, to: '#{as_klass}'.to_sym
-              CODE
-            end
-          end
+          return unless connected_to_klass.present?
+
+          connected_to_constant = connected_to_klass.safe_constantize
+          parent_options        = connected_to_constant.send('_acts_as_space_opts')
+          parent_as_klass       = parent_options[:as].to_s
+          return unless parent_as_klass.present?
+
+          connections_constant.class_eval <<-CODE, __FILE__, __LINE__ + 1
+            delegate '#{parent_as_klass}'.to_sym, to: '#{as_klass}'.to_sym
+          CODE
         end
       end
     end

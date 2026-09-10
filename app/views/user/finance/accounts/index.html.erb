@@ -1,0 +1,324 @@
+<%# FinTrack 360 Accounts & Wallets Management Dashboard %>
+
+<!-- Page Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+  <div>
+    <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Accounts & Wallets</h1>
+    <p class="fs-7 m-0 ft-text-secondary">Organize, track, and monitor balances across depository banks, digital e-wallets, credit cards, and cash funds.</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <%= link_to new_user_finance_record_path(type: :transfer), class: "ft-pill ft-pill-neutral text-decoration-none px-3 py-2 d-inline-flex align-items-center gap-1.5 fs-8", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Transfer between accounts" do %>
+      <span class="material-symbols-outlined fs-6">sync_alt</span>
+      <span>Transfer Funds</span>
+    <% end %>
+
+    <%= link_to new_user_finance_account_path, class: "ft-btn-add text-decoration-none shadow-sm", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Create new financial account" do %>
+      <span class="material-symbols-outlined fs-5">add</span>
+      <span>Add Account</span>
+    <% end %>
+  </div>
+</div>
+
+<!-- Top Bento Liquidity Summary Row -->
+<div class="row g-3 mb-4">
+  <!-- Total Net Liquidity -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="ft-card p-3 h-100 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="ft-label-uppercase">Total Net Liquidity</div>
+        <div class="font-heading fs-4 fw-bold tabular-nums mt-1 ft-text-primary">
+          <%= humanized_money_with_symbol @total_liquidity %>
+        </div>
+      </div>
+      <div class="ft-icon-box ft-icon-box-md ft-icon-box-primary">
+        <span class="material-symbols-outlined fs-4">account_balance_wallet</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banking Depository -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="ft-card p-3 h-100 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="ft-label-uppercase">Banking Depository</div>
+        <div class="font-heading fs-4 fw-bold tabular-nums mt-1 ft-text-growth">
+          <%= humanized_money_with_symbol @banking_balance %>
+        </div>
+      </div>
+      <div class="ft-icon-box ft-icon-box-md ft-icon-box-growth">
+        <span class="material-symbols-outlined fs-4">account_balance</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- E-Wallets & Cash -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="ft-card p-3 h-100 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="ft-label-uppercase">E-Wallets & Cash</div>
+        <div class="font-heading fs-4 fw-bold tabular-nums mt-1 ft-text-primary">
+          <%= humanized_money_with_symbol @ewallet_cash_balance %>
+        </div>
+      </div>
+      <div class="ft-icon-box ft-icon-box-md ft-icon-box-neutral">
+        <span class="material-symbols-outlined fs-4">phone_android</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credit & Liabilities -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="ft-card p-3 h-100 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="ft-label-uppercase">Credit & Liabilities</div>
+        <div class="font-heading fs-4 fw-bold tabular-nums mt-1 <%= @credit_debt_balance.cents.positive? ? 'ft-text-risk' : 'ft-text-primary' %>">
+          <%= @credit_debt_balance.cents.positive? ? "- " : "" %><%= humanized_money_with_symbol @credit_debt_balance %>
+        </div>
+      </div>
+      <div class="ft-icon-box ft-icon-box-md ft-icon-box-risk">
+        <span class="material-symbols-outlined fs-4">credit_card</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Liquidity Runway Anchor Card (Psychological Baseline Comparison) -->
+<div class="ft-card mb-4 p-4" style="border-left: 4px solid var(--ft-primary);">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-5 ft-text-primary">shield</span>
+        <h3 class="fs-6 fw-bold m-0 ft-text-primary">
+          Emergency Liquidity Runway: <span class="tabular-nums <%= @runway_months >= 3.0 ? 'ft-text-growth' : 'ft-text-warning' %>"><%= @runway_months %> Months</span>
+        </h3>
+      </div>
+      <p class="fs-8 text-muted m-0 mt-1">
+        Based on estimated 30-day burn rate of <strong><span class="tabular-nums"><%= humanized_money_with_symbol @monthly_burn %></span></strong>. Recommended safety buffer is <strong>3.0 – 6.0 Months</strong>.
+      </p>
+    </div>
+    <div class="d-flex flex-column align-items-md-end" style="min-width: 220px;">
+      <div class="d-flex justify-content-between w-100 fs-8 text-muted mb-1">
+        <span>0 mo</span>
+        <span class="fw-bold ft-text-primary">Target 3.0+ mo</span>
+        <span>6.0 mo</span>
+      </div>
+      <div class="ft-progress-wrap w-100" style="height: 8px;">
+        <div class="ft-progress-bar" style="height: 8px; width: <%= [(@runway_months / 6.0 * 100).round, 100].min %>%; background-color: <%= @runway_months >= 3.0 ? 'var(--ft-growth)' : 'var(--ft-warning)' %>; transition: width 1s ease;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Search & Filter Collapsible Toolbar -->
+<%
+  has_filters = params[:q].present? && (
+    params[:q][:name_or_notes_cont].present? ||
+    params[:q][:account_type_eq].present? ||
+    params[:q][:status_eq].present?
+  )
+%>
+<div class="ft-card mb-4 p-3 p-md-4" data-controller="collapsible">
+  <button type="button" class="d-flex justify-content-between align-items-center cursor-pointer w-100 border-0 bg-transparent p-0 text-start" data-action="click->collapsible#toggle">
+    <div class="d-flex align-items-center gap-2">
+      <span class="material-symbols-outlined fs-5 ft-text-primary">filter_list</span>
+      <span class="font-heading fs-6 fw-bold m-0 ft-text-primary">Search & Filters</span>
+      <% if has_filters %>
+        <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-primary-light border">Active Filters</span>
+      <% end %>
+    </div>
+    <div class="d-flex align-items-center gap-2 text-muted">
+      <span class="fs-8 d-none d-sm-inline" data-collapsible-target="label"><%= has_filters ? 'Click to collapse' : 'Click to filter accounts' %></span>
+      <span class="material-symbols-outlined fs-5 transition-all" data-collapsible-target="icon" style="transition: transform 0.2s ease; <%= 'transform: rotate(180deg);' if has_filters %>">expand_more</span>
+    </div>
+  </button>
+
+  <div data-collapsible-target="content" class="<%= 'd-none' unless has_filters %>" style="<%= 'display: none;' unless has_filters %>">
+    <hr class="my-3 ft-border-top">
+    <%= search_form_for @q, url: user_finance_accounts_path, method: :get, id: "accounts_filter_form", class: "row g-3" do |f| %>
+      <!-- Search Query (col-12 col-md-6) -->
+      <div class="col-12 col-md-6">
+        <label class="form-label ft-label-uppercase mb-1.5">Search Accounts</label>
+        <div class="ft-input-icon-wrap">
+          <span class="material-symbols-outlined ft-input-icon">search</span>
+          <%= f.search_field :name_or_notes_cont,
+              class: "form-control",
+              placeholder: "Search account name, institution, notes...",
+              style: "height: 42px;" %>
+        </div>
+      </div>
+
+      <!-- Account Type Filter (col-12 col-md-6) -->
+      <div class="col-12 col-md-6">
+        <label class="form-label ft-label-uppercase mb-1.5">Account Type</label>
+        <%= f.select :account_type_eq,
+            ft_options_for_enum(Finance::Account.account_types, value_as_integer: true),
+            { include_blank: "All Types" },
+            class: "form-select",
+            data: { controller: "select2", control: "select2" },
+            style: "height: 42px;",
+            onchange: "document.getElementById('accounts_filter_form').submit();" %>
+      </div>
+
+      <!-- Status Filter (col-12 col-md-6) -->
+      <div class="col-12 col-md-6">
+        <label class="form-label ft-label-uppercase mb-1.5">Status</label>
+        <%= f.select :status_eq,
+            ft_options_for_enum(Finance::Account.statuses, value_as_integer: true),
+            { include_blank: "All Statuses" },
+            class: "form-select",
+            data: { controller: "select2", control: "select2" },
+            style: "height: 42px;",
+            onchange: "document.getElementById('accounts_filter_form').submit();" %>
+      </div>
+
+      <!-- Action Buttons (col-12 col-md-6 with matching vertical alignment) -->
+      <div class="col-12 col-md-6">
+        <label class="form-label ft-label-uppercase mb-1.5 d-none d-md-block opacity-0">Actions</label>
+        <div class="d-flex align-items-center gap-2">
+          <%= button_tag type: :submit, class: "ft-btn-add flex-grow-1 justify-content-center shadow-sm border-0", style: "height: 42px;" do %>
+            <span class="material-symbols-outlined fs-5">filter_list</span>
+            <span>Apply Filters</span>
+          <% end %>
+          <%= link_to user_finance_accounts_path, class: "ft-pill ft-pill-neutral text-decoration-none px-3 d-flex align-items-center justify-content-center border-0 flex-shrink-0", style: "height: 42px;", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Reset filters" do %>
+            <span class="material-symbols-outlined fs-5">restart_alt</span>
+            <span class="d-none d-sm-inline ms-1">Reset</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Account Cards Grid -->
+<% if @accounts.any? %>
+  <div class="row g-3 g-md-4 mb-4">
+    <% @accounts.each do |account| %>
+      <%
+        account_color = ft_account_color(account)
+        account_icon = ft_account_icon(account)
+      %>
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between position-relative shadow-sm hover-shadow transition-all" style="border-left: 4px solid <%= account_color %>;">
+          <!-- Top Row: Icon, Name & Badges -->
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-3 p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: <%= account_color %>15; color: <%= account_color %>; min-width: 44px; height: 44px;">
+                  <span class="material-symbols-outlined fs-4"><%= account_icon %></span>
+                </div>
+                <div>
+                  <h3 class="font-heading fs-6 fw-bold mb-0 text-break ft-text-primary">
+                    <%= link_to account.name, user_finance_account_path(account), class: "text-decoration-none text-reset hover-primary" %>
+                  </h3>
+                  <div class="d-flex align-items-center gap-1.5 mt-1 flex-wrap">
+                    <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-surface-low ft-text-secondary border">
+                      <%= account.account_type.titleize %>
+                    </span>
+                    <% if account.is_default? %>
+                      <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-primary-light">
+                        DEFAULT
+                      </span>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Status Dot -->
+              <div>
+                <% if account.active? %>
+                  <span class="badge rounded-pill px-2 py-1 fs-9 d-inline-flex align-items-center gap-1 ft-bg-growth-light">
+                    <span class="rounded-circle" style="width: 6px; height: 6px; background-color: var(--ft-growth);"></span>
+                    <span>Active</span>
+                  </span>
+                <% elsif account.inactive? %>
+                  <span class="badge rounded-pill px-2 py-1 fs-9 ft-bg-warning-light">Inactive</span>
+                <% else %>
+                  <span class="badge rounded-pill px-2 py-1 fs-9 ft-bg-surface-low ft-text-muted border">Archived</span>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Notes preview if present -->
+            <% if account.notes.present? %>
+              <p class="fs-8 text-truncate mb-3 ft-text-secondary" style="max-width: 100%;">
+                <%= strip_quill_html(account.notes) %>
+              </p>
+            <% end %>
+          </div>
+
+          <!-- Bottom Row: Current Balance & Actions -->
+          <div class="pt-3 ft-border-top mt-3">
+            <div class="d-flex justify-content-between align-items-end">
+              <div>
+                <div class="ft-label-uppercase">Current Balance</div>
+                <div class="font-heading fs-4 fw-bold tabular-nums mt-0.5 <%= account.credit_card? || account.loan? ? 'ft-text-risk' : 'ft-text-primary' %>">
+                  <%= humanized_money_with_symbol account.balance %>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center gap-1">
+                <%= link_to user_finance_account_path(account), class: "ft-pill ft-pill-primary text-decoration-none px-2.5 py-1.5 fs-8 d-inline-flex align-items-center gap-1", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Account Ledger" do %>
+                  <span>Ledger</span>
+                  <span class="material-symbols-outlined fs-7">arrow_forward</span>
+                <% end %>
+
+                <!-- Dropdown Menu Controller -->
+                <div class="dropdown" data-controller="dropdown">
+                  <button class="btn btn-sm btn-icon p-1 rounded-circle border-0 bg-transparent ft-text-secondary" type="button" data-action="click->dropdown#toggle" aria-expanded="false">
+                    <span class="material-symbols-outlined fs-5">more_vert</span>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm py-1 ft-bg-surface ft-border" data-dropdown-target="menu" style="min-width: 170px; z-index: 1060;">
+                    <li>
+                      <%= link_to user_finance_account_path(account), class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 ft-text-primary" do %>
+                        <span class="material-symbols-outlined fs-6 ft-text-primary">visibility</span>
+                        <span>View Details</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= link_to edit_user_finance_account_path(account), class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 ft-text-primary" do %>
+                        <span class="material-symbols-outlined fs-6 ft-text-warning">edit</span>
+                        <span>Edit Account</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= link_to new_user_finance_record_path(account_id: account.id), class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 ft-text-primary" do %>
+                        <span class="material-symbols-outlined fs-6 ft-text-growth">add_circle</span>
+                        <span>Record Transaction</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= link_to user_finance_records_path(account_id: account.id), class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 ft-text-primary" do %>
+                        <span class="material-symbols-outlined fs-6 ft-text-secondary">receipt_long</span>
+                        <span>View Transactions</span>
+                      <% end %>
+                    </li>
+                    <li><hr class="dropdown-divider my-1 opacity-25"></li>
+                    <li>
+                      <%= link_to user_finance_account_path(account), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete the account '#{account.name}'?" }, class: "dropdown-item fs-8 py-2 text-danger d-flex align-items-center gap-2" do %>
+                        <span class="material-symbols-outlined fs-6">delete</span>
+                        <span>Delete Account</span>
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <!-- Empty State -->
+  <div class="ft-card text-center py-5">
+    <div class="ft-icon-box ft-icon-box-lg ft-icon-box-neutral p-3 rounded-circle d-inline-flex mb-3">
+      <span class="material-symbols-outlined fs-1">account_balance</span>
+    </div>
+    <h3 class="font-heading fs-5 fw-bold mb-1 ft-text-primary">No Accounts Found</h3>
+    <p class="fs-8 text-muted mb-3">Add your commercial bank accounts, digital e-wallets, or cash funds to track your net worth.</p>
+    <%= link_to new_user_finance_account_path, class: "ft-btn-add d-inline-flex" do %>
+      <span class="material-symbols-outlined">add</span>
+      <span>Add First Account</span>
+    <% end %>
+  </div>
+<% end %>

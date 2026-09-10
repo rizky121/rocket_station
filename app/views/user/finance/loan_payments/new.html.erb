@@ -1,0 +1,39 @@
+<%= render partial: 'user/finance/shared/navbar' %>
+
+<div class="card">
+  <div class="card-header border-0 pt-6">
+    <div class="card-title">
+      <h2>Add Payment for: <%= @loan.counterparty_name %></h2>
+    </div>
+  </div>
+  <div class="card-body pt-0">
+    <%= form_with(model: @payment,
+                  url: user_finance_loan_loan_payments_path(@loan),
+                  class: "form") do |f| %>
+      <div class="row g-9 mb-10">
+        <div class="col-md-4 fv-row">
+          <%= f.label :payment_type, class: "required form-label" %>
+          <%= f.select :payment_type, ft_options_for_enum(Finance::LoanPayment.payment_types.keys), {}, class: "form-select mb-2" %>
+        </div>
+        <div class="col-md-4 fv-row">
+          <%= f.label :amount, class: "required form-label" %>
+          <%= f.number_field :amount, class: "form-control mb-2", step: 0.01 %>
+        </div>
+        <div class="col-md-4 fv-row">
+          <%= f.label :paid_at, class: "required form-label" %>
+          <%= f.date_field :paid_at, class: "form-control mb-2" %>
+        </div>
+      </div>
+
+      <div class="mb-10 fv-row">
+        <%= f.label :notes, class: "form-label" %>
+        <%= f.text_area :notes, class: "form-control mb-2", rows: 3 %>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <a href="<%= user_finance_loan_path(@loan) %>" class="btn btn-light me-5">Cancel</a>
+        <%= f.submit "Save Payment", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

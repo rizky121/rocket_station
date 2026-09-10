@@ -1,0 +1,242 @@
+<%= form_with(model: insurance,
+              url: insurance.persisted? ? user_finance_insurance_path(insurance) : user_finance_insurances_path,
+              class: "ft-form d-flex flex-column gap-4",
+              html: { id: "insurance_form", data: { controller: "insurance-form" } }) do |f| %>
+
+  <!-- Interactive Live Policy Preview Hero Card -->
+  <div class="ft-card p-3 p-md-4" data-insurance-form-target="cardPreview" style="border-left: 4px solid var(--ft-primary);">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div data-insurance-form-target="iconBox" class="ft-icon-box ft-icon-box-lg ft-icon-box-primary shadow-sm" 
+             style="font-size: 1.6rem;">
+          <span class="material-symbols-outlined fs-3">health_and_safety</span>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-0.5">
+            <h4 class="font-heading fs-5 fw-bold m-0 ft-text-primary" data-insurance-form-target="namePreview"><%= insurance.name.presence || 'Policy Name' %></h4>
+            <span class="badge rounded-pill px-2.5 py-1 fs-9 ft-bg-surface-low ft-text-primary border" data-insurance-form-target="typeBadge">
+              <%= insurance.insurance_type&.titleize || 'Health' %>
+            </span>
+          </div>
+          <div class="fs-8 text-muted">
+            <span data-insurance-form-target="providerPreview">Provider: <%= insurance.provider.presence || 'Not Specified' %></span>
+            <span class="ms-1">• <%= insurance.next_payment_at.present? ? "Renewal #{insurance.next_payment_at.strftime('%d %b %Y')}" : "No renewal date" %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coverage & Premium Stats -->
+      <div class="text-start text-md-end w-100 w-md-auto" style="min-width: 220px;">
+        <div class="d-flex justify-content-between justify-content-md-end align-items-baseline gap-2">
+          <span class="fs-9 text-uppercase fw-bold text-muted">Sum Insured:</span>
+          <span class="font-heading fs-5 fw-bold tabular-nums ft-text-primary" data-insurance-form-target="coveragePreview">
+            <%= humanized_money_with_symbol(insurance.coverage_amount || Money.new(0)) %>
+          </span>
+        </div>
+        <div class="d-flex justify-content-between justify-content-md-end align-items-center gap-2 mt-1">
+          <span class="fs-9 text-muted">Premium: <strong data-insurance-form-target="premiumPreview" class="ft-text-growth"><%= humanized_money_with_symbol(insurance.premium_amount || Money.new(0)) %></strong></span>
+          <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-surface-low ft-text-secondary"><%= insurance.premium_period&.titleize || 'Annual' %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Policy Identity & Coverage -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Policy Name -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Policy Name</label>
+          <%= f.text_field :name,
+              placeholder: "e.g., PRUPrime Healthcare Plus, BPJS Kesehatan Mandiri",
+              class: "form-control fs-7",
+              data: { insurance_form_target: "nameInput", action: "input->insurance-form#updateLivePreview change->insurance-form#updateLivePreview" },
+              style: "height: 42px;" %>
+          <% if insurance.errors[:name].any? %>
+            <div class="fs-8 text-danger mt-1"><%= insurance.errors[:name].join(', ') %></div>
+          <% end %>
+        </div>
+
+        <!-- Provider & Policy Number -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Insurance Provider</label>
+            <%= f.text_field :provider,
+                placeholder: "e.g., Prudential, Allianz, Manulife",
+                class: "form-control fs-7",
+                data: { insurance_form_target: "providerInput", action: "input->insurance-form#updateLivePreview change->insurance-form#updateLivePreview" },
+                style: "height: 42px;" %>
+            <% if insurance.errors[:provider].any? %>
+              <div class="fs-8 text-danger mt-1"><%= insurance.errors[:provider].join(', ') %></div>
+            <% end %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Policy Number</label>
+            <%= f.text_field :policy_number,
+                placeholder: "e.g., POL-99283-ID",
+                class: "form-control fs-7",
+                style: "height: 42px;" %>
+          </div>
+        </div>
+
+        <!-- Insurance Type & Status -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Coverage Type</label>
+            <%= f.select :insurance_type,
+                ft_options_for_enum(Finance::Insurance.insurance_types.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Type"
+                } %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Policy Status</label>
+            <%= f.select :status,
+                ft_options_for_enum(Finance::Insurance.statuses.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Status"
+                } %>
+          </div>
+        </div>
+
+        <!-- Maximum Coverage Limit (Standardized Input Group) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Total Coverage Amount (IDR)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-4 fs-3 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :coverage_amount,
+                value: insurance.coverage_amount&.cents&.positive? ? (insurance.coverage_amount.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-primary",
+                data: { controller: "currency-input", insurance_form_target: "coverageInput", action: "input->insurance-form#updateLivePreview change->insurance-form#updateLivePreview" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+
+          <!-- Quick Coverage Chips -->
+          <div class="d-flex align-items-center gap-1.5 flex-wrap mt-2">
+            <span class="fs-9 text-muted me-1">Chips:</span>
+            <% [100_000_000, 250_000_000, 500_000_000, 1_000_000_000, 2_000_000_000].each do |amt| %>
+              <button type="button" class="btn btn-sm p-1 px-2 rounded-2 border fs-9 ft-bg-surface-low ft-text-primary" 
+                      data-amount="<%= amt %>"
+                      data-action="click->insurance-form#applyCoverage">
+                <%= amt >= 1_000_000_000 ? "Rp #{amt / 1_000_000_000}B" : "Rp #{amt / 1_000_000}M" %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Premiums, Dates & Beneficiary -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Premium Amount & Frequency -->
+        <div class="row g-3">
+          <div class="col-7">
+            <label class="form-label ft-label-uppercase mb-2">Premium Amount (IDR)</label>
+            <div class="input-group">
+              <span class="input-group-text font-heading fw-bold px-3 fs-5 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+              <%= f.text_field :premium_amount,
+                  value: insurance.premium_amount&.cents&.positive? ? (insurance.premium_amount.cents / 100) : nil,
+                  placeholder: "0",
+                  class: "form-control font-heading fs-4 fw-bold tabular-nums py-2 ft-text-growth",
+                  data: { controller: "currency-input", insurance_form_target: "premiumInput", action: "input->insurance-form#updateLivePreview change->insurance-form#updateLivePreview" },
+                  style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+            </div>
+          </div>
+          <div class="col-5">
+            <label class="form-label ft-label-uppercase mb-2">Payment Frequency</label>
+            <%= f.select :premium_period,
+                ft_options_for_enum(Finance::Insurance.premium_periods.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Frequency"
+                } %>
+          </div>
+        </div>
+
+        <!-- Dates: Next Payment & Policy Start/End -->
+        <div class="row g-3">
+          <div class="col-4">
+            <label class="form-label ft-label-uppercase mb-2">Next Renewal</label>
+            <%= f.text_field :next_payment_at,
+                value: insurance.next_payment_at&.strftime('%Y-%m-%d'),
+                class: "form-control fs-7",
+                style: "height: 42px;",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+          <div class="col-4">
+            <label class="form-label ft-label-uppercase mb-2">Start Date</label>
+            <%= f.text_field :starts_at,
+                value: insurance.starts_at&.strftime('%Y-%m-%d'),
+                class: "form-control fs-7",
+                style: "height: 42px;",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+          <div class="col-4">
+            <label class="form-label ft-label-uppercase mb-2">Expiry / Maturity</label>
+            <%= f.text_field :ends_at,
+                value: insurance.ends_at&.strftime('%Y-%m-%d'),
+                class: "form-control fs-7",
+                style: "height: 42px;",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+        </div>
+
+        <!-- Beneficiary & Contact -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Beneficiary / Claim Emergency Contact</label>
+          <%= f.text_field :beneficiary,
+              placeholder: "e.g., Spouse / Child Name, Emergency Agent: 0812-xxxx",
+              class: "form-control fs-7",
+              style: "height: 42px;" %>
+        </div>
+
+        <!-- Description / Notes (Quill Editor) -->
+        <div data-controller="quill" data-quill-placeholder-value="Coverage breakdown, exclusions, claim procedures...">
+          <label class="form-label ft-label-uppercase mb-2">Policy Notes & Coverage Scope</label>
+          <div class="ft-quill-wrap">
+            <div data-quill-target="editor" class="ft-quill-editor"></div>
+          </div>
+          <%= f.hidden_field :notes, data: { quill_target: "input" }, id: "insurance_notes" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="ft-card p-3 d-flex justify-content-end align-items-center gap-3">
+    <%= link_to 'Cancel', user_finance_insurances_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2" %>
+    <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 shadow-sm border-0" do %>
+      <span class="material-symbols-outlined fs-5">save</span>
+      <span><%= insurance.persisted? ? 'Update Policy' : 'Save Policy' %></span>
+    <% end %>
+  </div>
+<% end %>

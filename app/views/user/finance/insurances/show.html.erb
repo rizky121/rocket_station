@@ -1,0 +1,166 @@
+<div class="d-flex flex-column gap-4">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <%= link_to user_finance_insurances_path, class: "ft-pill ft-pill-neutral text-decoration-none px-3 py-1.5 d-inline-flex align-items-center gap-1 fs-8" do %>
+          <span class="material-symbols-outlined fs-6">arrow_back</span>
+          <span>Insurance Policies</span>
+        <% end %>
+        <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-secondary border">
+          <%= @insurance.insurance_type&.titleize %>
+        </span>
+        <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-growth-light border border-success">
+          <%= @insurance.status.titleize %>
+        </span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <h1 class="font-heading fs-2 fw-bolder mb-0 ft-text-primary"><%= @insurance.name %></h1>
+      </div>
+      <div class="fs-8 mt-1 ft-text-secondary">
+        <%= @insurance.provider %> • <span class="data-mono font-bold"><%= @insurance.policy_number.presence || 'No Policy Number' %></span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <%= link_to edit_user_finance_insurance_path(@insurance), class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2 d-inline-flex align-items-center gap-2", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Policy Details" do %>
+        <span class="material-symbols-outlined fs-6">edit</span>
+        <span>Edit Policy</span>
+      <% end %>
+
+      <%= button_to user_finance_insurance_path(@insurance), method: :delete, data: { turbo_confirm: "Are you sure you want to delete policy '#{@insurance.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, title: "Delete Policy", class: "btn btn-danger px-3 py-2 d-inline-flex align-items-center gap-1 rounded-3 fs-8" do %>
+        <span class="material-symbols-outlined fs-6">delete</span>
+        <span>Delete</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Hero Coverage Cards Grid -->
+  <div class="row g-3">
+    <!-- Card 1: Total Coverage Limit -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Maximum Coverage Limit</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-growth">
+              <%= humanized_money_with_symbol @insurance.coverage_amount %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-primary">
+            <span class="material-symbols-outlined fs-3">health_and_safety</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Protected asset / health umbrella
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Premium Outlay -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Premium Amount</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-primary">
+              <%= humanized_money_with_symbol @insurance.premium_amount %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-neutral">
+            <span class="material-symbols-outlined fs-3">payments</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Billed <strong><%= @insurance.premium_period&.titleize || 'Monthly' %></strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Next Renewal -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Next Renewal Date</div>
+            <div class="font-heading fs-3 fw-bold mt-1 ft-text-primary">
+              <%= @insurance.next_payment_at.present? ? @insurance.next_payment_at.strftime('%d %b %Y') : 'Not Scheduled' %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-growth">
+            <span class="material-symbols-outlined fs-3">event_available</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          <% if @insurance.next_payment_at.present? %>
+            <% days_left = (@insurance.next_payment_at - Date.current).to_i %>
+            <%= days_left.positive? ? "#{days_left} days until next billing" : "Due for renewal" %>
+          <% else %>
+            Ongoing policy
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policy Key Info Details Grid -->
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="ft-card p-4 h-100 d-flex flex-column gap-3">
+        <div class="font-heading fs-5 fw-bold ft-text-primary">Policy Details</div>
+        
+        <div class="d-flex flex-column">
+          <div class="ft-detail-item">
+            <span class="ft-detail-label">Provider / Company</span>
+            <strong class="ft-detail-value"><%= @insurance.provider %></strong>
+          </div>
+
+          <div class="ft-detail-item">
+            <span class="ft-detail-label">Policy Number</span>
+            <strong class="ft-detail-value data-mono"><%= @insurance.policy_number.presence || '—' %></strong>
+          </div>
+
+          <div class="ft-detail-item">
+            <span class="ft-detail-label">Coverage Type</span>
+            <strong class="ft-detail-value"><%= @insurance.insurance_type&.titleize %></strong>
+          </div>
+
+          <div class="ft-detail-item">
+            <span class="ft-detail-label">Primary Beneficiary</span>
+            <strong class="ft-detail-value"><%= @insurance.beneficiary.presence || 'Self / Primary' %></strong>
+          </div>
+
+          <div class="ft-detail-item">
+            <span class="ft-detail-label">Policy Start Date</span>
+            <strong class="ft-detail-value"><%= @insurance.starts_at&.strftime('%d %b %Y') || '—' %></strong>
+          </div>
+
+          <div class="ft-detail-item">
+            <span class="ft-detail-label">Expiry / Term End</span>
+            <strong class="ft-detail-value"><%= @insurance.ends_at&.strftime('%d %b %Y') || 'Lifetime / Ongoing' %></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Coverage Terms & Inclusions -->
+    <div class="col-12 col-lg-7">
+      <div class="ft-card p-4 h-100 d-flex flex-column gap-3">
+        <div class="font-heading fs-5 fw-bold ft-text-primary">Coverage Terms, Notes & Network</div>
+        
+        <% if @insurance.notes.present? %>
+          <div class="fs-7 ft-text-primary">
+            <%= sanitize @insurance.notes %>
+          </div>
+        <% else %>
+          <div class="text-center py-5 d-flex flex-column align-items-center justify-content-center gap-2">
+            <span class="material-symbols-outlined fs-2 ft-text-muted">description</span>
+            <div class="fs-7 fw-semibold ft-text-secondary">No Specific Terms or Notes Recorded</div>
+            <p class="fs-8 mb-0 ft-text-muted">Edit this policy to add hospital network details, claim procedures, or policy clauses.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

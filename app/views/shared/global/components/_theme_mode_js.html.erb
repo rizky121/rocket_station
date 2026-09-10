@@ -1,20 +1,61 @@
 <script>
-  var defaultThemeMode = "light";
-  var themeMode;
-  if ( document.documentElement ) {
-    if ( document.documentElement.hasAttribute("data-bs-theme-mode")) {
-      themeMode = document.documentElement.getAttribute("data-bs-theme-mode");
-    } else {
-      if ( localStorage.getItem("data-bs-theme") !== null ) {
-        themeMode = localStorage.getItem("data-bs-theme");
-      } else {
-        themeMode = defaultThemeMode;
+  (function() {
+    function applyTheme(mode) {
+      if (!mode) {
+        mode = localStorage.getItem("data-bs-theme") || "light";
+      }
+      if (mode === "system") {
+        mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-bs-theme", mode);
+      document.documentElement.classList.remove("light", "dark");
+      document.documentElement.classList.add(mode);
+      
+      const themeIcon = document.getElementById("ft_theme_icon");
+      if (themeIcon) {
+        themeIcon.textContent = mode === "dark" ? "light_mode" : "dark_mode";
+      }
+      const themeIconMobile = document.getElementById("ft_theme_icon_mobile");
+      if (themeIconMobile) {
+        themeIconMobile.textContent = mode === "dark" ? "light_mode" : "dark_mode";
       }
     }
 
-    if (themeMode === "system") {
-      themeMode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    document.documentElement.setAttribute("data-bs-theme", themeMode);
-  }
+    window.toggleThemeMode = function() {
+      const current = document.documentElement.getAttribute("data-bs-theme") || "light";
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem("data-bs-theme", next);
+      applyTheme(next);
+    };
+
+    window.toggleMobileSidebar = function() {
+      const sidebar = document.getElementById("ft_sidebar");
+      const overlay = document.getElementById("ft_sidebar_overlay");
+      if (sidebar) {
+        sidebar.classList.toggle("show");
+      }
+      if (overlay) {
+        overlay.classList.toggle("show");
+      }
+    };
+
+    window.closeMobileSidebar = function() {
+      const sidebar = document.getElementById("ft_sidebar");
+      const overlay = document.getElementById("ft_sidebar_overlay");
+      if (sidebar) sidebar.classList.remove("show");
+      if (overlay) overlay.classList.remove("show");
+    };
+
+    // Apply on initial execution
+    applyTheme();
+
+    // Re-apply on Turbo navigations & auto close mobile sidebar
+    document.addEventListener("turbo:load", function() {
+      applyTheme();
+      window.closeMobileSidebar();
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+      applyTheme();
+    });
+  })();
 </script>

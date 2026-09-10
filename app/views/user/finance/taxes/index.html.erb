@@ -1,0 +1,312 @@
+<div class="d-flex flex-column gap-4">
+  <!-- Page Header & Actions -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Annual Tax Records & Filing</h1>
+      <p class="fs-7 mb-2 ft-text-secondary">Track annual tax liabilities, deductions, SPT filing compliance, and payments.</p>
+      
+      <!-- Tax Year Pills -->
+      <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
+        <%= link_to user_finance_taxes_path, class: "ft-pill #{ @selected_year.nil? ? 'ft-pill-primary' : 'ft-pill-neutral' } text-decoration-none px-3 py-1 fs-8" do %>
+          All Years
+        <% end %>
+        <% @available_years.each do |yr| %>
+          <%= link_to user_finance_taxes_path(year: yr), class: "ft-pill #{ @selected_year == yr ? 'ft-pill-primary' : 'ft-pill-neutral' } text-decoration-none px-3 py-1 fs-8" do %>
+            <%= yr %> <%= '(Current)' if yr == Date.current.year %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <%= link_to new_user_finance_tax_path(year: @selected_year), class: "ft-btn-add text-decoration-none shadow-sm", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Add new annual tax record" do %>
+        <span class="material-symbols-outlined fs-5">add</span>
+        <span>Add Tax Record</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- 3-Card Summary Grid (Bento Style) -->
+  <div class="row g-3">
+    <!-- Card 1: Gross & Taxable Income -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div>
+          <div class="ft-label-uppercase mb-3">Income Summary</div>
+          <div class="d-flex justify-content-between align-items-center mb-2 fs-8">
+            <span class="ft-text-secondary">Gross Income</span>
+            <span class="font-heading fw-semibold tabular-nums ft-text-primary"><%= humanized_money_with_symbol @gross_income %></span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pb-2 ft-border-bottom fs-8">
+            <span class="ft-text-secondary">Deductions (PTKP/Costs)</span>
+            <span class="font-heading fw-semibold tabular-nums ft-text-growth">- <%= humanized_money_with_symbol @deductions %></span>
+          </div>
+        </div>
+        <div>
+          <div class="fs-8 ft-text-secondary">Taxable Income Basis (PKP)</div>
+          <div class="font-heading fs-3 fw-bold tabular-nums mt-0.5 ft-text-growth">
+            <%= humanized_money_with_symbol @taxable_income %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Tax Liability & Paid -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div>
+          <div class="ft-label-uppercase mb-3">Tax Liability</div>
+          <div class="d-flex justify-content-between align-items-center mb-2 fs-8">
+            <span class="ft-text-secondary">Total Tax Due</span>
+            <span class="font-heading fw-semibold tabular-nums ft-text-risk"><%= humanized_money_with_symbol @total_tax_due %></span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pb-2 ft-border-bottom fs-8">
+            <span class="ft-text-secondary">Total Tax Paid / Prepaid</span>
+            <span class="font-heading fw-semibold tabular-nums ft-text-growth"><%= humanized_money_with_symbol @total_tax_paid %></span>
+          </div>
+        </div>
+        <div>
+          <div class="fs-8 ft-text-secondary"><%= @net_tax_diff_cents.positive? ? 'Remaining Tax Payable' : 'Tax Fully Settled' %></div>
+          <div class="font-heading fs-3 fw-bold tabular-nums mt-0.5 <%= @net_tax_diff_cents.positive? ? 'ft-text-risk' : 'ft-text-growth' %>">
+            <%= @net_tax_diff_cents.positive? ? humanized_money_with_symbol(Money.new(@net_tax_diff_cents)) : 'Rp 0 (Settled)' %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Filing & Compliance Status -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div>
+          <div class="ft-label-uppercase mb-3">Filing Compliance</div>
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="ft-pill ft-pill-growth fs-8">
+              <%= @filed_or_paid_count %> of <%= @total_taxes_count %> Filed / Paid
+            </span>
+          </div>
+          <p class="fs-8 mb-0 ft-text-secondary">
+            Annual SPT filing deadline: <strong>31 March</strong> for individual tax returns (1770 / 1770 S).
+          </p>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Keep Bukti Potong 1721-A1 and records ready for DJP Online e-Filing.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Section (Standardized Collapsible Stimulus) -->
+  <div class="ft-card p-0 overflow-hidden" data-controller="collapsible" data-collapsible-open-value="<%= @has_active_filters %>">
+    <div class="p-3 d-flex justify-content-between align-items-center cursor-pointer select-none ft-bg-surface-low ft-border-bottom" 
+         data-action="click->collapsible#toggle">
+      <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-5 ft-text-primary">filter_list</span>
+        <span class="font-heading fs-6 fw-bold ft-text-primary">Filter Tax Records</span>
+        <% if @has_active_filters %>
+          <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-primary-light">Active Filters</span>
+        <% end %>
+      </div>
+      <button type="button" class="btn btn-sm btn-icon p-1 text-secondary bg-transparent border-0">
+        <span class="material-symbols-outlined fs-5 transition-transform" data-collapsible-target="icon" style="transition: transform 0.2s ease;">expand_more</span>
+      </button>
+    </div>
+
+    <div data-collapsible-target="content" class="<%= @has_active_filters ? '' : 'd-none' %>">
+      <%= search_form_for @q, url: user_finance_taxes_path, method: :get, class: "p-3 p-md-4" do |f| %>
+        <%= hidden_field_tag :year, @selected_year if @selected_year.present? %>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-lg-4">
+            <label class="form-label fs-8 text-uppercase fw-bold mb-1 ft-text-secondary">Tax Type</label>
+            <%= f.select :tax_type_eq,
+                ft_options_for_enum(Finance::Tax.tax_types, value_as_integer: true),
+                { include_blank: "All Tax Types" },
+                class: "form-select fs-7" %>
+          </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <label class="form-label fs-8 text-uppercase fw-bold mb-1 ft-text-secondary">Filing Status</label>
+            <%= f.select :status_eq,
+                ft_options_for_enum(Finance::Tax.statuses, value_as_integer: true),
+                { include_blank: "All Statuses" },
+                class: "form-select fs-7" %>
+          </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <label class="form-label fs-8 text-uppercase fw-bold mb-1 ft-text-secondary">Tax Year</label>
+            <%= f.search_field :tax_year_eq, placeholder: "e.g., 2026", class: "form-control fs-7" %>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center gap-2 mt-3 pt-3 ft-border-top">
+          <%= link_to user_finance_taxes_path, class: "ft-pill ft-pill-neutral text-decoration-none px-3 py-1.5 fs-8" do %>
+            <span>Reset</span>
+          <% end %>
+          <%= f.button type: :submit, class: "ft-btn-add px-4 py-1.5 fs-8 border-0 shadow-sm" do %>
+            <span class="material-symbols-outlined fs-6">search</span>
+            <span>Apply Filters</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Taxes Ledger Table & Card Grid -->
+  <div class="ft-card p-0 overflow-hidden">
+    <div class="p-3 ft-border-bottom d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="font-heading fs-5 fw-bold ft-text-primary">Tax Records Ledger</span>
+        <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-secondary border"><%= @taxes.count %></span>
+      </div>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="table-responsive d-none d-md-block mb-0">
+      <table class="table align-middle mb-0">
+        <thead class="ft-bg-surface-low">
+          <tr>
+            <th class="ps-4 py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Tax Year</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Type</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Gross Income</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Taxable Basis</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Tax Due</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Paid</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Status</th>
+            <th class="pe-4 py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @taxes.any? %>
+            <% @taxes.each do |tax| %>
+              <tr>
+                <!-- Tax Year -->
+                <td class="ps-4 py-3">
+                  <%= link_to user_finance_tax_path(tax), class: "font-heading fs-6 fw-bold text-decoration-none d-block ft-text-primary" do %>
+                    <%= tax.tax_year %>
+                  <% end %>
+                  <div class="fs-8 ft-text-muted">
+                    Due: <%= tax.due_at&.strftime('%d %b %Y') || '31 Mar' %>
+                  </div>
+                </td>
+
+                <!-- Type -->
+                <td class="py-3">
+                  <span class="badge rounded-pill px-2.5 py-1 fs-9 ft-bg-surface-low ft-text-secondary border">
+                    <%= tax.tax_type&.titleize %>
+                  </span>
+                </td>
+
+                <!-- Gross Income -->
+                <td class="py-3 text-end">
+                  <span class="font-heading fs-7 fw-semibold tabular-nums ft-text-primary">
+                    <%= humanized_money_with_symbol tax.gross_income %>
+                  </span>
+                </td>
+
+                <!-- Taxable Basis -->
+                <td class="py-3 text-end">
+                  <span class="font-heading fs-7 fw-semibold tabular-nums ft-text-primary">
+                    <%= humanized_money_with_symbol tax.taxable_income %>
+                  </span>
+                </td>
+
+                <!-- Tax Due -->
+                <td class="py-3 text-end">
+                  <span class="font-heading fs-7 fw-bold tabular-nums ft-text-risk">
+                    <%= humanized_money_with_symbol tax.tax_amount %>
+                  </span>
+                </td>
+
+                <!-- Paid -->
+                <td class="py-3 text-end">
+                  <span class="font-heading fs-7 fw-bold tabular-nums ft-text-growth">
+                    <%= humanized_money_with_symbol tax.tax_paid %>
+                  </span>
+                </td>
+
+                <!-- Status -->
+                <td class="py-3">
+                  <span class="ft-pill <%= ft_tax_status_pill_class(tax) %> fs-9">
+                    <%= tax.status&.titleize %>
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td class="pe-4 py-3 text-end">
+                  <div class="d-inline-flex align-items-center gap-1.5">
+                    <%= link_to user_finance_tax_path(tax), class: "ft-action-btn ft-action-view", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Details" do %>
+                      <span class="material-symbols-outlined">visibility</span>
+                    <% end %>
+
+                    <%= link_to edit_user_finance_tax_path(tax), class: "ft-action-btn ft-action-edit", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Record" do %>
+                      <span class="material-symbols-outlined">edit</span>
+                    <% end %>
+
+                    <% if tax.draft? %>
+                      <%= button_to file_user_finance_tax_path(tax), method: :patch, class: "ft-action-btn ft-action-run", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Mark as Filed" do %>
+                        <span class="material-symbols-outlined">check_circle</span>
+                      <% end %>
+                    <% end %>
+
+                    <% unless tax.paid? %>
+                      <%= button_to pay_user_finance_tax_path(tax), method: :patch, class: "ft-action-btn ft-action-run", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Mark as Paid" do %>
+                        <span class="material-symbols-outlined">payments</span>
+                      <% end %>
+                    <% end %>
+
+                    <%= button_to user_finance_tax_path(tax), method: :delete, data: { turbo_confirm: "Are you sure you want to remove tax record for #{tax.tax_year}?", bs_toggle: "tooltip", bs_placement: "top" }, class: "ft-action-btn ft-action-delete", title: "Delete Record" do %>
+                      <span class="material-symbols-outlined">delete</span>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="8" class="text-center py-5">
+                <div class="d-flex flex-column align-items-center justify-content-center gap-2">
+                  <span class="material-symbols-outlined fs-1 ft-text-muted">account_balance_wallet</span>
+                  <div class="fs-6 fw-bold ft-text-primary">No Tax Records Found</div>
+                  <div class="fs-8 ft-text-secondary">Start recording annual income, deductible PTKP, and tax liability calculations.</div>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Responsive Cards View -->
+    <div class="d-md-none p-3 d-flex flex-column gap-3">
+      <% if @taxes.any? %>
+        <% @taxes.each do |tax| %>
+          <div class="p-3 rounded-3 ft-bg-surface ft-border" style="border-left: 4px solid var(--ft-primary) !important;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <%= link_to user_finance_tax_path(tax), class: "font-heading fs-6 fw-bold text-decoration-none ft-text-primary" do %>
+                  Tax Year <%= tax.tax_year %>
+                <% end %>
+                <div class="d-flex align-items-center gap-1.5 mt-0.5">
+                  <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-surface-low ft-text-secondary"><%= tax.tax_type&.titleize %></span>
+                  <span class="ft-pill <%= ft_tax_status_pill_class(tax) %> fs-9"><%= tax.status&.titleize %></span>
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="font-heading fs-6 fw-bold tabular-nums ft-text-risk"><%= humanized_money_with_symbol tax.tax_amount %></div>
+                <div class="fs-9 text-muted">Tax Due</div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center pt-2 ft-border-top fs-8 text-muted">
+              <span>Paid: <strong class="ft-text-growth"><span class="tabular-nums"><%= humanized_money_with_symbol tax.tax_paid %></span></strong></span>
+              <%= link_to user_finance_tax_path(tax), class: "text-decoration-none fs-8 fw-semibold ft-text-primary" do %>
+                View Details →
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-4">
+          <p class="fs-8 ft-text-muted m-0">No tax records registered.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

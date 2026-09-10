@@ -1,0 +1,121 @@
+<%# FinTrack 360 Sticky Blurred Top Navbar %>
+<header class="ft-header" id="ft_header">
+  <!-- Mobile Mode (d-flex d-lg-none): High-End iOS Header -->
+  <div class="d-flex d-lg-none justify-content-between align-items-center w-100 py-1">
+    <div class="d-flex align-items-center gap-3">
+      <div class="ft-mobile-logo-icon shadow-sm">
+        <span class="material-symbols-outlined fs-5 filled">rocket_launch</span>
+      </div>
+      <div>
+        <div class="font-heading fs-6 fw-bold" style="color: var(--ft-text-primary); line-height: 1.15; letter-spacing: -0.02em;">
+          FinTrack <span style="color: var(--ft-primary);">360</span>
+        </div>
+        <div class="fs-9 text-muted fw-semibold" style="line-height: 1; letter-spacing: 0.04em;">WEALTH MANAGEMENT</div>
+      </div>
+    </div>
+
+    <!-- Theme Switcher Toggle Button (Mobile Pill) -->
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" 
+              class="ft-theme-toggle-btn-mobile" 
+              id="ft_theme_toggle_btn_mobile" 
+              onclick="toggleThemeMode()" 
+              title="Toggle Dark / Light Mode"
+              aria-label="Toggle Dark / Light Mode">
+        <span class="material-symbols-outlined fs-5" id="ft_theme_icon_mobile">dark_mode</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Desktop Mode (d-none d-lg-flex): Search + Actions + User Profile -->
+  <div class="d-none d-lg-flex align-items-center justify-content-between w-100 gap-4">
+    <!-- Left: Global Search Input -->
+    <div class="ft-search-box flex-grow-1" style="max-width: 36rem;">
+      <div class="ft-input-icon-wrap">
+        <span class="material-symbols-outlined ft-input-icon">search</span>
+        <input type="text"
+               id="ft_global_search"
+               placeholder="Search records, accounts, plannings, investments..."
+               class="form-control"
+               autocomplete="off" />
+      </div>
+    </div>
+
+    <!-- Right: Actions & User Profile Dropdown -->
+    <div class="ft-header-actions d-flex align-items-center gap-3 flex-shrink-0">
+      <!-- Primary CTA: Add Transaction -->
+      <button type="button" 
+              class="ft-btn-add px-4 py-2 shadow-sm text-nowrap" 
+              data-bs-toggle="modal" 
+              data-bs-target="#ft_quick_transaction_modal"
+              title="Add Quick Transaction">
+        <span class="material-symbols-outlined fs-5">add</span>
+        <span>Add Transaction</span>
+      </button>
+
+      <!-- Theme Switcher Toggle Button -->
+      <button type="button" 
+              class="ft-icon-btn p-2" 
+              id="ft_theme_toggle_btn" 
+              onclick="toggleThemeMode()" 
+              title="Toggle Dark / Light Mode"
+              aria-label="Toggle Dark / Light Mode">
+        <span class="material-symbols-outlined fs-5" id="ft_theme_icon">dark_mode</span>
+      </button>
+
+      <!-- Vertical Divider -->
+      <div class="ft-divider"></div>
+
+      <!-- User Profile Dropdown Menu -->
+      <div class="dropdown" data-controller="dropdown">
+        <button class="btn p-0 border-0 bg-transparent ft-user-profile dropdown-toggle d-flex align-items-center gap-2.5 shadow-none"
+                type="button"
+                id="userProfileDropdown"
+                data-action="click->dropdown#toggle"
+                aria-expanded="false"
+                style="outline: none;">
+          <div class="ft-user-text text-end">
+            <p class="ft-user-name mb-0"><%= current_user&.full_name.presence || 'FinTrack User' %></p>
+            <p class="ft-user-role mb-0">Premium Member</p>
+          </div>
+          <% if current_user&.avatar_url.present? %>
+            <%= image_tag current_user.avatar_url, alt: "User Profile", class: "ft-user-avatar" %>
+          <% else %>
+            <div class="ft-user-avatar d-flex align-items-center justify-content-center shadow-sm" style="background-color: var(--ft-primary); color: #FFF; font-weight: 700; font-size: 0.875rem;">
+              <%= current_user&.initial_name.presence || 'FT' %>
+            </div>
+          <% end %>
+        </button>
+
+        <!-- Dropdown items: Edit Profile, Settings, Logout -->
+        <ul class="dropdown-menu dropdown-menu-end shadow-lg py-2 rounded-3 border"
+            aria-labelledby="userProfileDropdown"
+            data-dropdown-target="menu"
+            style="background-color: var(--ft-surface); border-color: var(--ft-border) !important; min-width: 220px; z-index: 1060;">
+          <li>
+            <%= link_to edit_user_registration_path, class: "dropdown-item d-flex align-items-center gap-2.5 py-2 px-3 fs-8", style: "color: var(--ft-text-primary);" do %>
+              <span class="material-symbols-outlined fs-6" style="color: var(--ft-primary);">person</span>
+              <span>Edit Profile</span>
+            <% end %>
+          </li>
+          <li>
+            <%= link_to edit_user_registration_path, class: "dropdown-item d-flex align-items-center gap-2.5 py-2 px-3 fs-8", style: "color: var(--ft-text-primary);" do %>
+              <span class="material-symbols-outlined fs-6" style="color: var(--ft-text-secondary);">settings</span>
+              <span>Settings</span>
+            <% end %>
+          </li>
+          <li><hr class="dropdown-divider my-1" style="border-color: var(--ft-border);"></li>
+          <li>
+            <%= button_to destroy_user_session_path, method: :delete, data: { turbo_method: :delete }, class: "dropdown-item text-danger d-flex align-items-center gap-2.5 py-2 px-3 fs-8 w-100 border-0 bg-transparent text-start" do %>
+              <span class="material-symbols-outlined fs-6 text-danger">logout</span>
+              <span>Logout</span>
+            <% end %>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Global Quick Transaction Modal -->
+<%= render 'user/finance/records/quick_modal' %>

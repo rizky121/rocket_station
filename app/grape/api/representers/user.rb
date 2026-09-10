@@ -2,7 +2,7 @@
 
 module Api
   module Representers
-    class User < ::RboxAPI::Representers::Base
+    class User < (defined?(::RboxAPI::Representers::Base) ? ::RboxAPI::Representers::Base : Grape::Entity)
       expose :id
       expose :first_name
       expose :last_name

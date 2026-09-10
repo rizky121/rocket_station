@@ -2,7 +2,7 @@
 
 module Api
   module Representers
-    class Location < ::RboxAPI::Representers::Base
+    class Location < (defined?(::RboxAPI::Representers::Base) ? ::RboxAPI::Representers::Base : Grape::Entity)
       expose :id
       expose :name
       expose :code

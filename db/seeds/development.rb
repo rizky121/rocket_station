@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 seed_names = %w[
-  001_country 002_state 003_city 004_user
+  001_country 002_state 003_city 004_user 005_finance
 ]
 
 seed_files = seed_names.map do |seed_name|

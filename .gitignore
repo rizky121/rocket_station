@@ -6,6 +6,8 @@
 
 # Ignore bundler config.
 /.bundle
+Gemfile.local
+Gemfile.local.lock
 
 # Ignore all logfiles and tempfiles.
 /log/*
@@ -47,6 +49,28 @@ test/**
 tmp/**
 yarn.lock
 package.json.lock
+runner_out.txt
+bundle_error.txt
+error
+error.log
+*.log
+coverage/
+.resultset.json
+
+# Ignore AI configuration files
+.agents/
+.claude/
+.gemini/
+CLAUDE.md
+GEMINI.md
+skills-lock.json
+
+# Ignore Graphify configuration files
+.graphifyignore
+graphify-out/
+
+# Ignore project documentation files
+docs/
 
 /lib/custom_commands/**/*.sh
 !/lib/custom_commands/.keep

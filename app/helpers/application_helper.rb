@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
+  def strip_quill_html(text)
+    return '' if text.blank?
+
+    ActionController::Base.helpers.strip_tags(text.to_s).gsub(/&nbsp;/, ' ').strip
+  end
+
   def load_flash_alert
     return '' if flash[:alert].blank?
 
@@ -338,7 +344,8 @@ module ApplicationHelper
                image_tag object.avatar_url, alt: 'Pic'
              end
 
-      html = "<div class='symbol symbol-35px symbol-circle' data-bs-toggle='tooltip' title='#{object.name}'>#{icon}</div>"
+      html = "<div class='symbol symbol-35px symbol-circle' " \
+             "data-bs-toggle='tooltip' title='#{object.name}'>#{icon}</div>"
     end
 
     html

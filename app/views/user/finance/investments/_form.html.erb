@@ -1,0 +1,252 @@
+<%
+  initial_val = investment.current_value || Money.new(0)
+  initial_cost = investment.initial_amount || Money.new(0)
+  pnl_cents = initial_val.cents - initial_cost.cents
+  roi_pct = initial_cost.cents.positive? ? ((pnl_cents.to_f / initial_cost.cents) * 100).round(2) : 0.0
+  is_profit = pnl_cents >= 0
+%>
+
+<%= form_with(model: investment,
+              url: investment.persisted? ? user_finance_investment_path(investment) : user_finance_investments_path,
+              class: "ft-form d-flex flex-column gap-4",
+              html: { id: "investment_form", data: { controller: "investment-form" } }) do |f| %>
+
+  <!-- Interactive Live Portfolio Holding Preview Card -->
+  <div class="ft-card p-3 p-md-4" data-investment-form-target="cardPreview" style="border-left: 4px solid <%= is_profit ? 'var(--ft-growth)' : 'var(--ft-risk)' %>;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div data-investment-form-target="iconBox" class="ft-icon-box ft-icon-box-lg ft-icon-box-primary shadow-sm" 
+             style="font-size: 1.6rem;">
+          <span class="material-symbols-outlined fs-3" data-investment-form-target="iconGlyph">show_chart</span>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-0.5">
+            <h4 class="font-heading fs-5 fw-bold m-0 ft-text-primary" data-investment-form-target="namePreview"><%= investment.name.presence || 'Asset / Ticker Name' %></h4>
+            <span class="badge rounded-pill px-2.5 py-1 fs-9 ft-bg-surface-low ft-text-primary border" data-investment-form-target="typeBadge">
+              <%= investment.investment_type&.titleize || 'Stock' %>
+            </span>
+          </div>
+          <div class="fs-8 text-muted">
+            <span data-investment-form-target="platformPreview">Platform: <%= investment.platform.presence || 'Not Specified' %></span>
+            <span data-investment-form-target="unitsPreview" class="ms-1">• <%= investment.quantity.present? ? "#{investment.quantity} Units" : "0 Units" %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Valuation & Unrealized Return Gauge -->
+      <div class="text-start text-md-end w-100 w-md-auto" style="min-width: 220px;">
+        <div class="d-flex justify-content-between justify-content-md-end align-items-baseline gap-2">
+          <span class="fs-9 text-uppercase fw-bold text-muted">Valuation:</span>
+          <span class="font-heading fs-5 fw-bold tabular-nums ft-text-primary" data-investment-form-target="valuationPreview">
+            <%= humanized_money_with_symbol(initial_val) %>
+          </span>
+        </div>
+        <div class="d-flex justify-content-between justify-content-md-end align-items-center gap-2 mt-1">
+          <span class="fs-9 text-muted">Cost: <strong data-investment-form-target="costPreview"><%= humanized_money_with_symbol(initial_cost) %></strong></span>
+          <span class="ft-pill <%= is_profit ? 'ft-pill-growth' : 'ft-pill-risk' %> fs-9" data-investment-form-target="pnlBadge">
+            <%= is_profit ? "+#{roi_pct}%" : "#{roi_pct}%" %> (<%= is_profit ? "+#{humanized_money_with_symbol(Money.new(pnl_cents))}" : humanized_money_with_symbol(Money.new(pnl_cents)) %>)
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Asset Identity & Valuation -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Interactive Asset Class Selector (Visual Grid) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Asset Class</label>
+          <div class="row g-2 mb-2" id="asset_class_grid">
+            <% ft_investment_asset_classes.each do |item| %>
+              <% is_active = (investment.investment_type == item[:key]) || (investment.investment_type.blank? && item[:key] == 'stocks') %>
+              <div class="col-6 col-sm-3">
+                <button type="button" 
+                        class="btn btn-sm p-2 w-100 rounded-3 border d-flex flex-column align-items-center justify-content-center gap-1 transition-all <%= is_active ? 'active-asset-class' : '' %>"
+                        data-investment-form-target="assetClassBtn"
+                        data-key="<%= item[:key] %>"
+                        data-label="<%= item[:label] %>"
+                        data-icon="<%= item[:icon] %>"
+                        data-color="<%= item[:color] %>"
+                        data-action="click->investment-form#selectAssetClass"
+                        style="background-color: <%= is_active ? "#{item[:color]}15" : 'var(--ft-surface-low)' %>; border-color: <%= is_active ? item[:color] : 'var(--ft-border)' %> !important; color: <%= is_active ? item[:color] : 'var(--ft-text-primary)' %>;">
+                  <span class="material-symbols-outlined fs-5"><%= item[:icon] %></span>
+                  <span class="fs-9 fw-semibold text-truncate w-100 text-center"><%= item[:label] %></span>
+                </button>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Hidden / Select2 Asset Type for Rails Form -->
+          <div class="d-none">
+            <%= f.select :investment_type,
+                ft_options_for_enum(Finance::Investment.investment_types.keys),
+                {},
+                data: { investment_form_target: "typeSelect" },
+                class: "form-select" %>
+          </div>
+        </div>
+
+        <!-- Asset Name & Ticker with Presets -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-1">Asset / Ticker Name</label>
+          <%= f.text_field :name,
+              placeholder: "e.g., BBCA - Bank Central Asia, BTC, SBN ORI024",
+              class: "form-control fs-7",
+              required: true,
+              data: { investment_form_target: "nameInput", action: "input->investment-form#updateLivePreview change->investment-form#updateLivePreview" },
+              style: "height: 42px;" %>
+          <% if investment.errors[:name].any? %>
+            <div class="fs-8 text-danger mt-1"><%= investment.errors[:name].join(', ') %></div>
+          <% end %>
+
+          <!-- Quick Asset Presets -->
+          <div class="d-flex align-items-center gap-1.5 flex-wrap mt-2">
+            <span class="fs-9 text-muted me-1">Quick:</span>
+            <% [
+              ['🏦 BBCA', 'BBCA - Bank Central Asia', 'stocks'],
+              ['⛽ BBRI', 'BBRI - Bank Rakyat Indonesia', 'stocks'],
+              ['🌐 TLKM', 'TLKM - Telkom Indonesia', 'stocks'],
+              ['🪙 Bitcoin (BTC)', 'BTC - Bitcoin', 'crypto'],
+              ['💠 Ethereum (ETH)', 'ETH - Ethereum', 'crypto'],
+              ['🥇 Antam Gold', 'Logam Mulia Antam', 'gold'],
+              ['📊 SBN ORI', 'SBN ORI Retail', 'bonds']
+            ].each do |label, full_name, t_key| %>
+              <button type="button" class="btn btn-sm p-1 px-2 rounded-2 border fs-9 ft-bg-surface-low ft-text-primary" 
+                      data-name="<%= full_name %>"
+                      data-type="<%= t_key %>"
+                      data-action="click->investment-form#applyPreset">
+                <%= label %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Broker / Platform -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-1">Broker / Platform</label>
+          <%= f.text_field :platform,
+              placeholder: "e.g., Stockbit, Bibit, Ajaib, Indodax, Pluang",
+              class: "form-control fs-7",
+              data: { investment_form_target: "platformInput", action: "input->investment-form#updateLivePreview change->investment-form#updateLivePreview" },
+              style: "height: 42px;" %>
+        </div>
+
+        <!-- Current Market Value (Standardized Input Group) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Current Market Valuation (IDR)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-4 fs-3 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :current_value,
+                value: investment.current_value&.cents&.positive? ? (investment.current_value.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-growth",
+                data: { controller: "currency-input", investment_form_target: "valueInput", action: "input->investment-form#updateLivePreview change->investment-form#updateLivePreview" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+        </div>
+
+        <!-- Capital Invested (Cost Basis) -->
+        <div>
+          <label class="form-label ft-label-uppercase mb-2">Total Capital Invested (Cost Basis)</label>
+          <div class="input-group">
+            <span class="input-group-text font-heading fw-bold px-3 fs-5 ft-bg-surface-low ft-text-secondary ft-border" style="border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem;">Rp</span>
+            <%= f.text_field :initial_amount,
+                value: investment.initial_amount&.cents&.positive? ? (investment.initial_amount.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control font-heading fs-4 fw-bold tabular-nums py-2 ft-text-primary",
+                data: { controller: "currency-input", investment_form_target: "costInput", action: "input->investment-form#updateLivePreview change->investment-form#updateLivePreview" },
+                style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
+          </div>
+
+          <!-- Quick Capital Invested Chips -->
+          <div class="d-flex align-items-center gap-1.5 flex-wrap mt-2">
+            <span class="fs-9 text-muted me-1">Chips:</span>
+            <% [1_000_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000, 100_000_000].each do |amt| %>
+              <button type="button" class="btn btn-sm p-1 px-2 rounded-2 border fs-9 ft-bg-surface-low ft-text-primary" 
+                      data-amount="<%= amt %>"
+                      data-action="click->investment-form#applyCost">
+                <%= amt >= 1_000_000 ? "Rp #{amt / 1_000_000}M" : "Rp #{amt / 1_000}K" %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Units, Dates & Notes -->
+    <div class="col-12 col-lg-6">
+      <div class="ft-card h-100 d-flex flex-column gap-4 p-3 p-md-4">
+        <!-- Quantity & Average Price -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Quantity / Units</label>
+            <%= f.number_field :quantity,
+                step: 0.0001,
+                placeholder: "e.g., 100",
+                data: { investment_form_target: "qtyInput", action: "input->investment-form#updateLivePreview" },
+                class: "form-control fs-7",
+                style: "height: 42px;" %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Average Entry Price</label>
+            <%= f.text_field :average_price,
+                value: investment.average_price&.cents&.positive? ? (investment.average_price.cents / 100) : nil,
+                placeholder: "0",
+                class: "form-control fs-7",
+                style: "height: 42px;",
+                data: { controller: "currency-input" } %>
+          </div>
+        </div>
+
+        <!-- Start Date & Status -->
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Purchase Date</label>
+            <%= f.text_field :started_at,
+                value: investment.started_at&.strftime('%Y-%m-%d'),
+                class: "form-control fs-7",
+                style: "height: 42px;",
+                data: {
+                  controller: "flatpickr",
+                  flatpickr_enable_time_value: false,
+                  flatpickr_date_format_value: "Y-m-d",
+                  flatpickr_alt_format_value: "d M Y"
+                } %>
+          </div>
+          <div class="col-6">
+            <label class="form-label ft-label-uppercase mb-2">Position Status</label>
+            <%= f.select :status,
+                ft_options_for_enum(Finance::Investment.statuses.keys),
+                {},
+                class: "form-select",
+                data: {
+                  controller: "select2",
+                  control: "select2",
+                  select2_placeholder_value: "Select Status"
+                } %>
+          </div>
+        </div>
+
+        <!-- Investment Thesis / Notes (Quill Editor) -->
+        <div data-controller="quill" data-quill-placeholder-value="Investment thesis, target exit valuation, dividend notes...">
+          <label class="form-label ft-label-uppercase mb-2">Investment Thesis & Strategy</label>
+          <div class="ft-quill-wrap">
+            <div data-quill-target="editor" class="ft-quill-editor"></div>
+          </div>
+          <%= f.hidden_field :notes, data: { quill_target: "input" }, id: "investment_notes" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="ft-card p-3 d-flex justify-content-end align-items-center gap-3">
+    <%= link_to 'Cancel', user_finance_investments_path, class: "ft-pill ft-pill-neutral text-decoration-none px-4 py-2" %>
+    <%= f.button type: :submit, class: "ft-btn-add px-4 py-2 shadow-sm border-0" do %>
+      <span class="material-symbols-outlined fs-5">save</span>
+      <span><%= investment.persisted? ? 'Update Investment' : 'Save Investment' %></span>
+    <% end %>
+  </div>
+<% end %>

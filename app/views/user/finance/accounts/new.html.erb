@@ -1,0 +1,20 @@
+<!-- Page Header & Breadcrumb -->
+<div class="mb-4">
+  <div class="d-flex align-items-center gap-2 mb-2 fs-8 ft-text-secondary">
+    <%= link_to 'Accounts', user_finance_accounts_path, class: "text-decoration-none text-reset hover-primary" %>
+    <span class="material-symbols-outlined fs-7">chevron_right</span>
+    <span class="fw-semibold ft-text-primary">Add Account</span>
+  </div>
+
+  <div class="d-flex align-items-center justify-content-between">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Add New Account</h1>
+      <p class="fs-7 m-0 ft-text-secondary">Create a new depository bank, digital e-wallet, or cash fund to track in your portfolio.</p>
+    </div>
+    <%= link_to user_finance_accounts_path, class: "text-decoration-none d-flex align-items-center ft-text-secondary" do %>
+      <span class="material-symbols-outlined fs-3">close</span>
+    <% end %>
+  </div>
+</div>
+
+<%= render "form", account: @account %>

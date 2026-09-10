@@ -2,8 +2,6 @@
 
 module PaperTrailCustom
   class Version < ::PaperTrail::Version
-    include PaperTrailCustom::VersionConcern
-
     self.table_name = :versions
   end
 end
@@ -12,15 +10,15 @@ end
 #
 # Table name: versions
 #
-#  id             :bigint           not null, primary key
-#  event          :string           not null
+#  id             :integer          not null, primary key
 #  item_type      :string           not null
-#  object         :text
-#  object_changes :text
-#  params         :text
+#  item_id        :integer          not null
+#  event          :string           not null
 #  whodunnit      :string
+#  object         :text
+#  params         :text
+#  object_changes :text
 #  created_at     :datetime
-#  item_id        :bigint           not null
 #
 # Indexes
 #

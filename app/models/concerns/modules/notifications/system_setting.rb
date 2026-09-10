@@ -47,8 +47,10 @@ module Modules
         {
           notif_type: Notification.notif_types[:system_setting],
           blast_type: Notification.blast_types[blast_type],
-          message_system_lang: I18n.t("notifications.system_setting.#{message_code}", locale: ::SystemSetting.language['code']),
-          message_config_lang: I18n.t("notifications.system_setting.#{message_code}", locale: ::SystemSetting.language['code']),
+          message_system_lang: I18n.t("notifications.system_setting.#{message_code}",
+                                      locale: ::SystemSetting.language['code']),
+          message_config_lang: I18n.t("notifications.system_setting.#{message_code}",
+                                      locale: ::SystemSetting.language['code']),
           receiver: receiver
         }
       end

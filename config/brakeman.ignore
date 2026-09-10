@@ -1,0 +1,243 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "464575bb7fbe000c7c5a7c99f69891d1d7df700119988ef9528577541ea8fbe0",
+      "check_name": "Evaluation",
+      "message": "Dynamic code evaluation",
+      "file": "/Users/rizky_budi/Work/own/rails/rocket_station/app/controllers/concerns/modules/crudable.rb",
+      "line": 70,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "eval(flash_messages[:create])",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Modules::Crudable",
+        "method": "create"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "d18d744180ef584a82f29ea33de388ee8b70b7bf244839feea7232c68a587607",
+      "check_name": "Evaluation",
+      "message": "Dynamic code evaluation",
+      "file": "/Users/rizky_budi/Work/own/rails/rocket_station/app/controllers/concerns/modules/crudable.rb",
+      "line": 111,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "eval(flash_messages[:update])",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Modules::Crudable",
+        "method": "update"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "8b30b501863fd667fe021c324a03452da7eac9cc15411d7f06e61b6c5e6fc3b8",
+      "check_name": "Evaluation",
+      "message": "Dynamic code evaluation",
+      "file": "/Users/rizky_budi/Work/own/rails/rocket_station/app/controllers/concerns/modules/crudable.rb",
+      "line": 131,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "eval(flash_messages[:destroy])",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Modules::Crudable",
+        "method": "destroy"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "062d5574f4341f580f46b0d1cdbb0f9fb046d8fe528a0222247079826cfbcd1a",
+      "check_name": "Evaluation",
+      "message": "Dynamic code evaluation",
+      "file": "/Users/rizky_budi/Work/own/rails/rocket_station/app/controllers/concerns/modules/crudable.rb",
+      "line": 181,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "eval((mine.redirect_path or redirect_path))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Modules::Crudable",
+        "method": "next_redirect_path"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "348612434a9aa46a57674babbe05ea4a62630e78dc12a04b3e870917ed10b8d2",
+      "check_name": "Evaluation",
+      "message": "Dynamic string evaluated as code",
+      "file": "app/models/concerns/modules/kanban/acts_as_space.rb",
+      "line": 45,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "class_eval(\"            has_many '#{_acts_as_space_opts[:connections_klass].to_s.demodulize.downcase.pluralize}'.to_sym, class_name: '#{_acts_as_space_opts[:connections_klass].to_s}', as: :connectable\\n            accepts_nested_attributes_for '#{_acts_as_space_opts[:connections_klass].to_s.demodulize.downcase.pluralize}', reject_if: :all_blank, allow_destroy: true\\n            alias_method '#{_acts_as_space_opts[:connections_klass].to_s.demodulize.downcase.pluralize}'.to_sym, '#{_acts_as_space_opts[:connections_klass].to_s.demodulize.downcase.pluralize}'.to_sym\\n            alias_method '#{_acts_as_space_opts[:connections_klass].to_s.demodulize.downcase.pluralize}='.to_sym, '#{_acts_as_space_opts[:connections_klass].to_s.demodulize.downcase.pluralize}='.to_sym\\n\", \"app/models/concerns/modules/kanban/acts_as_space.rb\", 46)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Modules::Kanban::ActsAsSpace::ClassMethods",
+        "method": "acts_as_space"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "e4a8cbc382bb66c5cb04fa084404cbd5052f08a6e45bf2b84a2b767b548f8b9b",
+      "check_name": "Evaluation",
+      "message": "Dynamic string evaluated as code",
+      "file": "app/models/concerns/modules/kanban/acts_as_space.rb",
+      "line": 52,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "_acts_as_space_opts[:connections_klass].to_s.safe_constantize.class_eval(\"            belongs_to :connectable, polymorphic: true\\n            alias_method '#{_acts_as_space_opts[:as].to_s}'.to_sym, :connectable\\n            alias_method '#{_acts_as_space_opts[:as].to_s}='.to_sym, 'connectable='.to_sym\\n\", \"app/models/concerns/modules/kanban/acts_as_space.rb\", 53)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Modules::Kanban::ActsAsSpace::ClassMethods",
+        "method": "acts_as_space"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Dangerous Eval",
+      "warning_code": 13,
+      "fingerprint": "3209bd89f6f1fe37365b71f51701006b5ddb71f0adebeafbd23590cdc96a170b",
+      "check_name": "Evaluation",
+      "message": "Dynamic string evaluated as code",
+      "file": "app/models/concerns/modules/kanban/acts_as_space.rb",
+      "line": 65,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_eval/",
+      "code": "_acts_as_space_opts[:connections_klass].to_s.safe_constantize.class_eval(\"            delegate '#{_acts_as_space_opts[:connected_to].to_s.safe_constantize._acts_as_space_opts[:as].to_s}'.to_sym, to: '#{_acts_as_space_opts[:as].to_s}'.to_sym\\n\", \"app/models/concerns/modules/kanban/acts_as_space.rb\", 66)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Modules::Kanban::ActsAsSpace::ClassMethods",
+        "method": "acts_as_space"
+      },
+      "user_input": null,
+      "confidence": "Weak",
+      "cwe_id": [
+        913,
+        95
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "warning_code": 105,
+      "fingerprint": "5343b466cb9560783817eb5f430a3f0e98100e6ce28bd1e05052fd9614f2d20d",
+      "check_name": "PermitAttributes",
+      "message": "Potentially dangerous key allowed for mass assignment",
+      "file": "/Users/rizky_budi/Work/own/rails/rocket_station/app/controllers/user/finance/record_templates_controller.rb",
+      "line": 92,
+      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
+      "code": "params.require(:finance_record_template).permit(:name, :account_id, :record_type, :income_category, :expense_category, :amount, :description, :recurring, :recurrence_type, :recurrence_day, :recurrence_month, :recurrence_starts_at, :recurrence_ends_at)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "User::Finance::RecordTemplatesController",
+        "method": "template_params"
+      },
+      "user_input": ":account_id",
+      "confidence": "High",
+      "cwe_id": [
+        915
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "warning_code": 105,
+      "fingerprint": "04fa66b7052a8c76c508aa97a6dbb4b622b4e27ef5b7bebb847085d963b57d8c",
+      "check_name": "PermitAttributes",
+      "message": "Potentially dangerous key allowed for mass assignment",
+      "file": "/Users/rizky_budi/Work/own/rails/rocket_station/app/controllers/user/finance/records_controller.rb",
+      "line": 195,
+      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
+      "code": "params.require(:finance_record).permit(:record_type, :account_id, :amount, :recorded_at, :description, :income_category, :expense_category, :transfer_to_account_id, :reference_no, :attachments, :attachments_data, :documents, :record_template_id)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "User::Finance::RecordsController",
+        "method": "record_params"
+      },
+      "user_input": ":account_id",
+      "confidence": "High",
+      "cwe_id": [
+        915
+      ],
+      "note": "Legacy/expected application code"
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "warning_code": 105,
+      "fingerprint": "f6376d65f8ff522dce433787500eaf5b2d2eff25291c2cf13d27444aab543fa1",
+      "check_name": "PermitAttributes",
+      "message": "Potentially dangerous key allowed for mass assignment",
+      "file": "/Users/rizky_budi/Work/own/rails/rocket_station/app/controllers/user/finance/savings_controller.rb",
+      "line": 89,
+      "link": "https://brakemanscanner.org/docs/warning_types/mass_assignment/",
+      "code": "params.require(:finance_saving).permit(:name, :target_amount, :current_amount, :target_date, :account_id, :notes, :icon, :color, :status)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "User::Finance::SavingsController",
+        "method": "saving_params"
+      },
+      "user_input": ":account_id",
+      "confidence": "High",
+      "cwe_id": [
+        915
+      ],
+      "note": "Legacy/expected application code"
+    }
+  ],
+  "updated": "2026-09-10 22:06:52 +0700",
+  "brakeman_version": "8.0.6"
+}

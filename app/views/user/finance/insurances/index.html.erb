@@ -1,0 +1,274 @@
+<div class="d-flex flex-column gap-4">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Insurance & Protection</h1>
+      <p class="fs-7 mb-0 ft-text-secondary">Manage health, life, property, and vehicle policies and track renewal dates.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <%= link_to new_user_finance_insurance_path, class: "ft-btn-add text-decoration-none shadow-sm", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Add new insurance policy" do %>
+        <span class="material-symbols-outlined fs-5">add</span>
+        <span>New Policy</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- 10x Annual Expenses Human Life Value Anchor Banner -->
+  <div class="ft-card p-3 p-md-4" style="border-left: 4px solid <%= @is_adequate_coverage ? 'var(--ft-growth)' : 'var(--ft-primary)' %>;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="ft-icon-box ft-icon-box-lg <%= @is_adequate_coverage ? 'ft-icon-box-growth' : 'ft-icon-box-primary' %> shadow-sm">
+          <span class="material-symbols-outlined fs-3"><%= @is_adequate_coverage ? 'verified_user' : 'shield' %></span>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-0.5">
+            <h4 class="font-heading fs-6 fw-bold m-0 ft-text-primary">Human Life Value Protection Benchmark</h4>
+            <span class="ft-pill <%= @is_adequate_coverage ? 'ft-pill-growth' : 'ft-pill-primary' %> fs-9">
+              <%= @coverage_multiple %>x Annual Outflow
+            </span>
+          </div>
+          <p class="fs-8 mb-0 ft-text-secondary">
+            Standard financial safety guidelines recommend maintaining at least <strong>10x annual living expenses</strong> (<span class="tabular-nums"><%= humanized_money_with_symbol @recommended_10x_coverage %></span>) in total life & critical coverage.
+          </p>
+        </div>
+      </div>
+      <div class="text-start text-md-end flex-shrink-0">
+        <div class="fs-9 text-uppercase fw-bold ft-text-muted">Current Active Coverage</div>
+        <div class="font-heading fs-5 fw-bold tabular-nums ft-text-growth">
+          <%= humanized_money_with_symbol @total_coverage %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Coverage Bento Cards -->
+  <div class="row g-3">
+    <!-- Card 1: Total Protection Coverage -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Total Active Coverage</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-growth">
+              <%= humanized_money_with_symbol @total_coverage %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-md ft-icon-box-primary">
+            <span class="material-symbols-outlined fs-4">health_and_safety</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Total safety umbrella across active policies
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Annual Premium Outlay -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Annual Premium Outlay</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-primary">
+              <%= humanized_money_with_symbol @total_annual_premium %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-md ft-icon-box-neutral">
+            <span class="material-symbols-outlined fs-4">receipt_long</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          Annualized protection cost
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Active Policies -->
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Active Policies</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-growth">
+              <%= @active_insurances.count %> Active
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-md ft-icon-box-growth">
+            <span class="material-symbols-outlined fs-4">verified_user</span>
+          </div>
+        </div>
+        <div class="fs-8 ft-text-muted">
+          All policies in good standing
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Section (Standardized Collapsible Stimulus) -->
+  <div class="ft-card p-0 overflow-hidden" data-controller="collapsible" data-collapsible-open-value="<%= @has_active_filters %>">
+    <div class="p-3 d-flex justify-content-between align-items-center cursor-pointer select-none ft-bg-surface-low ft-border-bottom" 
+         data-action="click->collapsible#toggle">
+      <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-5 ft-text-primary">filter_list</span>
+        <span class="font-heading fs-6 fw-bold ft-text-primary">Filter Policies</span>
+        <% if @has_active_filters %>
+          <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-primary-light">Active Filters</span>
+        <% end %>
+      </div>
+      <button type="button" class="btn btn-sm btn-icon p-1 text-secondary bg-transparent border-0">
+        <span class="material-symbols-outlined fs-5 transition-transform" data-collapsible-target="icon" style="transition: transform 0.2s ease;">expand_more</span>
+      </button>
+    </div>
+
+    <div data-collapsible-target="content" class="<%= @has_active_filters ? '' : 'd-none' %>">
+      <%= search_form_for @q, url: user_finance_insurances_path, method: :get, class: "p-3 p-md-4" do |f| %>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-lg-3">
+            <label class="form-label fs-8 text-uppercase fw-bold mb-1 ft-text-secondary">Policy / Provider</label>
+            <%= f.search_field :name_or_provider_cont, placeholder: "e.g., Allianz, Prudential, BPJS", class: "form-control fs-7" %>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <label class="form-label fs-8 text-uppercase fw-bold mb-1 ft-text-secondary">Policy Type</label>
+            <%= f.select :insurance_type_eq,
+                ft_options_for_enum(Finance::Insurance.insurance_types, value_as_integer: true),
+                { include_blank: "All Types" },
+                class: "form-select fs-7" %>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <label class="form-label fs-8 text-uppercase fw-bold mb-1 ft-text-secondary">Premium Frequency</label>
+            <%= f.select :premium_period_eq,
+                ft_options_for_enum(Finance::Insurance.premium_periods, value_as_integer: true),
+                { include_blank: "All Frequencies" },
+                class: "form-select fs-7" %>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <label class="form-label fs-8 text-uppercase fw-bold mb-1 ft-text-secondary">Policy Status</label>
+            <%= f.select :status_eq,
+                ft_options_for_enum(Finance::Insurance.statuses, value_as_integer: true),
+                { include_blank: "All Statuses" },
+                class: "form-select fs-7" %>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center gap-2 mt-3 pt-3 ft-border-top">
+          <%= link_to user_finance_insurances_path, class: "ft-pill ft-pill-neutral text-decoration-none px-3 py-1.5 fs-8" do %>
+            <span>Reset</span>
+          <% end %>
+          <%= f.button type: :submit, class: "ft-btn-add px-4 py-1.5 fs-8 border-0 shadow-sm" do %>
+            <span class="material-symbols-outlined fs-6">search</span>
+            <span>Apply Filters</span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Policies Bento Grid -->
+  <div class="row g-4">
+    <% if @insurances.any? %>
+      <% @insurances.each do |policy| %>
+        <% days_to_renewal = policy.next_payment_at.present? ? (policy.next_payment_at.to_date - Date.current).to_i : nil %>
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3 position-relative" style="border-left: 4px solid <%= ft_insurance_type_color(policy.insurance_type) %>;">
+            <!-- Card Header -->
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                  <%= link_to user_finance_insurance_path(policy), class: "font-heading fs-5 fw-bold text-decoration-none ft-text-primary" do %>
+                    <%= policy.name %>
+                  <% end %>
+                  <span class="badge rounded-pill px-2 py-0.5 fs-9" style="background-color: <%= ft_insurance_type_color(policy.insurance_type) %>15; color: <%= ft_insurance_type_color(policy.insurance_type) %>; border: 1px solid <%= ft_insurance_type_color(policy.insurance_type) %>30;">
+                    <%= policy.insurance_type&.titleize %>
+                  </span>
+                </div>
+                <div class="fs-8 fw-medium ft-text-secondary">
+                  <%= policy.provider %> • <span class="data-mono"><%= policy.policy_number.presence || 'No Policy #' %></span>
+                </div>
+              </div>
+
+              <!-- Direct Action Buttons -->
+              <div class="d-inline-flex align-items-center gap-1.5">
+                <%= link_to user_finance_insurance_path(policy), class: "ft-action-btn ft-action-view", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Policy Details" do %>
+                  <span class="material-symbols-outlined">visibility</span>
+                <% end %>
+
+                <%= link_to edit_user_finance_insurance_path(policy), class: "ft-action-btn ft-action-edit", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Policy" do %>
+                  <span class="material-symbols-outlined">edit</span>
+                <% end %>
+
+                <%= button_to user_finance_insurance_path(policy), method: :delete, data: { turbo_confirm: "Are you sure you want to remove policy '#{policy.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, class: "ft-action-btn ft-action-delete", title: "Delete Policy" do %>
+                  <span class="material-symbols-outlined">delete</span>
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Financial Figures -->
+            <%= link_to user_finance_insurance_path(policy), class: "text-decoration-none" do %>
+              <div class="d-flex flex-column gap-2 my-2">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <div>
+                    <span class="fs-9 text-uppercase fw-bold ft-text-secondary">Coverage Amount</span>
+                    <div class="font-heading fs-3 fw-bold tabular-nums ft-text-growth">
+                      <%= humanized_money_with_symbol policy.coverage_amount %>
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <span class="fs-9 text-uppercase fw-bold ft-text-secondary">Premium</span>
+                    <div class="font-heading fs-6 fw-semibold tabular-nums ft-text-primary">
+                      <%= humanized_money_with_symbol policy.premium_amount %> <span class="fs-9 font-normal text-muted">/ <%= policy.premium_period&.titleize %></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Footer Details & Renewal Countdown -->
+            <div class="d-flex flex-column gap-1.5 pt-2 ft-border-top fs-8 ft-text-secondary">
+              <div class="d-flex justify-content-between align-items-center">
+                <span>Beneficiary:</span>
+                <strong class="ft-text-primary"><%= policy.beneficiary.presence || 'Self / Primary' %></strong>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span>Next Renewal:</span>
+                <div>
+                  <% if days_to_renewal %>
+                    <% if days_to_renewal <= 30 && days_to_renewal >= 0 %>
+                      <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-warning-light">
+                        In <%= days_to_renewal %> days (<%= policy.next_payment_at.strftime('%d %b') %>)
+                      </span>
+                    <% elsif days_to_renewal < 0 %>
+                      <span class="badge rounded-pill px-2 py-0.5 fs-9 ft-bg-risk-light">
+                        Overdue (<%= policy.next_payment_at.strftime('%d %b') %>)
+                      </span>
+                    <% else %>
+                      <strong class="ft-text-primary"><%= policy.next_payment_at.strftime('%d %b %Y') %></strong>
+                    <% end %>
+                  <% else %>
+                    <span class="text-muted">Not Set</span>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <!-- Empty State -->
+      <div class="col-12">
+        <div class="ft-card py-5 text-center d-flex flex-column align-items-center justify-content-center gap-3">
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-neutral p-3 rounded-circle">
+            <span class="material-symbols-outlined fs-1">health_and_safety</span>
+          </div>
+          <div class="fs-5 fw-bold ft-text-primary">No Insurance Policies Added</div>
+          <p class="fs-8 mb-0 ft-text-secondary" style="max-width: 420px;">
+            Keep track of all your life, health, auto, and property policies in one secure dashboard.
+          </p>
+          <%= link_to new_user_finance_insurance_path, class: "ft-btn-add text-decoration-none shadow-sm mt-2", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Add first policy" do %>
+            <span class="material-symbols-outlined fs-5">add</span>
+            <span>Add First Insurance Policy</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

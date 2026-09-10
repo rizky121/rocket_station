@@ -1,0 +1,218 @@
+<div class="d-flex flex-column gap-4">
+  <!-- Header Section -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Record Templates & Recurring Jobs</h1>
+      <p class="fs-7 mb-0 ft-text-secondary">Automate your frequent transactions and schedule recurring income or expenses.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <%= button_to starter_kit_user_finance_record_templates_path, method: :post, class: "ft-pill ft-pill-primary text-decoration-none px-3 py-2 d-inline-flex align-items-center gap-1.5 fs-8 border-0 shadow-sm", data: { turbo_confirm: "Generate standard recurring templates (Internet bill, Spotify/Netflix, Monthly Salary)?" } do %>
+        <span class="material-symbols-outlined fs-6">auto_awesome</span>
+        <span>1-Click Starter Templates</span>
+      <% end %>
+
+      <%= link_to new_user_finance_record_template_path, class: "ft-btn-add text-decoration-none shadow-sm" do %>
+        <span class="material-symbols-outlined fs-5">add</span>
+        <span>Create Template</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Automation Info Banner -->
+  <div class="p-3 rounded-3 d-flex align-items-center gap-3 ft-bg-primary-light ft-border">
+    <span class="material-symbols-outlined fs-3">auto_mode</span>
+    <div class="fs-7">
+      <strong>Automated Scheduler:</strong> Active recurring templates automatically generate ledger records daily at <strong>00:05 WIB</strong> via the background scheduler.
+    </div>
+  </div>
+
+  <!-- Top Metrics Summary Cards -->
+  <div class="row g-3">
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 d-flex align-items-center gap-3">
+        <div class="ft-icon-box ft-icon-box-lg ft-icon-box-primary">
+          <span class="material-symbols-outlined fs-2">dashboard_customize</span>
+        </div>
+        <div>
+          <div class="ft-label-uppercase">Total Templates</div>
+          <div class="font-heading fs-2 fw-bold ft-text-primary"><%= @total_count %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 d-flex align-items-center gap-3">
+        <div class="ft-icon-box ft-icon-box-lg ft-icon-box-growth">
+          <span class="material-symbols-outlined fs-2">schedule</span>
+        </div>
+        <div>
+          <div class="ft-label-uppercase">Active Recurring</div>
+          <div class="font-heading fs-2 fw-bold ft-text-growth"><%= @recurring_count %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="ft-card p-4 d-flex align-items-center gap-3">
+        <div class="ft-icon-box ft-icon-box-lg ft-icon-box-neutral">
+          <span class="material-symbols-outlined fs-2">touch_app</span>
+        </div>
+        <div>
+          <div class="ft-label-uppercase">Manual Quick Fill</div>
+          <div class="font-heading fs-2 fw-bold ft-text-primary"><%= @total_count - @recurring_count %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Templates Table Card -->
+  <div class="ft-card p-0 overflow-hidden">
+    <!-- Filter Header -->
+    <div class="p-3 ft-border-bottom d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="font-heading fs-5 fw-bold ft-text-primary">Configured Templates</span>
+        <span class="badge rounded-pill px-2 py-1 fs-8 ft-bg-surface-low ft-text-secondary border"><%= @templates.total_count rescue @templates.count %></span>
+      </div>
+
+      <!-- Search Form -->
+      <%= search_form_for @q, url: user_finance_record_templates_path, class: "d-flex align-items-center gap-2" do |f| %>
+        <div class="input-group input-group-sm" style="width: 260px;">
+          <span class="input-group-text bg-transparent border-end-0 ft-border ft-text-secondary">
+            <span class="material-symbols-outlined fs-6">search</span>
+          </span>
+          <%= f.search_field :name_cont, placeholder: "Search templates...", class: "form-control border-start-0 ps-0 fs-7" %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive mb-0">
+      <table class="table align-middle mb-0">
+        <thead class="ft-bg-surface-low">
+          <tr>
+            <th class="ps-4 py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Template Name</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Type & Category</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Account</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Default Amount</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Recurrence</th>
+            <th class="py-3 fs-8 text-uppercase fw-bold text-nowrap ft-text-secondary">Last Generated</th>
+            <th class="pe-4 py-3 fs-8 text-uppercase fw-bold text-end text-nowrap ft-text-secondary">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @templates.any? %>
+            <% @templates.each do |t| %>
+              <tr>
+                <!-- Name -->
+                <td class="ps-4 py-3">
+                  <div class="fw-bold fs-7 ft-text-primary"><%= t.name %></div>
+                  <% if t.description.present? %>
+                    <div class="fs-8 text-truncate ft-text-muted" style="max-width: 220px;" data-bs-toggle="tooltip" data-bs-placement="top" title="<%= strip_quill_html(t.description) %>"><%= strip_quill_html(t.description) %></div>
+                  <% end %>
+                </td>
+
+                <!-- Type & Category -->
+                <td class="py-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <% if t.income? %>
+                      <span class="badge rounded-pill px-2 py-1 fs-9 ft-bg-growth-light border border-success">
+                        <span class="material-symbols-outlined fs-8 align-middle">arrow_downward</span> Income
+                      </span>
+                    <% else %>
+                      <span class="badge rounded-pill px-2 py-1 fs-9 ft-bg-risk-light border border-danger">
+                        <span class="material-symbols-outlined fs-8 align-middle">arrow_upward</span> Expense
+                      </span>
+                    <% end %>
+                    <span class="fs-8 fw-medium ft-text-secondary"><%= (t.expense_category.presence || t.income_category)&.titleize || 'General' %></span>
+                  </div>
+                </td>
+
+                <!-- Account -->
+                <td class="py-3">
+                  <% if t.account.present? %>
+                    <div class="d-inline-flex align-items-center gap-1 fs-8 px-2 py-1 rounded-3 ft-bg-surface-low ft-text-primary ft-border">
+                      <span class="material-symbols-outlined fs-7 ft-text-primary">account_balance</span>
+                      <span><%= t.account.name %></span>
+                    </div>
+                  <% else %>
+                    <span class="fs-8 ft-text-muted">— Default —</span>
+                  <% end %>
+                </td>
+
+                <!-- Amount -->
+                <td class="py-3 text-end">
+                  <div class="font-heading fw-bold fs-7 tabular-nums <%= t.income? ? 'ft-text-growth' : 'ft-text-risk' %>">
+                    <%= humanized_money_with_symbol t.amount %>
+                  </div>
+                </td>
+
+                <!-- Recurrence -->
+                <td class="py-3">
+                  <% if t.recurring? %>
+                    <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-primary-light">
+                      <span class="material-symbols-outlined fs-8 align-middle me-1">repeat</span>
+                      <%= t.recurrence_type&.titleize %>
+                      <% if t.monthly? && t.recurrence_day.present? %>
+                        (Day <%= t.recurrence_day %>)
+                      <% end %>
+                    </span>
+                  <% else %>
+                    <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-muted border">
+                      Manual Only
+                    </span>
+                  <% end %>
+                </td>
+
+                <!-- Last Generated -->
+                <td class="py-3">
+                  <span class="fs-8 ft-text-secondary">
+                    <%= t.last_generated_at&.strftime('%d %b %Y, %H:%M') || 'Never' %>
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td class="pe-4 py-3 text-end">
+                  <div class="d-inline-flex align-items-center gap-1.5">
+                    <%= button_to generate_now_user_finance_record_template_path(t), method: :post, class: "ft-action-btn ft-action-run", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Generate Transaction Now" do %>
+                      <span class="material-symbols-outlined">play_arrow</span>
+                    <% end %>
+
+                    <%= link_to edit_user_finance_record_template_path(t), class: "ft-action-btn ft-action-edit", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Template" do %>
+                      <span class="material-symbols-outlined">edit</span>
+                    <% end %>
+
+                    <%= button_to user_finance_record_template_path(t), method: :delete, data: { turbo_confirm: "Are you sure you want to remove template '#{t.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, class: "ft-action-btn ft-action-delete", title: "Delete Template" do %>
+                      <span class="material-symbols-outlined">delete</span>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="7" class="text-center py-5">
+                <div class="d-flex flex-column align-items-center justify-content-center gap-2">
+                  <span class="material-symbols-outlined fs-1 ft-text-muted">auto_schedule</span>
+                  <div class="fs-6 fw-bold ft-text-primary">No Templates Created Yet</div>
+                  <div class="fs-8 ft-text-secondary">Create recurring templates to automate recurring bills, salaries, and routine expenses.</div>
+                  <%= link_to new_user_finance_record_template_path, class: "ft-btn-add text-decoration-none mt-2 shadow-sm" do %>
+                    <span class="material-symbols-outlined fs-5">add</span>
+                    <span>Create First Template</span>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <% if @templates.respond_to?(:total_pages) && @templates.total_pages > 1 %>
+      <div class="p-3 ft-border-top d-flex justify-content-between align-items-center">
+        <div class="fs-8 ft-text-secondary">
+          Showing <%= @templates.offset_value + 1 %> to <%= [@templates.offset_value + @templates.limit_value, @templates.total_count].min %> of <%= @templates.total_count %> templates
+        </div>
+        <%= paginate @templates %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,239 @@
+<div class="d-flex flex-column gap-4">
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Savings Goals</h1>
+      <p class="fs-7 mb-0 ft-text-secondary">Track and manage your progress towards long-term financial security and dreams.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <%= link_to new_user_finance_saving_path, class: "ft-btn-add text-decoration-none shadow-sm", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Create new saving goal" do %>
+        <span class="material-symbols-outlined fs-5">add</span>
+        <span>New Saving Goal</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Hero Savings Overview Bento Cards -->
+  <div class="row g-3">
+    <!-- Card 1: Total Accumulated -->
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Total Savings Accumulated</div>
+            <div class="font-heading fs-2 fw-bolder mt-1 tabular-nums ft-text-growth">
+              <%= humanized_money_with_symbol @total_accumulated %>
+            </div>
+          </div>
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-growth">
+            <span class="material-symbols-outlined fs-3">savings</span>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-pill px-2.5 py-1 fs-8 ft-bg-surface-low ft-text-primary border">
+            <%= @active_savings.count %> Active <%= 'Goal'.pluralize(@active_savings.count) %>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Overall Target & Progress -->
+    <div class="col-12 col-md-6 col-lg-8">
+      <div class="ft-card p-4 h-100 d-flex flex-column justify-content-between gap-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="ft-label-uppercase">Overall Target Portfolio</div>
+            <div class="font-heading fs-3 fw-bold mt-1 tabular-nums ft-text-primary">
+              <%= humanized_money_with_symbol @total_target %>
+            </div>
+          </div>
+          <div class="font-heading fs-4 fw-bolder tabular-nums ft-text-growth">
+            <%= @overall_progress %>%
+          </div>
+        </div>
+
+        <div>
+          <div class="d-flex justify-content-between fs-8 fw-semibold mb-1 ft-text-secondary">
+            <span>Accumulated Progress</span>
+            <span class="tabular-nums"><%= humanized_money_with_symbol @total_accumulated %> of <%= humanized_money_with_symbol @total_target %></span>
+          </div>
+          <div class="ft-progress-wrap">
+            <div class="ft-progress-bar" style="width: <%= [@overall_progress, 100].min %>%; background-color: var(--ft-growth);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Savings Goals Grid -->
+  <div class="row g-4">
+    <% if @savings.any? %>
+      <% @savings.each do |saving| %>
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="ft-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between gap-3 position-relative" style="border-left: 4px solid <%= ft_account_color(saving) %>;">
+            <!-- Card Header -->
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="d-flex align-items-center gap-3">
+                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="background-color: <%= ft_account_color(saving) %>15; color: <%= ft_account_color(saving) %>; font-size: 1.35rem; min-width: 44px; min-height: 44px; border: 1px solid var(--ft-border);">
+                  <% if saving.icon.to_s.include?('fa-') %>
+                    <i class="<%= saving.icon %>"></i>
+                  <% else %>
+                    <span><%= saving.icon.presence || '🎯' %></span>
+                  <% end %>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-0.5">
+                    <%= link_to user_finance_saving_path(saving), class: "font-heading fs-5 fw-bold text-decoration-none ft-text-primary" do %>
+                      <%= saving.name %>
+                    <% end %>
+                  </div>
+                  <div class="fs-8 fw-semibold">
+                    <span class="ft-pill <%= ft_saving_status_pill_class(saving) %> fs-9"><%= saving.status.titleize %></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Menu -->
+              <div class="dropdown" data-controller="dropdown">
+                <button class="btn btn-sm btn-icon p-1 rounded-circle ft-text-muted bg-transparent border-0" type="button" data-action="click->dropdown#toggle" aria-expanded="false">
+                  <span class="material-symbols-outlined fs-5">more_vert</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm py-1 ft-bg-surface ft-border" data-dropdown-target="menu" style="min-width: 150px; z-index: 1060;">
+                  <li>
+                    <%= link_to user_finance_saving_path(saving), class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 ft-text-primary" do %>
+                      <span class="material-symbols-outlined fs-6">visibility</span>
+                      <span>View History</span>
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to edit_user_finance_saving_path(saving), class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 ft-text-primary" do %>
+                      <span class="material-symbols-outlined fs-6">edit</span>
+                      <span>Edit Goal</span>
+                    <% end %>
+                  </li>
+                  <% if saving.active? %>
+                    <li>
+                      <%= button_to pause_user_finance_saving_path(saving), method: :patch, class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 text-warning w-100 bg-transparent border-0 text-start" do %>
+                        <span class="material-symbols-outlined fs-6">pause</span>
+                        <span>Pause Goal</span>
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= button_to complete_user_finance_saving_path(saving), method: :patch, class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 text-success w-100 bg-transparent border-0 text-start" do %>
+                        <span class="material-symbols-outlined fs-6">check_circle</span>
+                        <span>Mark Completed</span>
+                      <% end %>
+                    </li>
+                  <% elsif saving.paused? %>
+                    <li>
+                      <%= button_to resume_user_finance_saving_path(saving), method: :patch, class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 text-primary w-100 bg-transparent border-0 text-start" do %>
+                        <span class="material-symbols-outlined fs-6">play_arrow</span>
+                        <span>Resume Goal</span>
+                      <% end %>
+                    </li>
+                  <% end %>
+                  <li><hr class="dropdown-divider my-1 border-secondary opacity-25"></li>
+                  <li>
+                    <%= button_to user_finance_saving_path(saving), method: :delete, data: { turbo_confirm: "Are you sure you want to remove saving goal '#{saving.name}'?" }, class: "dropdown-item fs-8 py-2 d-flex align-items-center gap-2 text-danger w-100 bg-transparent border-0 text-start" do %>
+                      <span class="material-symbols-outlined fs-6">delete</span>
+                      <span>Delete Goal</span>
+                    <% end %>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Linked Account Info -->
+            <div class="d-flex align-items-center gap-1 fs-8 ft-text-secondary">
+              <span class="material-symbols-outlined fs-6" style="color: <%= ft_account_color(saving) %>;">account_balance</span>
+              <span>Linked to <strong><%= saving.account&.name || 'Unassigned' %></strong></span>
+            </div>
+
+            <!-- Saved vs Target Figures -->
+            <%= link_to user_finance_saving_path(saving), class: "text-decoration-none text-reset" do %>
+              <%
+                months_left = saving.target_date.present? ? [((saving.target_date.year * 12 + saving.target_date.month) - (Date.current.year * 12 + Date.current.month)), 1].max : nil
+                rem_cents = [saving.target_amount.cents - saving.current_amount.cents, 0].max
+                monthly_needed = (months_left && rem_cents.positive?) ? Money.new((rem_cents.to_f / months_left).round) : nil
+              %>
+              <div class="d-flex flex-column gap-2 my-1">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <div>
+                    <span class="fs-9 text-uppercase fw-bold ft-text-secondary">Saved</span>
+                    <div class="font-heading fs-3 fw-bold tabular-nums ft-text-growth">
+                      <%= humanized_money_with_symbol saving.current_amount %>
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <span class="fs-9 text-uppercase fw-bold ft-text-secondary">Target</span>
+                    <div class="font-heading fs-6 fw-semibold tabular-nums ft-text-primary">
+                      <%= humanized_money_with_symbol saving.target_amount %>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Milestone Progress Bar with 25/50/75/100 Ticks -->
+                <div class="pt-1">
+                  <div class="d-flex justify-content-between fs-9 fw-semibold mb-1 ft-text-secondary">
+                    <span class="fw-bold" style="color: <%= saving.progress_percentage >= 100 ? 'var(--ft-growth)' : ft_account_color(saving) %>;"><%= saving.progress_percentage %>% achieved</span>
+                    <% if monthly_needed && monthly_needed.cents.positive? %>
+                      <span class="fw-semibold" style="color: <%= ft_account_color(saving) %>;">~<span class="tabular-nums"><%= humanized_money_with_symbol monthly_needed %></span>/mo needed</span>
+                    <% elsif saving.progress_percentage >= 100 %>
+                      <span class="fw-bold ft-text-growth">Goal Completed! 🎉</span>
+                    <% else %>
+                      <span><%= saving.target_date.present? ? "Target: #{saving.target_date.strftime('%b %Y')}" : "No deadline" %></span>
+                    <% end %>
+                  </div>
+
+                  <div class="position-relative my-2 py-1">
+                    <div class="ft-progress-wrap" style="height: 8px;">
+                      <div class="ft-progress-bar" style="height: 8px; width: <%= [saving.progress_percentage, 100].min %>%; background-color: <%= saving.progress_percentage >= 100 ? 'var(--ft-growth)' : ft_account_color(saving) %>; transition: width 0.8s ease;"></div>
+                    </div>
+                    <div class="position-absolute w-100 top-50 start-0 pointer-events-none" style="transform: translateY(-50%); height: 0;">
+                      <% [25, 50, 75, 100].each do |m| %>
+                        <div class="position-absolute rounded-circle d-flex align-items-center justify-content-center shadow-xs" 
+                             style="left: <%= m %>%; transform: translate(-50%, -50%); width: 14px; height: 14px; font-size: 7px; font-weight: bold; background-color: <%= saving.progress_percentage >= m ? ft_account_color(saving) : 'var(--ft-surface-low)' %>; color: <%= saving.progress_percentage >= m ? '#ffffff' : 'var(--ft-text-muted)' %>; border: 2px solid var(--ft-surface); z-index: 2;" 
+                             title="<%= m %>% Milestone">
+                          <%= saving.progress_percentage >= m ? '✓' : '' %>
+                        </div>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Footer Action Buttons -->
+            <div class="d-flex gap-2 pt-2 ft-border-top">
+              <%= link_to user_finance_saving_path(saving, anchor: "add_contribution"), class: "ft-btn-add flex-grow-1 text-center py-2 text-decoration-none fs-8 fw-semibold d-inline-flex align-items-center justify-content-center gap-1 border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Add new deposit to this goal" do %>
+                <span class="material-symbols-outlined fs-6">add</span>
+                <span>Add Deposit</span>
+              <% end %>
+              <%= link_to user_finance_saving_path(saving), class: "ft-pill ft-pill-neutral text-center px-3 py-2 text-decoration-none fs-8 fw-semibold d-inline-flex align-items-center justify-content-center gap-1", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View contribution log" do %>
+                <span class="material-symbols-outlined fs-6">history</span>
+                <span>History</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <!-- Empty State -->
+      <div class="col-12">
+        <div class="ft-card py-5 text-center d-flex flex-column align-items-center justify-content-center gap-3">
+          <div class="ft-icon-box ft-icon-box-lg ft-icon-box-neutral p-3 rounded-circle">
+            <span class="material-symbols-outlined fs-1">savings</span>
+          </div>
+          <div class="fs-5 fw-bold ft-text-primary">No Savings Goals Created Yet</div>
+          <p class="fs-8 mb-0 ft-text-secondary" style="max-width: 420px;">
+            Set up structured savings targets (e.g., Emergency Fund, House Down Payment, Vacation) to track accumulated wealth.
+          </p>
+          <%= link_to new_user_finance_saving_path, class: "ft-btn-add text-decoration-none shadow-sm mt-2", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Create first goal" do %>
+            <span class="material-symbols-outlined fs-5">add</span>
+            <span>Create First Saving Goal</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
