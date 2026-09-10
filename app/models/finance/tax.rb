@@ -4,6 +4,7 @@ module Finance
   class Tax < ApplicationRecord
     include AASM
     include AttachmentUploader::Attachment(:documents)
+
     acts_as_paranoid
     has_paper_trail
 

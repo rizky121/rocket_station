@@ -1,6 +1,7 @@
 AllCops:
   TargetRubyVersion: 3.0
   NewCops: enable
+  SuggestExtensions: false
   Exclude:
     - vendor/**/*
     - db/**/*
@@ -29,6 +30,9 @@ Style/DocumentDynamicEvalDefinition:
   Enabled: false
 
 Style/OptionalBooleanParameter:
+  Enabled: false
+
+Naming/PredicateMethod:
   Enabled: false
 
 Security/Eval:

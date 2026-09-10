@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 require 'simplecov'
-SimpleCov.start 'rails' do
+SimpleCov.start do
   skip '/lib/engines/'
   skip '/spec/'
   skip '/config/'
 
+  group 'Controllers', 'app/controllers'
+  group 'Models', 'app/models'
   group 'Services', 'app/services'
+  group 'Helpers', 'app/helpers'
   group 'Grape APIs', 'app/grape'
 end
 

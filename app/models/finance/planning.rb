@@ -3,6 +3,7 @@
 module Finance
   class Planning < ApplicationRecord
     include AASM
+
     acts_as_paranoid
 
     monetize :planned_amount_cents, allow_nil: true

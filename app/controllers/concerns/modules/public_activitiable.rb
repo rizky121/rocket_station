@@ -3,6 +3,7 @@
 module Modules
   module PublicActivitiable
     extend ActiveSupport::Concern
+
     included do
       include PublicActivity::Model
     end
