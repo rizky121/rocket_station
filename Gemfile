@@ -123,29 +123,6 @@ gem 'wicked_pdf', '~> 2.6.3'
 gem 'wkhtmltopdf-binary', '~> 0.12.6.5', group: :development
 # System Setting
 gem 'rails-settings-cached'
-# # Ihsan's E-wallet Engine
-# gem 'ewallet', path: 'lib/engines/rails-ewallet-engine' # Development
-# Ihsan's Plugin Engine
-# gem 'plugins', git: 'git@github.com:ihsaneddin/rails-engine-plugins', branch: 'develop'
-
-# R-Boxes Engines (Local development only if present)
-group :development do
-  rbox_api_path = File.expand_path('../r-boxes/RBOX-API', __dir__)
-  gem 'rbox_api', path: rbox_api_path if Dir.exist?(rbox_api_path)
-
-  rbox_trx_path = File.expand_path('../r-boxes/RBOX-TRX', __dir__)
-  gem 'rbox_trx', path: rbox_trx_path if Dir.exist?(rbox_trx_path)
-
-  plugins_path = File.expand_path('../r-boxes/rails-engine-plugins', __dir__)
-  gem 'plugins', path: plugins_path if Dir.exist?(plugins_path)
-end
-
-activeentity_path = File.expand_path('../r-boxes/activeentity', __dir__)
-if Dir.exist?(activeentity_path)
-  gem 'activeentity', path: activeentity_path # Patched local: Rails 8 support
-else
-  gem 'activeentity', '~> 6.3.0'
-end
 
 group :development, :test do
   # Models schema comment
