@@ -47,6 +47,11 @@ test/**
 tmp/**
 yarn.lock
 package.json.lock
+runner_out.txt
+bundle_error.txt
+error
+error.log
+*.log
 
 # Ignore AI configuration files
 .agents/
@@ -54,6 +59,7 @@ package.json.lock
 .gemini/
 CLAUDE.md
 GEMINI.md
+skills-lock.json
 
 # Ignore Graphify configuration files
 .graphifyignore
