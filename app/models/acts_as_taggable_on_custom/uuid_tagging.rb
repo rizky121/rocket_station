@@ -7,9 +7,6 @@ module ActsAsTaggableOnCustom
     belongs_to :uuid_taggable, polymorphic: true
 
     acts_as_taggable_on :tags
-
-    acts_as_taggable_on     :tags if database_connect?('tags')
-    acts_as_taggable_tenant :tenant if multi_tenancy_enabled?
   end
 end
 
