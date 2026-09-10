@@ -132,7 +132,7 @@ group :development, :test do
   gem 'binding_of_caller'
   gem 'pry-byebug'
   # Code review & Security analysis
-  gem 'rubocop', '~> 1.36.0', require: false
+  gem 'rubocop', '~> 1.90.0', require: false
   gem 'brakeman', require: false
 end
 
