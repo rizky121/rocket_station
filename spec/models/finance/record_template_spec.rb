@@ -43,4 +43,11 @@ RSpec.describe Finance::RecordTemplate, type: :model do
       end
     end
   end
+
+  describe '.ransackable_attributes and .ransackable_associations' do
+    it 'returns allowed search attributes and associations' do
+      expect(described_class.ransackable_attributes).to include('name', 'record_type', 'description')
+      expect(described_class.ransackable_associations).to include('user', 'account')
+    end
+  end
 end

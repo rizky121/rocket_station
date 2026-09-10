@@ -38,4 +38,11 @@ RSpec.describe Finance::Record, type: :model do
   describe 'enums' do
     it { is_expected.to define_enum_for(:record_type).with_values(income: 0, expense: 1, transfer: 2) }
   end
+
+  describe '.ransackable_attributes and .ransackable_associations' do
+    it 'returns allowed search attributes and associations' do
+      expect(described_class.ransackable_attributes).to include('description', 'record_type', 'recorded_at')
+      expect(described_class.ransackable_associations).to include('user', 'account')
+    end
+  end
 end

@@ -27,6 +27,13 @@ RSpec.describe User::Finance::SavingContributionsController, type: :controller d
     sign_in user
   end
 
+  describe 'GET #new' do
+    it 'renders new template' do
+      get :new, params: { saving_id: saving.id }
+      expect(response).to be_successful
+    end
+  end
+
   describe 'POST #create' do
     it 'creates a contribution for the saving goal' do
       params = {
@@ -40,6 +47,27 @@ RSpec.describe User::Finance::SavingContributionsController, type: :controller d
       expect do
         post :create, params: params
       end.to change(saving.saving_contributions, :count).by(1)
+      expect(response).to redirect_to(user_finance_saving_path(saving))
+    end
+
+    it 'renders new with unprocessable_entity on invalid params' do
+      post :create, params: { saving_id: saving.id, finance_saving_contribution: { amount: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'DELETE #destroy' do
+    let!(:contribution) do
+      saving.saving_contributions.create!(
+        amount_cents: 1_000_000_00,
+        contributed_at: Date.current
+      )
+    end
+
+    it 'destroys contribution and redirects' do
+      expect do
+        delete :destroy, params: { saving_id: saving.id, id: contribution.id }
+      end.to change(saving.saving_contributions, :count).by(-1)
       expect(response).to redirect_to(user_finance_saving_path(saving))
     end
   end

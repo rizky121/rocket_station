@@ -74,6 +74,11 @@ RSpec.describe User::Finance::AccountsController, type: :controller do
       expect(response).to redirect_to(user_finance_accounts_path)
       expect(account.reload.name).to eq('Updated Bank')
     end
+
+    it 'renders edit with unprocessable_entity when attributes are invalid' do
+      patch :update, params: { id: account.id, finance_account: { name: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
   end
 
   describe 'DELETE #destroy' do

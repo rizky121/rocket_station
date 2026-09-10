@@ -12,7 +12,11 @@ class User::Finance::RecordsController < User::Finance::BaseController
 
     if params[:category].present?
       cat = params[:category]
-      base_query = base_query.where('income_category = ? OR expense_category = ?', cat, cat)
+      if (inc_val = Finance::Record.income_categories[cat])
+        base_query = base_query.where(income_category: inc_val)
+      elsif (exp_val = Finance::Record.expense_categories[cat])
+        base_query = base_query.where(expense_category: exp_val)
+      end
     end
 
     base_query = base_query.where(account_id: params[:account_id]) if params[:account_id].present?

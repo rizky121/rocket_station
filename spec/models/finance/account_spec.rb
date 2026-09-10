@@ -56,4 +56,11 @@ RSpec.describe Finance::Account, type: :model do
       expect(account1.reload.is_default).to be false
     end
   end
+
+  describe '.ransackable_attributes and .ransackable_associations' do
+    it 'returns allowed search attributes and associations' do
+      expect(described_class.ransackable_attributes).to include('name', 'account_type', 'status')
+      expect(described_class.ransackable_associations).to include('user', 'records')
+    end
+  end
 end

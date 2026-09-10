@@ -24,5 +24,23 @@ RSpec.describe Finance::RecordBatchService do
       expect(result[:count]).to eq(3)
       expect(user.finance_records.count).to eq(3)
     end
+
+    it 'falls back to Time.current when date string cannot be parsed' do
+      result = described_class.create_batch(user: user, record_params: record_params, date_strings: ['not-a-valid-date'])
+      expect(result[:success]).to be true
+      expect(user.finance_records.last.recorded_at.to_date).to eq(Date.current)
+    end
+
+    it 'returns failure when record validation fails' do
+      invalid_params = ActionController::Parameters.new(
+        account_id: nil,
+        record_type: 'expense',
+        amount: nil
+      ).permit!
+
+      result = described_class.create_batch(user: user, record_params: invalid_params, date_strings: ['2026-08-01'])
+      expect(result[:success]).to be false
+      expect(result[:error]).to be_present
+    end
   end
 end

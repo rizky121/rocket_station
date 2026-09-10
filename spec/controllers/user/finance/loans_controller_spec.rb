@@ -20,8 +20,8 @@ RSpec.describe User::Finance::LoansController, type: :controller do
   end
 
   describe 'GET #index' do
-    it 'renders index successfully' do
-      get :index
+    it 'renders index successfully and handles search filters' do
+      get :index, params: { q: { counterparty_name_cont: 'Mandiri' } }
       expect(response).to be_successful
     end
   end
@@ -29,6 +29,20 @@ RSpec.describe User::Finance::LoansController, type: :controller do
   describe 'GET #show' do
     it 'renders show template' do
       get :show, params: { id: loan.id }
+      expect(response).to be_successful
+    end
+  end
+
+  describe 'GET #new' do
+    it 'renders new template' do
+      get :new
+      expect(response).to be_successful
+    end
+  end
+
+  describe 'GET #edit' do
+    it 'renders edit template' do
+      get :edit, params: { id: loan.id }
       expect(response).to be_successful
     end
   end
@@ -47,6 +61,33 @@ RSpec.describe User::Finance::LoansController, type: :controller do
       expect do
         post :create, params: params
       end.to change(user.finance_loans, :count).by(1)
+      expect(response).to redirect_to(user_finance_loans_path)
+    end
+
+    it 'renders new with unprocessable_entity on invalid params' do
+      post :create, params: { finance_loan: { principal_amount: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'PATCH #update' do
+    it 'updates the loan record' do
+      patch :update, params: { id: loan.id, finance_loan: { counterparty_name: 'Bank Mandiri Syariah' } }
+      expect(response).to redirect_to(user_finance_loans_path)
+      expect(loan.reload.counterparty_name).to eq('Bank Mandiri Syariah')
+    end
+
+    it 'renders edit with unprocessable_entity on failure' do
+      patch :update, params: { id: loan.id, finance_loan: { principal_amount: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'DELETE #destroy' do
+    it 'destroys the loan and redirects' do
+      expect do
+        delete :destroy, params: { id: loan.id }
+      end.to change(user.finance_loans, :count).by(-1)
       expect(response).to redirect_to(user_finance_loans_path)
     end
   end

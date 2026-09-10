@@ -22,8 +22,8 @@ RSpec.describe User::Finance::InsurancesController, type: :controller do
   end
 
   describe 'GET #index' do
-    it 'renders index successfully' do
-      get :index
+    it 'renders index successfully and handles search filters' do
+      get :index, params: { q: { name_cont: 'Health' } }
       expect(response).to be_successful
     end
   end
@@ -31,6 +31,20 @@ RSpec.describe User::Finance::InsurancesController, type: :controller do
   describe 'GET #show' do
     it 'renders show template' do
       get :show, params: { id: insurance.id }
+      expect(response).to be_successful
+    end
+  end
+
+  describe 'GET #new' do
+    it 'renders new template' do
+      get :new
+      expect(response).to be_successful
+    end
+  end
+
+  describe 'GET #edit' do
+    it 'renders edit template' do
+      get :edit, params: { id: insurance.id }
       expect(response).to be_successful
     end
   end
@@ -52,6 +66,33 @@ RSpec.describe User::Finance::InsurancesController, type: :controller do
       expect do
         post :create, params: params
       end.to change(user.finance_insurances, :count).by(1)
+      expect(response).to redirect_to(user_finance_insurances_path)
+    end
+
+    it 'renders new with unprocessable_entity on failure' do
+      post :create, params: { finance_insurance: { name: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'PATCH #update' do
+    it 'updates the insurance policy' do
+      patch :update, params: { id: insurance.id, finance_insurance: { name: 'Health Shield Plus' } }
+      expect(response).to redirect_to(user_finance_insurances_path)
+      expect(insurance.reload.name).to eq('Health Shield Plus')
+    end
+
+    it 'renders edit with unprocessable_entity on invalid params' do
+      patch :update, params: { id: insurance.id, finance_insurance: { name: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'DELETE #destroy' do
+    it 'destroys the insurance and redirects' do
+      expect do
+        delete :destroy, params: { id: insurance.id }
+      end.to change(user.finance_insurances, :count).by(-1)
       expect(response).to redirect_to(user_finance_insurances_path)
     end
   end

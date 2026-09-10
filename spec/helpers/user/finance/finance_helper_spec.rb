@@ -119,6 +119,10 @@ RSpec.describe User::Finance::FinanceHelper, type: :helper do
       result = helper.ft_options_for_enum(enum_hash, custom_labels: { 'filed' => 'Submitted SPT' })
       expect(result).to include(['Submitted SPT', 'filed'])
     end
+
+    it 'returns empty array when given nil or invalid collection' do
+      expect(helper.ft_options_for_enum(nil)).to eq([])
+    end
   end
 
   # -----------------------------------------------------------------------
@@ -216,6 +220,12 @@ RSpec.describe User::Finance::FinanceHelper, type: :helper do
 
       it { is_expected.to eq('ft-pill-primary') }
     end
+
+    context 'when record is nil or unknown' do
+      let(:record) { nil }
+
+      it { is_expected.to eq('ft-pill-neutral') }
+    end
   end
 
   # -----------------------------------------------------------------------
@@ -240,6 +250,12 @@ RSpec.describe User::Finance::FinanceHelper, type: :helper do
       let(:record) { build(:finance_record, :transfer) }
 
       it { is_expected.to eq('var(--ft-primary)') }
+    end
+
+    context 'when record is nil or unknown' do
+      let(:record) { nil }
+
+      it { is_expected.to eq('var(--ft-text-primary)') }
     end
   end
 
@@ -342,6 +358,7 @@ RSpec.describe User::Finance::FinanceHelper, type: :helper do
         expect(helper.ft_tax_status_pill_class('filed')).to eq('ft-pill-primary')
         expect(helper.ft_tax_status_pill_class('overdue')).to eq('ft-pill-risk')
         expect(helper.ft_tax_status_pill_class('draft')).to eq('ft-pill-neutral')
+        expect(helper.ft_tax_status_pill_class(nil)).to eq('ft-pill-neutral')
       end
     end
 
@@ -367,6 +384,7 @@ RSpec.describe User::Finance::FinanceHelper, type: :helper do
         expect(helper.ft_investment_tx_pill_class('buy')).to eq('ft-pill-primary')
         expect(helper.ft_investment_tx_pill_class('sell')).to eq('ft-pill-risk')
         expect(helper.ft_investment_tx_pill_class('dividend')).to eq('ft-pill-growth')
+        expect(helper.ft_investment_tx_pill_class('other')).to eq('ft-pill-neutral')
       end
     end
 

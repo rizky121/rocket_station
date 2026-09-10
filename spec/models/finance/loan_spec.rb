@@ -56,4 +56,28 @@ RSpec.describe Finance::Loan, type: :model do
       expect(loan.outstanding.cents).to eq(80_000)
     end
   end
+
+  describe '#progress_percentage' do
+    it 'calculates the progress correctly' do
+      loan = create(:finance_loan, principal_amount: 1000, total_paid: 250)
+      expect(loan.progress_percentage).to eq(25.0)
+    end
+
+    it 'caps at 100.0 if paid exceeds principal' do
+      loan = create(:finance_loan, principal_amount: 1000, total_paid: 1500)
+      expect(loan.progress_percentage).to eq(100.0)
+    end
+
+    it 'returns 0.0 if principal is zero or negative' do
+      loan = build(:finance_loan, principal_amount_cents: 0)
+      expect(loan.progress_percentage).to eq(0.0)
+    end
+  end
+
+  describe '.ransackable_attributes and .ransackable_associations' do
+    it 'returns allowed search attributes and associations' do
+      expect(described_class.ransackable_attributes).to include('counterparty_name', 'loan_direction', 'status')
+      expect(described_class.ransackable_associations).to include('user', 'loan_payments')
+    end
+  end
 end

@@ -12,7 +12,9 @@ class User::Finance::RecordTemplatesController < User::Finance::BaseController
     @total_count = templates_scope.count
   end
 
-  def show; end
+  def show
+    redirect_to edit_user_finance_record_template_path(@template)
+  end
 
   def new
     @template = current_user.finance_record_templates.build(record_type: :expense, recurring: false)

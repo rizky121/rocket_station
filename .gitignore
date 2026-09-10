@@ -52,6 +52,8 @@ bundle_error.txt
 error
 error.log
 *.log
+coverage/
+.resultset.json
 
 # Ignore AI configuration files
 .agents/

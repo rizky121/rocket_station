@@ -34,5 +34,42 @@ RSpec.describe Finance::DashboardAggregationService do
       expect(result[:income_by_category].first[:key]).to eq('salary')
       expect(result[:expense_by_category].first[:key]).to eq('food_beverage')
     end
+
+    it 'includes planning compliance and upcoming reminders' do
+      create(:finance_planning,
+             user: user,
+             status: :active,
+             expense_category: :food_beverage,
+             planned_amount: Money.new(1_500_000_00, 'IDR'),
+             starts_at: Date.current.beginning_of_month,
+             ends_at: Date.current.end_of_month)
+
+      create(:finance_insurance,
+             user: user,
+             status: :active,
+             name: 'Life Guard',
+             provider: 'Prudential',
+             next_payment_at: 3.days.from_now.to_date)
+
+      create(:finance_loan,
+             user: user,
+             status: :active,
+             counterparty_name: 'John Doe',
+             loan_direction: :given,
+             due_at: 5.days.from_now.to_date)
+
+      create(:finance_tax,
+             user: user,
+             status: :draft,
+             tax_year: 2026,
+             tax_type: :income_tax,
+             due_at: 7.days.from_now.to_date)
+
+      result = described_class.call(user: user, selected_month: Date.current.beginning_of_month)
+
+      expect(result[:planning_compliance].first[:over_budget]).to be true
+      expect(result[:upcoming_reminders].size).to eq(3)
+      expect(result[:upcoming_reminders].map { |r| r[:subtitle] }).to include('Insurance Premium', 'Loan Installment', 'Tax Filing Due')
+    end
   end
 end

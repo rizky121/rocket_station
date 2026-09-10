@@ -19,6 +19,13 @@ RSpec.describe User::Finance::LoanPaymentsController, type: :controller do
     sign_in user
   end
 
+  describe 'GET #new' do
+    it 'renders new template' do
+      get :new, params: { loan_id: loan.id }
+      expect(response).to be_successful
+    end
+  end
+
   describe 'POST #create' do
     it 'creates a loan payment and updates loan total_paid' do
       params = {
@@ -32,6 +39,28 @@ RSpec.describe User::Finance::LoanPaymentsController, type: :controller do
       expect do
         post :create, params: params
       end.to change(loan.loan_payments, :count).by(1)
+      expect(response).to redirect_to(user_finance_loan_path(loan))
+    end
+
+    it 'renders new with unprocessable_entity on invalid params' do
+      post :create, params: { loan_id: loan.id, finance_loan_payment: { amount: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'DELETE #destroy' do
+    let!(:payment) do
+      loan.loan_payments.create!(
+        amount_cents: 1_000_000_00,
+        paid_at: Date.current,
+        payment_type: :combined
+      )
+    end
+
+    it 'destroys payment and redirects' do
+      expect do
+        delete :destroy, params: { loan_id: loan.id, id: payment.id }
+      end.to change(loan.loan_payments, :count).by(-1)
       expect(response).to redirect_to(user_finance_loan_path(loan))
     end
   end

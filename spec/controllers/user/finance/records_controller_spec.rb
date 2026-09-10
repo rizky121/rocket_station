@@ -34,6 +34,14 @@ RSpec.describe User::Finance::RecordsController, type: :controller do
       expect(response).to be_successful
     end
 
+    it 'filters by category and account_id' do
+      get :index, params: { category: 'food_beverage', account_id: account.id, record_type: 'expense' }
+      expect(response).to be_successful
+
+      get :index, params: { category: 'salary', account_id: account.id, record_type: 'income' }
+      expect(response).to be_successful
+    end
+
     it 'exports CSV format' do
       get :index, format: :csv
       expect(response).to be_successful
@@ -77,11 +85,42 @@ RSpec.describe User::Finance::RecordsController, type: :controller do
         }
       end
 
-      it 'creates a record successfully' do
+      it 'creates a record successfully and respects return_to' do
         expect do
-          post :create, params: valid_params
+          post :create, params: valid_params.merge(return_to: user_finance_accounts_path)
         end.to change(user.finance_records, :count).by(1)
+        expect(response).to redirect_to(user_finance_accounts_path)
+      end
+
+      it 'handles invalid date gracefully falling back to Time.current' do
+        post :create, params: {
+          finance_record: {
+            account_id: account.id,
+            record_type: 'expense',
+            expense_category: 'food_beverage',
+            amount: '10000',
+            recorded_at: 'not-a-date'
+          }
+        }
         expect(response).to redirect_to(user_finance_records_path)
+      end
+
+      it 'renders new with unprocessable_entity on standard creation failure' do
+        post :create, params: { finance_record: { amount: '' } }
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'redirects with alert when modal creation fails' do
+        request.env['HTTP_REFERER'] = user_finance_records_path
+        post :create, params: { from_modal: 'true', finance_record: { amount: '' } }
+        expect(response).to redirect_to(user_finance_records_path)
+        expect(flash[:alert]).to be_present
+      end
+
+      it 'redirects to referer on successful modal creation' do
+        request.env['HTTP_REFERER'] = user_finance_root_path
+        post :create, params: valid_params.merge(from_modal: 'true')
+        expect(response).to redirect_to(user_finance_root_path)
       end
     end
 
@@ -105,6 +144,20 @@ RSpec.describe User::Finance::RecordsController, type: :controller do
         end.to change(user.finance_records, :count).by(3)
         expect(response).to redirect_to(user_finance_records_path)
       end
+
+      it 'renders new with unprocessable_entity on batch failure' do
+        invalid_batch = {
+          finance_record: {
+            account_id: account.id,
+            record_type: 'expense',
+            expense_category: 'transportation',
+            amount: '',
+            recorded_at: '2026-08-01, 2026-08-02'
+          }
+        }
+        post :create, params: invalid_batch
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
     end
   end
 
@@ -113,6 +166,11 @@ RSpec.describe User::Finance::RecordsController, type: :controller do
       patch :update, params: { id: record.id, finance_record: { description: 'Updated Lunch' } }
       expect(response).to redirect_to(user_finance_records_path)
       expect(record.reload.description).to eq('Updated Lunch')
+    end
+
+    it 'renders edit with unprocessable_entity on update failure' do
+      patch :update, params: { id: record.id, finance_record: { amount: '' } }
+      expect(response).to have_http_status(:unprocessable_entity)
     end
   end
 
@@ -131,6 +189,12 @@ RSpec.describe User::Finance::RecordsController, type: :controller do
       expect(response).to redirect_to(user_finance_records_path)
       expect(Finance::Record.where(id: record.id)).not_to exist
     end
+
+    it 'alerts when no records are selected' do
+      post :bulk_destroy, params: { ids: [] }
+      expect(response).to redirect_to(user_finance_records_path)
+      expect(flash[:alert]).to include('No records were selected')
+    end
   end
 
   describe 'POST #bulk_export' do
@@ -142,6 +206,12 @@ RSpec.describe User::Finance::RecordsController, type: :controller do
 
     it 'exports selected records as CSV with default html format' do
       post :bulk_export, params: { ids: [record.id] }
+      expect(response).to be_successful
+      expect(response.header['Content-Type']).to include('text/csv')
+    end
+
+    it 'exports default records when ids are omitted' do
+      post :bulk_export
       expect(response).to be_successful
       expect(response.header['Content-Type']).to include('text/csv')
     end

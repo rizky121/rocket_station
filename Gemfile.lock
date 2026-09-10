@@ -631,6 +631,7 @@ GEM
       rufus-scheduler (~> 3.2)
       sidekiq (>= 6, < 8)
       tilt (>= 1.4.0, < 3)
+    simplecov (1.2.0)
     solid_cable (3.0.12)
       actioncable (>= 7.2)
       activejob (>= 7.2)
@@ -799,6 +800,7 @@ DEPENDENCIES
   shrine
   sidekiq
   sidekiq-scheduler
+  simplecov
   solid_cable
   solid_cache
   solid_queue

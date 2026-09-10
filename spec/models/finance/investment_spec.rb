@@ -55,4 +55,11 @@ RSpec.describe Finance::Investment, type: :model do
       expect(investment.status).to eq('active')
     end
   end
+
+  describe '.ransackable_attributes and .ransackable_associations' do
+    it 'returns allowed search attributes and associations' do
+      expect(described_class.ransackable_attributes).to include('name', 'investment_type', 'status')
+      expect(described_class.ransackable_associations).to include('user', 'investment_transactions')
+    end
+  end
 end

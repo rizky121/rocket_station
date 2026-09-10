@@ -61,6 +61,19 @@ RSpec.describe Finance::Tax, type: :model do
       tax.mark_overdue!
       expect(tax.status).to eq('overdue')
     end
+
+    it 'can transition to refunded from paid' do
+      tax.pay!
+      tax.refund!
+      expect(tax.status).to eq('refunded')
+    end
+  end
+
+  describe '.ransackable_attributes and .ransackable_associations' do
+    it 'returns allowed search attributes and associations' do
+      expect(described_class.ransackable_attributes).to include('tax_year', 'tax_type', 'status')
+      expect(described_class.ransackable_associations).to include('user')
+    end
   end
 
   describe 'before_save callback' do

@@ -57,4 +57,11 @@ RSpec.describe Finance::Insurance, type: :model do
       expect(insurance.status).to eq('claimed')
     end
   end
+
+  describe '.ransackable_attributes and .ransackable_associations' do
+    it 'returns allowed search attributes and associations' do
+      expect(described_class.ransackable_attributes).to include('name', 'provider', 'insurance_type')
+      expect(described_class.ransackable_associations).to include('user')
+    end
+  end
 end

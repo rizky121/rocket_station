@@ -37,6 +37,14 @@ RSpec.describe User::Finance::ReportsController, type: :controller do
       expect(response).to be_successful
     end
 
+    it 'handles default params and invalid date param gracefully' do
+      get :index
+      expect(response).to be_successful
+
+      get :index, params: { date: 'invalid-date' }
+      expect(response).to be_successful
+    end
+
     it 'exports report as CSV' do
       get :index, params: { period: 'monthly' }, format: :csv
       expect(response).to be_successful
