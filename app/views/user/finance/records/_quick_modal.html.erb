@@ -51,7 +51,7 @@
           <div class="p-3 rounded-3 d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 ft-bg-surface-low ft-border">
             <!-- Type Segmented Control -->
             <div class="d-inline-flex p-1 rounded-pill ft-bg-surface ft-border">
-              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 active-expense" 
+              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 <%= (modal_record.expense? || modal_record.record_type.blank?) ? 'active-expense' : 'ft-pill-neutral' %>" 
                       data-record-form-target="btnExpense"
                       data-action="click->record-form#selectType"
                       data-type="expense">
@@ -59,7 +59,7 @@
                 <span>Expense</span>
               </button>
 
-              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 ft-pill-neutral" 
+              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 <%= modal_record.income? ? 'active-income' : 'ft-pill-neutral' %>" 
                       data-record-form-target="btnIncome"
                       data-action="click->record-form#selectType"
                       data-type="income">
@@ -67,7 +67,7 @@
                 <span>Income</span>
               </button>
 
-              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 ft-pill-neutral" 
+              <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-3.5 py-1.5 d-inline-flex align-items-center gap-1.5 fs-8 border-0 <%= modal_record.transfer? ? 'active-transfer' : 'ft-pill-neutral' %>" 
                       data-record-form-target="btnTransfer"
                       data-action="click->record-form#selectType"
                       data-type="transfer">
@@ -78,9 +78,9 @@
 
             <!-- Hidden Radio Inputs for Rails Form State -->
             <div class="d-none">
-              <%= f.radio_button :record_type, :expense, data: { record_form_target: "radioExpense" }, checked: true %>
-              <%= f.radio_button :record_type, :income, data: { record_form_target: "radioIncome" } %>
-              <%= f.radio_button :record_type, :transfer, data: { record_form_target: "radioTransfer" } %>
+              <%= f.radio_button :record_type, :expense, data: { record_form_target: "radioExpense" }, checked: (modal_record.expense? || modal_record.record_type.blank?) %>
+              <%= f.radio_button :record_type, :income, data: { record_form_target: "radioIncome" }, checked: modal_record.income? %>
+              <%= f.radio_button :record_type, :transfer, data: { record_form_target: "radioTransfer" }, checked: modal_record.transfer? %>
             </div>
 
             <!-- Quick Template Autofill -->
@@ -119,7 +119,7 @@
               </span>
               <%= f.text_field :amount,
                   value: modal_record.amount&.cents&.positive? ? (modal_record.amount.cents / 100) : nil,
-                  class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-risk",
+                  class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 #{modal_record.income? ? 'ft-text-growth' : (modal_record.transfer? ? 'ft-text-primary' : 'ft-text-risk')}",
                   placeholder: "0",
                   required: true,
                   data: { 

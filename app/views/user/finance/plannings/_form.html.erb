@@ -7,14 +7,14 @@
   <div class="ft-card p-3">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
       <div class="d-inline-flex p-1 rounded-pill ft-bg-surface-low ft-border">
-        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-expense' if planning.expense? || planning.record_type.blank? %>" 
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= (planning.expense? || planning.record_type.blank?) ? 'active-expense' : 'ft-pill-neutral' %>" 
                 data-planning-form-target="btnExpense"
                 data-action="click->planning-form#selectType" 
                 data-type="expense">
           <span class="material-symbols-outlined fs-6">arrow_upward</span>
           <span class="fw-bold">Expense Budget</span>
         </button>
-        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-income' if planning.income? %>" 
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= planning.income? ? 'active-income' : 'ft-pill-neutral' %>" 
                 data-planning-form-target="btnIncome"
                 data-action="click->planning-form#selectType" 
                 data-type="income">
@@ -79,7 +79,7 @@
             <%= f.text_field :planned_amount,
                 value: planning.planned_amount&.cents&.positive? ? (planning.planned_amount.cents / 100) : nil,
                 placeholder: "0",
-                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-risk",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 #{planning.income? ? 'ft-text-growth' : 'ft-text-risk'}",
                 data: { controller: "currency-input", planning_form_target: "amountInput" },
                 style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
           </div>

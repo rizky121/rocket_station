@@ -83,7 +83,9 @@ export default class extends Controller {
     if (expenseGroup) expenseGroup.style.display = (type === 'expense') ? 'block' : 'none'
 
     if (this.hasAmountInputTarget) {
-      this.amountInputTarget.style.color = (type === 'income') ? 'var(--ft-growth)' : 'var(--ft-risk)'
+      this.amountInputTarget.classList.remove('ft-text-growth', 'ft-text-risk', 'ft-text-primary')
+      this.amountInputTarget.classList.add(type === 'income' ? 'ft-text-growth' : (type === 'transfer' ? 'ft-text-primary' : 'ft-text-risk'))
+      this.amountInputTarget.style.color = (type === 'income') ? 'var(--ft-growth)' : (type === 'transfer' ? 'var(--ft-primary)' : 'var(--ft-risk)')
     }
   }
 

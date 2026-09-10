@@ -187,17 +187,17 @@
               </div>
 
               <!-- Direct Action Buttons -->
-              <div class="d-inline-flex align-items-center gap-1">
-                <%= link_to user_finance_insurance_path(policy), class: "btn btn-sm btn-icon p-1.5 rounded-circle text-secondary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Policy Details" do %>
-                  <span class="material-symbols-outlined fs-5">visibility</span>
+              <div class="d-inline-flex align-items-center gap-1.5">
+                <%= link_to user_finance_insurance_path(policy), class: "ft-action-btn ft-action-view", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Policy Details" do %>
+                  <span class="material-symbols-outlined">visibility</span>
                 <% end %>
 
-                <%= link_to edit_user_finance_insurance_path(policy), class: "btn btn-sm btn-icon p-1.5 rounded-circle text-secondary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Policy" do %>
-                  <span class="material-symbols-outlined fs-5">edit</span>
+                <%= link_to edit_user_finance_insurance_path(policy), class: "ft-action-btn ft-action-edit", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Policy" do %>
+                  <span class="material-symbols-outlined">edit</span>
                 <% end %>
 
-                <%= button_to user_finance_insurance_path(policy), method: :delete, data: { turbo_confirm: "Are you sure you want to remove policy '#{policy.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, class: "btn btn-sm btn-icon p-1.5 rounded-circle text-danger bg-transparent border-0", title: "Delete Policy" do %>
-                  <span class="material-symbols-outlined fs-5">delete</span>
+                <%= button_to user_finance_insurance_path(policy), method: :delete, data: { turbo_confirm: "Are you sure you want to remove policy '#{policy.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, class: "ft-action-btn ft-action-delete", title: "Delete Policy" do %>
+                  <span class="material-symbols-outlined">delete</span>
                 <% end %>
               </div>
             </div>

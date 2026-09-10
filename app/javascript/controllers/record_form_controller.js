@@ -59,9 +59,17 @@ export default class extends Controller {
     if (this.hasTransferGroupTarget) this.transferGroupTarget.style.display = (type === 'transfer') ? 'block' : 'none'
 
     if (this.hasAmountInputTarget) {
-      if (type === 'income') this.amountInputTarget.style.color = 'var(--ft-growth)'
-      else if (type === 'expense') this.amountInputTarget.style.color = 'var(--ft-risk)'
-      else this.amountInputTarget.style.color = 'var(--ft-primary)'
+      this.amountInputTarget.classList.remove('ft-text-growth', 'ft-text-risk', 'ft-text-primary')
+      if (type === 'income') {
+        this.amountInputTarget.classList.add('ft-text-growth')
+        this.amountInputTarget.style.color = 'var(--ft-growth)'
+      } else if (type === 'expense') {
+        this.amountInputTarget.classList.add('ft-text-risk')
+        this.amountInputTarget.style.color = 'var(--ft-risk)'
+      } else {
+        this.amountInputTarget.classList.add('ft-text-primary')
+        this.amountInputTarget.style.color = 'var(--ft-primary)'
+      }
     }
 
     this.initDatePickerForType(type)

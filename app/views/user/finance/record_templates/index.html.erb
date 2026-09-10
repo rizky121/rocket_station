@@ -170,17 +170,17 @@
 
                 <!-- Actions -->
                 <td class="pe-4 py-3 text-end">
-                  <div class="d-inline-flex align-items-center gap-1">
-                    <%= button_to generate_now_user_finance_record_template_path(t), method: :post, class: "btn btn-sm btn-icon p-1 rounded-circle ft-text-primary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Generate Transaction Now" do %>
-                      <span class="material-symbols-outlined fs-5">play_arrow</span>
+                  <div class="d-inline-flex align-items-center gap-1.5">
+                    <%= button_to generate_now_user_finance_record_template_path(t), method: :post, class: "ft-action-btn ft-action-run", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Generate Transaction Now" do %>
+                      <span class="material-symbols-outlined">play_arrow</span>
                     <% end %>
 
-                    <%= link_to edit_user_finance_record_template_path(t), class: "btn btn-sm btn-icon p-1 rounded-circle text-secondary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Template" do %>
-                      <span class="material-symbols-outlined fs-5">edit</span>
+                    <%= link_to edit_user_finance_record_template_path(t), class: "ft-action-btn ft-action-edit", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Template" do %>
+                      <span class="material-symbols-outlined">edit</span>
                     <% end %>
 
-                    <%= button_to user_finance_record_template_path(t), method: :delete, data: { turbo_confirm: "Are you sure you want to remove template '#{t.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, class: "btn btn-sm btn-icon p-1 rounded-circle text-danger bg-transparent border-0", title: "Delete Template" do %>
-                      <span class="material-symbols-outlined fs-5">delete</span>
+                    <%= button_to user_finance_record_template_path(t), method: :delete, data: { turbo_confirm: "Are you sure you want to remove template '#{t.name}'?", bs_toggle: "tooltip", bs_placement: "top" }, class: "ft-action-btn ft-action-delete", title: "Delete Template" do %>
+                      <span class="material-symbols-outlined">delete</span>
                     <% end %>
                   </div>
                 </td>

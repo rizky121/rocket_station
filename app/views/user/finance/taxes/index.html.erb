@@ -230,29 +230,29 @@
 
                 <!-- Actions -->
                 <td class="pe-4 py-3 text-end">
-                  <div class="d-inline-flex align-items-center gap-1">
-                    <%= link_to user_finance_tax_path(tax), class: "btn btn-sm btn-icon p-1.5 rounded-circle text-secondary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Details" do %>
-                      <span class="material-symbols-outlined fs-5">visibility</span>
+                  <div class="d-inline-flex align-items-center gap-1.5">
+                    <%= link_to user_finance_tax_path(tax), class: "ft-action-btn ft-action-view", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "View Details" do %>
+                      <span class="material-symbols-outlined">visibility</span>
                     <% end %>
 
-                    <%= link_to edit_user_finance_tax_path(tax), class: "btn btn-sm btn-icon p-1.5 rounded-circle text-secondary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Record" do %>
-                      <span class="material-symbols-outlined fs-5">edit</span>
+                    <%= link_to edit_user_finance_tax_path(tax), class: "ft-action-btn ft-action-edit", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Edit Record" do %>
+                      <span class="material-symbols-outlined">edit</span>
                     <% end %>
 
                     <% if tax.draft? %>
-                      <%= button_to file_user_finance_tax_path(tax), method: :patch, class: "btn btn-sm btn-icon p-1.5 rounded-circle text-primary bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Mark as Filed" do %>
-                        <span class="material-symbols-outlined fs-5">check_circle</span>
+                      <%= button_to file_user_finance_tax_path(tax), method: :patch, class: "ft-action-btn ft-action-run", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Mark as Filed" do %>
+                        <span class="material-symbols-outlined">check_circle</span>
                       <% end %>
                     <% end %>
 
                     <% unless tax.paid? %>
-                      <%= button_to pay_user_finance_tax_path(tax), method: :patch, class: "btn btn-sm btn-icon p-1.5 rounded-circle text-success bg-transparent border-0", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Mark as Paid" do %>
-                        <span class="material-symbols-outlined fs-5">payments</span>
+                      <%= button_to pay_user_finance_tax_path(tax), method: :patch, class: "ft-action-btn ft-action-run", data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Mark as Paid" do %>
+                        <span class="material-symbols-outlined">payments</span>
                       <% end %>
                     <% end %>
 
-                    <%= button_to user_finance_tax_path(tax), method: :delete, data: { turbo_confirm: "Are you sure you want to remove tax record for #{tax.tax_year}?", bs_toggle: "tooltip", bs_placement: "top" }, class: "btn btn-sm btn-icon p-1.5 rounded-circle text-danger bg-transparent border-0", title: "Delete Record" do %>
-                      <span class="material-symbols-outlined fs-5">delete</span>
+                    <%= button_to user_finance_tax_path(tax), method: :delete, data: { turbo_confirm: "Are you sure you want to remove tax record for #{tax.tax_year}?", bs_toggle: "tooltip", bs_placement: "top" }, class: "ft-action-btn ft-action-delete", title: "Delete Record" do %>
+                      <span class="material-symbols-outlined">delete</span>
                     <% end %>
                   </div>
                 </td>

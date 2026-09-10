@@ -10,21 +10,21 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
       <!-- 3-Way Segmented Control -->
       <div class="d-inline-flex p-1 rounded-pill ft-bg-surface-low ft-border">
-        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-expense' if record.expense? || record.record_type.blank? %>" 
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= (record.expense? || record.record_type.blank?) ? 'active-expense' : 'ft-pill-neutral' %>" 
                 data-record-form-target="btnExpense"
                 data-action="click->record-form#selectType"
                 data-type="expense">
           <span class="material-symbols-outlined fs-6">arrow_upward</span>
           <span class="fw-bold">Expense</span>
         </button>
-        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-income' if record.income? %>" 
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= record.income? ? 'active-income' : 'ft-pill-neutral' %>" 
                 data-record-form-target="btnIncome"
                 data-action="click->record-form#selectType"
                 data-type="income">
           <span class="material-symbols-outlined fs-6">arrow_downward</span>
           <span class="fw-bold">Income</span>
         </button>
-        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= 'active-transfer' if record.transfer? %>" 
+        <button type="button" class="ft-pill ft-type-btn cursor-pointer mb-0 px-4 py-2 d-inline-flex align-items-center gap-2 border-0 <%= record.transfer? ? 'active-transfer' : 'ft-pill-neutral' %>" 
                 data-record-form-target="btnTransfer"
                 data-action="click->record-form#selectType"
                 data-type="transfer">
@@ -79,7 +79,7 @@
             <%= f.text_field :amount,
                 value: record.amount&.cents&.positive? ? (record.amount.cents / 100) : nil,
                 placeholder: "0",
-                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 ft-text-risk",
+                class: "form-control font-heading fs-2 fw-bold tabular-nums py-2 #{record.income? ? 'ft-text-growth' : (record.transfer? ? 'ft-text-primary' : 'ft-text-risk')}",
                 data: { controller: "currency-input", record_form_target: "amountInput", anchor_preview_target: "input", action: "input->anchor-preview#updatePreview" },
                 style: "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem;" %>
           </div>

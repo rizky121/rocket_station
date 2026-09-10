@@ -28,9 +28,9 @@
   </div>
 
   <!-- Desktop Mode (d-none d-lg-flex): Search + Actions + User Profile -->
-  <div class="d-none d-lg-flex align-items-center justify-content-between w-100">
+  <div class="d-none d-lg-flex align-items-center justify-content-between w-100 gap-4">
     <!-- Left: Global Search Input -->
-    <div class="ft-search-box" style="max-width: 28rem;">
+    <div class="ft-search-box flex-grow-1" style="max-width: 36rem;">
       <div class="ft-input-icon-wrap">
         <span class="material-symbols-outlined ft-input-icon">search</span>
         <input type="text"
@@ -42,10 +42,10 @@
     </div>
 
     <!-- Right: Actions & User Profile Dropdown -->
-    <div class="ft-header-actions d-flex align-items-center gap-3">
+    <div class="ft-header-actions d-flex align-items-center gap-3 flex-shrink-0">
       <!-- Primary CTA: Add Transaction -->
       <button type="button" 
-              class="ft-btn-add px-3.5 py-2 shadow-sm" 
+              class="ft-btn-add px-4 py-2 shadow-sm text-nowrap" 
               data-bs-toggle="modal" 
               data-bs-target="#ft_quick_transaction_modal"
               title="Add Quick Transaction">

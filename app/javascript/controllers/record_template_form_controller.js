@@ -48,6 +48,8 @@ export default class extends Controller {
     }
 
     if (this.hasAmountInputTarget) {
+      this.amountInputTarget.classList.remove('ft-text-growth', 'ft-text-risk')
+      this.amountInputTarget.classList.add(isIncome ? 'ft-text-growth' : 'ft-text-risk')
       this.amountInputTarget.style.color = isIncome ? 'var(--ft-growth)' : 'var(--ft-risk)'
     }
   }
