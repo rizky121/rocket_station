@@ -27,16 +27,13 @@ end
 #
 # Table name: finance_loan_payments
 #
-#  id           :uuid             not null, primary key
-#  loan_id      :uuid             not null
-#  payment_type :integer
+#  id           :string           not null, primary key
 #  amount_cents :decimal(15, 2)
-#  paid_at      :date
-#  notes        :text
 #  created_at   :datetime         not null
+#  currency     :string           default("IDR")
+#  loan_id      :string           not null
+#  notes        :text
+#  paid_at      :date
+#  payment_type :integer
 #  updated_at   :datetime         not null
-#
-# Indexes
-#
-#  index_finance_loan_payments_on_loan_id  (loan_id)
 #

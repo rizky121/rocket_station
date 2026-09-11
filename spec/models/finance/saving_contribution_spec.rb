@@ -1,3 +1,17 @@
+# == Schema Information
+#
+# Table name: finance_saving_contributions
+#
+#  id             :string           not null, primary key
+#  amount_cents   :decimal(15, 2)
+#  contributed_at :date
+#  created_at     :datetime         not null
+#  currency       :string           default("IDR")
+#  notes          :text
+#  saving_id      :string           not null
+#  updated_at     :datetime         not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

@@ -1,3 +1,26 @@
+# == Schema Information
+#
+# Table name: finance_investments
+#
+#  id                   :string           not null, primary key
+#  average_price_cents  :decimal(15, 6)
+#  created_at           :datetime         not null
+#  currency             :string           default("IDR")
+#  current_value_cents  :decimal(15, 2)
+#  deleted_at           :datetime
+#  initial_amount_cents :decimal(15, 2)
+#  investment_type      :integer
+#  metadata             :json
+#  name                 :string
+#  notes                :text
+#  platform             :string
+#  quantity             :decimal(20, 6)
+#  started_at           :date
+#  status               :integer          default(0)
+#  updated_at           :datetime         not null
+#  user_id              :integer          not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

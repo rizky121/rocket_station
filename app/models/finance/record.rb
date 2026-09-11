@@ -51,29 +51,22 @@ end
 #
 # Table name: finance_records
 #
-#  id                     :uuid             not null, primary key
-#  user_id                :integer          not null
-#  account_id             :uuid             not null
-#  record_template_id     :uuid
-#  record_type            :integer
-#  income_category        :integer
-#  expense_category       :integer
+#  id                     :string           not null, primary key
+#  account_id             :string           not null
 #  amount_cents           :decimal(15, 2)
-#  recorded_at            :datetime
-#  description            :text
-#  reference_no           :string
 #  attachments_data       :text
-#  transfer_to_account_id :uuid
-#  metadata               :jsonb
-#  deleted_at             :datetime
 #  created_at             :datetime         not null
+#  currency               :string           default("IDR")
+#  deleted_at             :datetime
+#  description            :text
+#  expense_category       :integer
+#  income_category        :integer
+#  metadata               :json
+#  record_template_id     :string
+#  record_type            :integer
+#  recorded_at            :datetime
+#  reference_no           :string
+#  transfer_to_account_id :string
 #  updated_at             :datetime         not null
-#
-# Indexes
-#
-#  index_finance_records_on_account_id              (account_id)
-#  index_finance_records_on_deleted_at              (deleted_at)
-#  index_finance_records_on_record_template_id      (record_template_id)
-#  index_finance_records_on_transfer_to_account_id  (transfer_to_account_id)
-#  index_finance_records_on_user_id                 (user_id)
+#  user_id                :integer          not null
 #

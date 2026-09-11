@@ -1,3 +1,29 @@
+# == Schema Information
+#
+# Table name: finance_taxes
+#
+#  id                   :string           not null, primary key
+#  created_at           :datetime         not null
+#  currency             :string           default("IDR")
+#  deductions_cents     :decimal(15, 2)
+#  deleted_at           :datetime
+#  documents_data       :text
+#  due_at               :date
+#  filed_at             :date
+#  gross_income_cents   :decimal(15, 2)
+#  notes                :text
+#  refund_amount_cents  :decimal(15, 2)
+#  status               :integer          default(0)
+#  tax_amount_cents     :decimal(15, 2)
+#  tax_paid_cents       :decimal(15, 2)
+#  tax_rate             :decimal(8, 4)
+#  tax_type             :integer
+#  tax_year             :integer
+#  taxable_income_cents :decimal(15, 2)
+#  updated_at           :datetime         not null
+#  user_id              :integer          not null
+#
+
 # frozen_string_literal: true
 
 module Finance

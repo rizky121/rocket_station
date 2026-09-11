@@ -1,0 +1,30 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Asset Dashboard</h1>
+      <p class="fs-6 ft-text-secondary">Overview of your digital and physical assets</p>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12">
+      <ul class="nav nav-tabs" id="assetTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="digital-tab" data-bs-toggle="tab" data-bs-target="#digital" type="button" role="tab">Digital Assets</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="physical-tab" data-bs-toggle="tab" data-bs-target="#physical" type="button" role="tab">Physical Assets</button>
+        </li>
+      </ul>
+
+      <div class="tab-content mt-4" id="assetTabsContent">
+        <div class="tab-pane fade show active" id="digital" role="tabpanel">
+          <%= render partial: 'user/asset/items/list', locals: { items: @asset_items.digital } %>
+        </div>
+        <div class="tab-pane fade" id="physical" role="tabpanel">
+          <%= render partial: 'user/asset/items/list', locals: { items: @asset_items.physical } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

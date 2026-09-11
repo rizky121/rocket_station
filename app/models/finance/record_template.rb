@@ -47,30 +47,25 @@ end
 #
 # Table name: finance_record_templates
 #
-#  id                   :uuid             not null, primary key
-#  user_id              :integer          not null
-#  account_id           :uuid
+#  id                   :string           not null, primary key
+#  account_id           :string
+#  amount_cents         :decimal(15, 2)
+#  created_at           :datetime         not null
+#  currency             :string           default("IDR")
+#  deleted_at           :datetime
+#  description          :text
+#  expense_category     :integer
+#  income_category      :integer
+#  last_generated_at    :datetime
+#  metadata             :json
 #  name                 :string
 #  record_type          :integer
-#  income_category      :integer
-#  expense_category     :integer
-#  amount_cents         :decimal(15, 2)
-#  description          :text
-#  recurring            :boolean          default(FALSE)
-#  recurrence_type      :integer
 #  recurrence_day       :integer
+#  recurrence_ends_at   :date
 #  recurrence_month     :integer
 #  recurrence_starts_at :date
-#  recurrence_ends_at   :date
-#  last_generated_at    :datetime
-#  metadata             :jsonb
-#  deleted_at           :datetime
-#  created_at           :datetime         not null
+#  recurrence_type      :integer
+#  recurring            :boolean          default(FALSE)
 #  updated_at           :datetime         not null
-#
-# Indexes
-#
-#  index_finance_record_templates_on_account_id  (account_id)
-#  index_finance_record_templates_on_deleted_at  (deleted_at)
-#  index_finance_record_templates_on_user_id     (user_id)
+#  user_id              :integer          not null
 #

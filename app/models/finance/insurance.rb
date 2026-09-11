@@ -1,3 +1,29 @@
+# == Schema Information
+#
+# Table name: finance_insurances
+#
+#  id                    :string           not null, primary key
+#  beneficiary           :string
+#  coverage_amount_cents :decimal(15, 2)
+#  created_at            :datetime         not null
+#  currency              :string           default("IDR")
+#  deleted_at            :datetime
+#  documents_data        :text
+#  ends_at               :date
+#  insurance_type        :integer
+#  name                  :string
+#  next_payment_at       :date
+#  notes                 :text
+#  policy_number         :string
+#  premium_amount_cents  :decimal(15, 2)
+#  premium_period        :integer
+#  provider              :string
+#  starts_at             :date
+#  status                :integer          default(0)
+#  updated_at            :datetime         not null
+#  user_id               :integer          not null
+#
+
 # frozen_string_literal: true
 
 module Finance

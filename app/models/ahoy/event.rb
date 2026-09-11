@@ -16,16 +16,9 @@ end
 # Table name: ahoy_events
 #
 #  id         :integer          not null, primary key
-#  visit_id   :integer
-#  user_id    :integer
 #  name       :string
-#  properties :jsonb
+#  properties :json
 #  time       :datetime
-#
-# Indexes
-#
-#  index_ahoy_events_on_name_and_time  (name,time)
-#  index_ahoy_events_on_properties     (properties)
-#  index_ahoy_events_on_user_id        (user_id)
-#  index_ahoy_events_on_visit_id       (visit_id)
+#  user_id    :integer
+#  visit_id   :integer
 #

@@ -18,15 +18,11 @@ end
 #
 # Table name: kanban_checklists
 #
-#  id             :uuid             not null, primary key
+#  id             :string           not null, primary key
+#  checkable_id   :integer          not null
+#  checkable_type :string           not null
+#  created_at     :datetime         not null
 #  name           :string           not null
 #  position       :integer
-#  checkable_type :string           not null
-#  checkable_id   :integer          not null
-#  created_at     :datetime         not null
 #  updated_at     :datetime         not null
-#
-# Indexes
-#
-#  index_kanban_checklists_on_checkable  (checkable_type,checkable_id)
 #
