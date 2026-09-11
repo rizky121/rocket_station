@@ -26,3 +26,23 @@ RSpec.describe Finance::Report, type: :model do
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: finance_reports
+#
+#  id           :uuid             not null, primary key
+#  created_at   :datetime         not null
+#  file_data    :text
+#  generated_at :datetime
+#  payload      :jsonb
+#  period_end   :date
+#  period_start :date
+#  report_type  :integer
+#  updated_at   :datetime         not null
+#  user_id      :integer          not null
+#
+# Indexes
+#
+#  index_finance_reports_on_user_id  (user_id)
+#
