@@ -1,0 +1,40 @@
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary"><%= @item.name %></h1>
+        <p class="fs-6 ft-text-secondary"><%= @item.type.demodulize %> - <%= @item.asset_class.titleize %></p>
+      </div>
+      <div>
+        <%= link_to "Edit", edit_user_asset_item_path(@item), class: "btn btn-primary" %>
+        <%= link_to "Back to Items", user_asset_items_path, class: "btn btn-outline-secondary ms-2" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <div class="card ft-card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title fw-bold">Details</h5>
+          <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">Status</dt>
+            <dd class="col-sm-8"><%= @item.status.titleize %></dd>
+
+            <dt class="col-sm-4 text-muted">Provider</dt>
+            <dd class="col-sm-8"><%= @item.provider.presence || '-' %></dd>
+
+            <dt class="col-sm-4 text-muted">Acquired At</dt>
+            <dd class="col-sm-8"><%= @item.acquired_at ? @item.acquired_at.strftime("%B %d, %Y") : '-' %></dd>
+
+            <dt class="col-sm-4 text-muted">Current Value</dt>
+            <dd class="col-sm-8"><%= @item.current_value_cents ? Money.new(@item.current_value_cents, 'IDR').format : '-' %></dd>
+
+            <dt class="col-sm-4 text-muted">Description</dt>
+            <dd class="col-sm-8"><%= @item.description.presence || '-' %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

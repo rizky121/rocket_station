@@ -32,18 +32,15 @@ end
 #
 # Table name: finance_investment_transactions
 #
-#  id                   :uuid             not null, primary key
-#  investment_id        :uuid             not null
-#  transaction_type     :integer
+#  id                   :string           not null, primary key
 #  amount_cents         :decimal(15, 2)
-#  quantity             :decimal(20, 6)
-#  price_per_unit_cents :decimal(15, 6)
-#  transacted_at        :date
-#  notes                :text
 #  created_at           :datetime         not null
+#  currency             :string           default("IDR")
+#  investment_id        :string           not null
+#  notes                :text
+#  price_per_unit_cents :decimal(15, 6)
+#  quantity             :decimal(20, 6)
+#  transacted_at        :date
+#  transaction_type     :integer
 #  updated_at           :datetime         not null
-#
-# Indexes
-#
-#  index_finance_investment_transactions_on_investment_id  (investment_id)
 #

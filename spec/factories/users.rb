@@ -44,17 +44,20 @@ end
 #
 # Table name: users
 #
-#  id                     :bigint           not null, primary key
+#  id                     :integer          not null, primary key
 #  about                  :text
 #  access_token           :string           not null
 #  address                :string           not null
-#  api_auth               :jsonb
+#  api_auth               :json
 #  avatar_data            :text
 #  banner_data            :text
+#  city_id                :integer          not null
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string
 #  confirmed_at           :datetime
 #  contact_no             :string
+#  country_id             :integer          not null
+#  created_at             :datetime         not null
 #  date_of_birth          :datetime
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
@@ -62,29 +65,15 @@ end
 #  gender                 :string
 #  last_name              :string           not null
 #  postcode               :integer          not null
-#  preferences            :jsonb
+#  preferences            :json
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
+#  state_id               :integer          not null
 #  status                 :string
 #  unconfirmed_email      :string
+#  updated_at             :datetime         not null
 #  user_type              :integer          not null
 #  username               :string           not null
 #  visibility             :integer
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  city_id                :bigint           not null
-#  country_id             :bigint           not null
-#  state_id               :bigint           not null
-#
-# Indexes
-#
-#  index_users_on_access_token          (access_token) UNIQUE
-#  index_users_on_city_id               (city_id)
-#  index_users_on_country_id            (country_id)
-#  index_users_on_email                 (email) UNIQUE
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
-#  index_users_on_state_id              (state_id)
-#  index_users_on_user_type             (user_type)
-#  index_users_on_visibility            (visibility)
 #

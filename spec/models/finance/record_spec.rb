@@ -1,3 +1,27 @@
+# == Schema Information
+#
+# Table name: finance_records
+#
+#  id                     :string           not null, primary key
+#  account_id             :string           not null
+#  amount_cents           :decimal(15, 2)
+#  attachments_data       :text
+#  created_at             :datetime         not null
+#  currency               :string           default("IDR")
+#  deleted_at             :datetime
+#  description            :text
+#  expense_category       :integer
+#  income_category        :integer
+#  metadata               :json
+#  record_template_id     :string
+#  record_type            :integer
+#  recorded_at            :datetime
+#  reference_no           :string
+#  transfer_to_account_id :string
+#  updated_at             :datetime         not null
+#  user_id                :integer          not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

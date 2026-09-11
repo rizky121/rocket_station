@@ -1,0 +1,18 @@
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="font-heading fs-2 fw-bolder mb-1 ft-text-primary">Edit <%= @item.name %></h1>
+      <%= link_to "Back to Items", user_asset_items_path, class: "text-decoration-none" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12 col-md-8">
+      <div class="card ft-card border-0 shadow-sm">
+        <div class="card-body">
+          <%= render 'form', item: @item %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

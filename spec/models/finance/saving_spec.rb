@@ -1,3 +1,24 @@
+# == Schema Information
+#
+# Table name: finance_savings
+#
+#  id                   :string           not null, primary key
+#  account_id           :string           not null
+#  color                :string
+#  created_at           :datetime         not null
+#  currency             :string           default("IDR")
+#  current_amount_cents :decimal(15, 2)   default(0.0)
+#  deleted_at           :datetime
+#  icon                 :string
+#  name                 :string
+#  notes                :text
+#  status               :integer          default(0)
+#  target_amount_cents  :decimal(15, 2)
+#  target_date          :date
+#  updated_at           :datetime         not null
+#  user_id              :integer          not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

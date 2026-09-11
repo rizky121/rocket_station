@@ -19,18 +19,14 @@ end
 #
 # Table name: finance_reports
 #
-#  id           :uuid             not null, primary key
-#  user_id      :integer          not null
-#  report_type  :integer
-#  period_start :date
-#  period_end   :date
-#  payload      :jsonb
-#  generated_at :datetime
-#  file_data    :text
+#  id           :string           not null, primary key
 #  created_at   :datetime         not null
+#  file_data    :text
+#  generated_at :datetime
+#  payload      :json
+#  period_end   :date
+#  period_start :date
+#  report_type  :integer
 #  updated_at   :datetime         not null
-#
-# Indexes
-#
-#  index_finance_reports_on_user_id  (user_id)
+#  user_id      :integer          not null
 #

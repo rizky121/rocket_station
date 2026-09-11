@@ -1,3 +1,30 @@
+# == Schema Information
+#
+# Table name: finance_record_templates
+#
+#  id                   :string           not null, primary key
+#  account_id           :string
+#  amount_cents         :decimal(15, 2)
+#  created_at           :datetime         not null
+#  currency             :string           default("IDR")
+#  deleted_at           :datetime
+#  description          :text
+#  expense_category     :integer
+#  income_category      :integer
+#  last_generated_at    :datetime
+#  metadata             :json
+#  name                 :string
+#  record_type          :integer
+#  recurrence_day       :integer
+#  recurrence_ends_at   :date
+#  recurrence_month     :integer
+#  recurrence_starts_at :date
+#  recurrence_type      :integer
+#  recurring            :boolean          default(FALSE)
+#  updated_at           :datetime         not null
+#  user_id              :integer          not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

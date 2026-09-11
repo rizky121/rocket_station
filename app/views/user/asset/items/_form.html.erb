@@ -1,0 +1,76 @@
+<%= form_with(model: [:user, item], local: true, class: "needs-validation") do |form| %>
+  <% if item.errors.any? %>
+    <div class="alert alert-danger">
+      <h4 class="alert-heading"><%= pluralize(item.errors.count, "error") %> prohibited this asset from being saved:</h4>
+      <ul>
+        <% item.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, class: "form-control", required: true %>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <%= form.label :asset_class, class: "form-label" %>
+      <%= form.select :asset_class, Asset::Item.asset_classes.keys.map { |w| [w.humanize, w] }, {}, class: "form-select" %>
+    </div>
+    <div class="col-md-6">
+      <%= form.label :type, "Specific Type", class: "form-label" %>
+      <%= form.select :type,
+          [
+            ['Subscription', 'Asset::Subscription'],
+            ['Digital License', 'Asset::DigitalLicense'],
+            ['Online Account', 'Asset::OnlineAccount'],
+            ['Vehicle', 'Asset::Vehicle'],
+            ['Real Estate', 'Asset::RealEstate'],
+            ['Household Item', 'Asset::HouseholdItem'],
+            ['Equipment', 'Asset::Equipment']
+          ],
+          { include_blank: "Select a type" },
+          class: "form-select", required: true %>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :description, class: "form-label" %>
+    <%= form.text_area :description, class: "form-control", rows: 3 %>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <%= form.label :status, class: "form-label" %>
+      <%= form.select :status, Asset::Item.statuses.keys.map { |w| [w.humanize, w] }, {}, class: "form-select" %>
+    </div>
+    <div class="col-md-6">
+      <%= form.label :acquired_at, class: "form-label" %>
+      <%= form.date_field :acquired_at, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <%= form.label :purchase_price_cents, "Purchase Price (Cents)", class: "form-label" %>
+      <%= form.number_field :purchase_price_cents, class: "form-control" %>
+    </div>
+    <div class="col-md-6">
+      <%= form.label :current_value_cents, "Current Value (Cents)", class: "form-label" %>
+      <%= form.number_field :current_value_cents, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :provider, class: "form-label" %>
+    <%= form.text_field :provider, class: "form-control" %>
+  </div>
+
+  <div class="mt-4">
+    <%= form.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", user_asset_items_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

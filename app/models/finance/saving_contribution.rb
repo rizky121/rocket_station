@@ -24,15 +24,12 @@ end
 #
 # Table name: finance_saving_contributions
 #
-#  id             :uuid             not null, primary key
-#  saving_id      :uuid             not null
+#  id             :string           not null, primary key
 #  amount_cents   :decimal(15, 2)
 #  contributed_at :date
-#  notes          :text
 #  created_at     :datetime         not null
+#  currency       :string           default("IDR")
+#  notes          :text
+#  saving_id      :string           not null
 #  updated_at     :datetime         not null
-#
-# Indexes
-#
-#  index_finance_saving_contributions_on_saving_id  (saving_id)
 #

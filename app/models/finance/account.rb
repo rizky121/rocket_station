@@ -1,3 +1,23 @@
+# == Schema Information
+#
+# Table name: finance_accounts
+#
+#  id                    :string           not null, primary key
+#  account_type          :integer
+#  color                 :string
+#  created_at            :datetime         not null
+#  currency              :string           default("IDR")
+#  deleted_at            :datetime
+#  icon                  :string
+#  initial_balance_cents :decimal(15, 2)
+#  is_default            :boolean          default(FALSE)
+#  name                  :string
+#  notes                 :text
+#  status                :integer          default(0)
+#  updated_at            :datetime         not null
+#  user_id               :integer          not null
+#
+
 # frozen_string_literal: true
 
 module Finance

@@ -1,3 +1,27 @@
+# == Schema Information
+#
+# Table name: finance_loans
+#
+#  id                     :string           not null, primary key
+#  counterparty_name      :string
+#  counterparty_user_id   :integer
+#  created_at             :datetime         not null
+#  currency               :string           default("IDR")
+#  deleted_at             :datetime
+#  disbursed_at           :date
+#  documents_data         :text
+#  due_at                 :date
+#  interest_rate          :decimal(8, 4)
+#  interest_type          :integer
+#  loan_direction         :integer
+#  notes                  :text
+#  principal_amount_cents :decimal(15, 2)
+#  status                 :integer          default(0)
+#  total_paid_cents       :decimal(15, 2)   default(0.0)
+#  updated_at             :datetime         not null
+#  user_id                :integer          not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

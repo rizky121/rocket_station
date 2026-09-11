@@ -1,3 +1,18 @@
+# == Schema Information
+#
+# Table name: finance_loan_payments
+#
+#  id           :string           not null, primary key
+#  amount_cents :decimal(15, 2)
+#  created_at   :datetime         not null
+#  currency     :string           default("IDR")
+#  loan_id      :string           not null
+#  notes        :text
+#  paid_at      :date
+#  payment_type :integer
+#  updated_at   :datetime         not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

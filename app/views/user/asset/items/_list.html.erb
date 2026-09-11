@@ -1,0 +1,32 @@
+<table class="table table-striped table-hover align-middle">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Class</th>
+      <th>Type</th>
+      <th>Status</th>
+      <th>Value</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% items.each do |item| %>
+      <tr>
+        <td><%= link_to item.name, user_asset_item_path(item) %></td>
+        <td><%= item.asset_class.titleize %></td>
+        <td><%= item.type.demodulize %></td>
+        <td><%= item.status.titleize %></td>
+        <td><%= item.current_value_cents ? Money.new(item.current_value_cents, 'IDR').format : '-' %></td>
+        <td>
+          <%= link_to "Edit", edit_user_asset_item_path(item), class: "btn btn-sm btn-outline-primary" %>
+          <%= button_to "Delete", user_asset_item_path(item), method: :delete, form: { class: 'd-inline' }, class: "btn btn-sm btn-outline-danger", data: { turbo_confirm: "Are you sure?" } %>
+        </td>
+      </tr>
+    <% end %>
+    <% if items.empty? %>
+      <tr>
+        <td colspan="6" class="text-center text-muted">No assets found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

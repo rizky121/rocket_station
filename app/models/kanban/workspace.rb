@@ -15,26 +15,19 @@ end
 #
 # Table name: kanban_spaces
 #
-#  id               :uuid             not null, primary key
-#  name             :string
-#  description      :string
-#  type             :string
-#  slug             :string
-#  config           :jsonb
-#  position         :integer
-#  status           :integer
-#  connectable_type :string
+#  id               :string           not null, primary key
+#  config           :json
 #  connectable_id   :integer
-#  ownerable_type   :string
-#  ownerable_id     :integer
-#  deleted_at       :datetime
+#  connectable_type :string
 #  created_at       :datetime         not null
+#  deleted_at       :datetime
+#  description      :string
+#  name             :string
+#  ownerable_id     :integer
+#  ownerable_type   :string
+#  position         :integer
+#  slug             :string
+#  status           :integer
+#  type             :string
 #  updated_at       :datetime         not null
-#
-# Indexes
-#
-#  index_kanban_spaces_on_connectable  (connectable_type,connectable_id)
-#  index_kanban_spaces_on_deleted_at   (deleted_at)
-#  index_kanban_spaces_on_ownerable    (ownerable_type,ownerable_id)
-#  index_kanban_spaces_on_status       (status)
 #

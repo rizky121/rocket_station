@@ -1,3 +1,24 @@
+# == Schema Information
+#
+# Table name: finance_plannings
+#
+#  id                   :string           not null, primary key
+#  created_at           :datetime         not null
+#  deleted_at           :datetime
+#  ends_at              :date
+#  expense_category     :integer
+#  income_category      :integer
+#  name                 :string
+#  notes                :text
+#  period_type          :integer
+#  planned_amount_cents :decimal(15, 2)
+#  record_type          :integer
+#  starts_at            :date
+#  status               :integer          default(0)
+#  updated_at           :datetime         not null
+#  user_id              :integer          not null
+#
+
 # frozen_string_literal: true
 
 require 'rails_helper'

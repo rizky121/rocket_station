@@ -56,6 +56,14 @@ class User < ApplicationRecord
   has_many :finance_taxes,                    class_name: 'Finance::Tax',                     dependent: :destroy
   has_many :finance_reports,                  class_name: 'Finance::Report',                  dependent: :destroy
 
+  # Assets
+  has_many :asset_items,          class_name: 'Asset::Item',          dependent: :destroy
+  has_many :asset_subscriptions,  class_name: 'Asset::Subscription',  dependent: :destroy
+  has_many :asset_licenses,       class_name: 'Asset::DigitalLicense', dependent: :destroy
+  has_many :asset_vehicles,       class_name: 'Asset::Vehicle',        dependent: :destroy
+  has_many :asset_real_estates,   class_name: 'Asset::RealEstate',     dependent: :destroy
+  has_many :asset_reminders,      class_name: 'Asset::Reminder',       through: :asset_items, source: :reminders
+
   enum :user_type, { user: 0, owner: 1 }
   enum :visibility, { online: 0, idle: 1, do_not_disturb: 2, invisible: 3, offline: 4 }
 
@@ -107,17 +115,20 @@ end
 #
 # Table name: users
 #
-#  id                     :bigint           not null, primary key
+#  id                     :integer          not null, primary key
 #  about                  :text
 #  access_token           :string           not null
 #  address                :string           not null
-#  api_auth               :jsonb
+#  api_auth               :json
 #  avatar_data            :text
 #  banner_data            :text
+#  city_id                :integer          not null
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string
 #  confirmed_at           :datetime
 #  contact_no             :string
+#  country_id             :integer          not null
+#  created_at             :datetime         not null
 #  date_of_birth          :datetime
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
@@ -125,29 +136,15 @@ end
 #  gender                 :string
 #  last_name              :string           not null
 #  postcode               :integer          not null
-#  preferences            :jsonb
+#  preferences            :json
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
+#  state_id               :integer          not null
 #  status                 :string
 #  unconfirmed_email      :string
+#  updated_at             :datetime         not null
 #  user_type              :integer          not null
 #  username               :string           not null
 #  visibility             :integer
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  city_id                :bigint           not null
-#  country_id             :bigint           not null
-#  state_id               :bigint           not null
-#
-# Indexes
-#
-#  index_users_on_access_token          (access_token) UNIQUE
-#  index_users_on_city_id               (city_id)
-#  index_users_on_country_id            (country_id)
-#  index_users_on_email                 (email) UNIQUE
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
-#  index_users_on_state_id              (state_id)
-#  index_users_on_user_type             (user_type)
-#  index_users_on_visibility            (visibility)
 #
