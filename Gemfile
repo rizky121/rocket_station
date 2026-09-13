@@ -122,7 +122,7 @@ gem 'whenever', require: false
 # Currency
 gem 'money-rails'
 # generate pdf
-gem 'wicked_pdf', '~> 2.6.3'
+gem 'wicked_pdf', '~> 2.8.2'
 gem 'wkhtmltopdf-binary', '~> 0.12.6.5', group: :development
 # System Setting
 gem 'rails-settings-cached'
