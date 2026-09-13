@@ -153,7 +153,7 @@ group :development do
   # Local mailer
   gem 'letter_opener', '~> 1.8.1'
   # Listen
-  gem 'listen', '~> 3.7.1'
+  gem 'listen', '~> 3.10.0'
   # Generate ERD
   gem 'rails-erd', '~> 1.7.2'
   # Add speed badges [https://github.com/MiniProfiler/rack-mini-profiler]
