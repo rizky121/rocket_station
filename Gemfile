@@ -147,7 +147,7 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
 
   # Better error
-  gem 'better_errors', '~> 2.9.1'
+  gem 'better_errors', '~> 2.10.1'
   # N+1 normalization & Server benchmarking
   # gem 'bullet'
   # Local mailer
